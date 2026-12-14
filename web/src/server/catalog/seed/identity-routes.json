@@ -1,0 +1,352 @@
+[
+  {
+    "kind": "id",
+    "from": "24959316-3004-47d9-ae80-586babf3aae1",
+    "targetId": "9e423ed6-41ed-4ddf-8689-9edd820b0662"
+  },
+  {
+    "kind": "id",
+    "from": "2c7fa7ae-ca19-422b-bb83-4ed6cf14aff9",
+    "targetId": "564383e3-0dc1-4e45-8061-c365c6a331ba"
+  },
+  {
+    "kind": "id",
+    "from": "33ce8129-2869-47e3-9f37-d4f93bb6d293",
+    "targetId": "79261d7e-04a8-4e68-b388-49ff2513408c"
+  },
+  {
+    "kind": "id",
+    "from": "37ab44df-2833-4795-9b62-91959cbe7aeb",
+    "targetId": "c12f6e4f-c588-45d7-bae6-1df54d8bcacb"
+  },
+  {
+    "kind": "id",
+    "from": "456a55b9-3313-4ec0-ba1e-27883cb79b57",
+    "targetId": "384f2afd-e7d5-444c-b260-87ee828a92f8"
+  },
+  {
+    "kind": "id",
+    "from": "4e5b170f-0c73-4da6-97a3-c9f21bdef775",
+    "targetId": "77f504ea-a245-4555-9779-c957c4d928ba"
+  },
+  {
+    "kind": "id",
+    "from": "56734d8a-95d7-4f5c-a80a-0826977dbb9b",
+    "targetId": "717e4bdb-8168-42d7-ab1c-31ce713647ee"
+  },
+  {
+    "kind": "id",
+    "from": "5b06fd8d-5000-4db5-933f-61037bda4d3b",
+    "targetId": "8d163284-f142-4741-81bb-b49729ba3eb2"
+  },
+  {
+    "kind": "id",
+    "from": "5f163231-33c4-440c-a7a7-9008780b0811",
+    "targetId": "6992ff50-9153-4976-826f-1f4f61650ba5"
+  },
+  {
+    "kind": "id",
+    "from": "620ffeaf-e8d2-489f-baee-6cbb3cf11af5",
+    "targetId": "43f3d5c3-8dd2-44b6-96e2-6b6c19cc8a19"
+  },
+  {
+    "kind": "id",
+    "from": "7409d8e0-29e9-43a8-865a-95180a8b83b5",
+    "targetId": "91c3a675-ce66-4d46-8540-d94c50f0caa2"
+  },
+  {
+    "kind": "id",
+    "from": "7afba58a-464c-4d8b-93b6-1e6ed110151f",
+    "targetId": "4846a55c-584a-4878-b668-a36c5b28d076"
+  },
+  {
+    "kind": "id",
+    "from": "8834ecd6-4ab0-4b00-95e5-4f97656d3803",
+    "targetId": "c5ceb8b5-1077-4cfc-874a-50bca1545e15"
+  },
+  {
+    "kind": "id",
+    "from": "8e142c44-8195-44f5-ba7d-7dfd4b586fb1",
+    "targetId": "1472ed8a-ad30-49d0-b937-06d19c69692f"
+  },
+  {
+    "kind": "id",
+    "from": "9009aea3-ee10-4c17-8c0b-ad096945d962",
+    "targetId": "dca5b21f-40e8-44af-93e4-38149e3fc37d"
+  },
+  {
+    "kind": "id",
+    "from": "94921d69-3c12-4b7f-8487-42ec25a60406",
+    "targetId": "c1f65f44-5fa6-4b7b-b6cf-24cc444ccb47"
+  },
+  {
+    "kind": "id",
+    "from": "afd67564-0d8d-4c8e-b809-9bebc1dedcd6",
+    "targetId": "993e4b73-6375-4705-83b9-18b146d53480"
+  },
+  {
+    "kind": "id",
+    "from": "b6a5a6df-f426-495c-922e-d5af5443d177",
+    "targetId": "66f25f40-027d-4f33-a3d9-dcaa8b87549e"
+  },
+  {
+    "kind": "id",
+    "from": "cccdb0d2-db10-4ab1-94d0-bbe9e7e1886d",
+    "targetId": "28a14d59-4dda-40e3-96e0-35d6f38d839d"
+  },
+  {
+    "kind": "id",
+    "from": "d5b96b5a-b052-48ec-ada1-515415a5f3a7",
+    "targetId": "ebeac8a8-1ccf-4d7b-a584-526629f279a0"
+  },
+  {
+    "kind": "id",
+    "from": "e4170df0-d2cd-4e34-9f4b-516a053a2d69",
+    "targetId": "6f018fb7-2060-4759-9e27-ad16b89b2da2"
+  },
+  {
+    "kind": "id",
+    "from": "f4f40cd0-a7af-41c8-93fb-77e642bd03c4",
+    "targetId": "40521e5b-80c4-4276-bbea-583f5691518e"
+  },
+  {
+    "kind": "id",
+    "from": "f63173e8-8ffe-4b60-920c-686980bd3777",
+    "targetId": "a49264a1-f333-4da6-83ef-b8f3cebd2b6c"
+  },
+  {
+    "kind": "id",
+    "from": "f9458209-6a07-4983-80a0-706cd5fcbcc1",
+    "targetId": "255bb994-369f-440b-b7e4-765189e9939b"
+  },
+  {
+    "kind": "id",
+    "from": "sc-academy-awards-2003-public-outburst-toward-president-bush",
+    "targetId": "sc-academy-awards"
+  },
+  {
+    "kind": "id",
+    "from": "sc-animals-and-birds-with-prolonged-human-interaction",
+    "targetId": "sc-domestication"
+  },
+  {
+    "kind": "id",
+    "from": "sc-astrology",
+    "targetId": "sc-astrology-the-system"
+  },
+  {
+    "kind": "id",
+    "from": "sc-buddha-nature-as-void",
+    "targetId": "sc-buddha-nature"
+  },
+  {
+    "kind": "id",
+    "from": "sc-caltech-research-neurobiological-basis-for-consciousness",
+    "targetId": "sc-california-institute-of-technology"
+  },
+  {
+    "kind": "id",
+    "from": "sc-francis-crick-s-research-design-neurobiological-basis-for-consciousness",
+    "targetId": "sc-francis-crick"
+  },
+  {
+    "kind": "id",
+    "from": "sc-gay-marriage-law-massachusetts",
+    "targetId": "sc-same-sex-marriage"
+  },
+  {
+    "kind": "id",
+    "from": "sc-right-wing-christian-fundamentalism",
+    "targetId": "sc-right-wing-fundamentalist-christian-ideology"
+  },
+  {
+    "kind": "id",
+    "from": "sc-surrender-at-depth-one-s-will-to-god",
+    "targetId": "sc-surrender-spiritual-practice"
+  },
+  {
+    "kind": "id",
+    "from": "sc-twin-towers-nyc-pre-9-11",
+    "targetId": "sc-world-trade-center"
+  },
+  {
+    "kind": "id",
+    "from": "sc-willingness-to-forgive-and-forget",
+    "targetId": "sc-forgiveness"
+  },
+  {
+    "kind": "slug",
+    "from": "academy-awards-2003-public-outburst-toward-president-bush",
+    "targetId": "sc-academy-awards"
+  },
+  {
+    "kind": "slug",
+    "from": "animals-and-birds-with-prolonged-human-interaction",
+    "targetId": "sc-domestication"
+  },
+  {
+    "kind": "slug",
+    "from": "astrology",
+    "targetId": "sc-astrology-the-system"
+  },
+  {
+    "kind": "slug",
+    "from": "buddha-nature-as-void",
+    "targetId": "sc-buddha-nature"
+  },
+  {
+    "kind": "slug",
+    "from": "caltech-research-neurobiological-basis-for-consciousness",
+    "targetId": "sc-california-institute-of-technology"
+  },
+  {
+    "kind": "slug",
+    "from": "death",
+    "targetId": "28a14d59-4dda-40e3-96e0-35d6f38d839d"
+  },
+  {
+    "kind": "slug",
+    "from": "francis-crick-s-research-design-neurobiological-basis-for-consciousness",
+    "targetId": "sc-francis-crick"
+  },
+  {
+    "kind": "slug",
+    "from": "gay-marriage-law-massachusetts",
+    "targetId": "sc-same-sex-marriage"
+  },
+  {
+    "kind": "slug",
+    "from": "human-design-channel-59-6-intimacy",
+    "targetId": "1472ed8a-ad30-49d0-b937-06d19c69692f"
+  },
+  {
+    "kind": "slug",
+    "from": "integral-theory-ken-wilber",
+    "targetId": "384f2afd-e7d5-444c-b260-87ee828a92f8"
+  },
+  {
+    "kind": "slug",
+    "from": "judgement",
+    "targetId": "6f018fb7-2060-4759-9e27-ad16b89b2da2"
+  },
+  {
+    "kind": "slug",
+    "from": "justice",
+    "targetId": "ebeac8a8-1ccf-4d7b-a584-526629f279a0"
+  },
+  {
+    "kind": "slug",
+    "from": "right-wing-christian-fundamentalism",
+    "targetId": "sc-right-wing-fundamentalist-christian-ideology"
+  },
+  {
+    "kind": "slug",
+    "from": "strength",
+    "targetId": "66f25f40-027d-4f33-a3d9-dcaa8b87549e"
+  },
+  {
+    "kind": "slug",
+    "from": "surrender-at-depth-one-s-will-to-god",
+    "targetId": "sc-surrender-spiritual-practice"
+  },
+  {
+    "kind": "slug",
+    "from": "temperance",
+    "targetId": "255bb994-369f-440b-b7e4-765189e9939b"
+  },
+  {
+    "kind": "slug",
+    "from": "the-chariot",
+    "targetId": "77f504ea-a245-4555-9779-c957c4d928ba"
+  },
+  {
+    "kind": "slug",
+    "from": "the-devil",
+    "targetId": "4846a55c-584a-4878-b668-a36c5b28d076"
+  },
+  {
+    "kind": "slug",
+    "from": "the-emperor",
+    "targetId": "dca5b21f-40e8-44af-93e4-38149e3fc37d"
+  },
+  {
+    "kind": "slug",
+    "from": "the-empress",
+    "targetId": "c5ceb8b5-1077-4cfc-874a-50bca1545e15"
+  },
+  {
+    "kind": "slug",
+    "from": "the-fool",
+    "targetId": "91c3a675-ce66-4d46-8540-d94c50f0caa2"
+  },
+  {
+    "kind": "slug",
+    "from": "the-hanged-man",
+    "targetId": "6992ff50-9153-4976-826f-1f4f61650ba5"
+  },
+  {
+    "kind": "slug",
+    "from": "the-hermit",
+    "targetId": "c1f65f44-5fa6-4b7b-b6cf-24cc444ccb47"
+  },
+  {
+    "kind": "slug",
+    "from": "the-hierophant",
+    "targetId": "a49264a1-f333-4da6-83ef-b8f3cebd2b6c"
+  },
+  {
+    "kind": "slug",
+    "from": "the-high-priestess",
+    "targetId": "43f3d5c3-8dd2-44b6-96e2-6b6c19cc8a19"
+  },
+  {
+    "kind": "slug",
+    "from": "the-lovers",
+    "targetId": "717e4bdb-8168-42d7-ab1c-31ce713647ee"
+  },
+  {
+    "kind": "slug",
+    "from": "the-magician",
+    "targetId": "40521e5b-80c4-4276-bbea-583f5691518e"
+  },
+  {
+    "kind": "slug",
+    "from": "the-moon",
+    "targetId": "79261d7e-04a8-4e68-b388-49ff2513408c"
+  },
+  {
+    "kind": "slug",
+    "from": "the-star",
+    "targetId": "9e423ed6-41ed-4ddf-8689-9edd820b0662"
+  },
+  {
+    "kind": "slug",
+    "from": "the-sun",
+    "targetId": "993e4b73-6375-4705-83b9-18b146d53480"
+  },
+  {
+    "kind": "slug",
+    "from": "the-tower",
+    "targetId": "564383e3-0dc1-4e45-8061-c365c6a331ba"
+  },
+  {
+    "kind": "slug",
+    "from": "the-wheel-of-fortune",
+    "targetId": "c12f6e4f-c588-45d7-bae6-1df54d8bcacb"
+  },
+  {
+    "kind": "slug",
+    "from": "the-world",
+    "targetId": "8d163284-f142-4741-81bb-b49729ba3eb2"
+  },
+  {
+    "kind": "slug",
+    "from": "twin-towers-nyc-pre-9-11",
+    "targetId": "sc-world-trade-center"
+  },
+  {
+    "kind": "slug",
+    "from": "willingness-to-forgive-and-forget",
+    "targetId": "sc-forgiveness"
+  }
+]

@@ -1,0 +1,43 @@
+{
+  "_note": "Source of truth for the blind decks. Loaded into the D1 database (npm run seed). Never imported by the browser code.",
+  "thresholdStep": 25,
+  "decks": [
+    {
+      "id": "practice",
+      "title": "Practice deck",
+      "blurb": "Levels from Hawkins' Map of Consciousness. Compare your blind reading with his published level.",
+      "template": "The energy of {thing} calibrates {dir} {n}.",
+      "items": [
+        { "thing": "Shame", "reference": "20" },
+        { "thing": "Guilt", "reference": "30" },
+        { "thing": "Apathy", "reference": "50" },
+        { "thing": "Grief", "reference": "75" },
+        { "thing": "Fear", "reference": "100" },
+        { "thing": "Desire", "reference": "125" },
+        { "thing": "Anger", "reference": "150" },
+        { "thing": "Pride", "reference": "175" },
+        { "thing": "Courage", "reference": "200" },
+        { "thing": "Neutrality", "reference": "250" },
+        { "thing": "Willingness", "reference": "310" },
+        { "thing": "Acceptance", "reference": "350" },
+        { "thing": "Reason", "reference": "400" },
+        { "thing": "Love", "reference": "500" },
+        { "thing": "Joy", "reference": "540" },
+        { "thing": "Peace", "reference": "600" }
+      ]
+    },
+    {
+      "id": "site",
+      "title": "Build-the-site deck",
+      "blurb": "Proposals for what Simply Curious builds next. No reference level — your blind reading is the contribution.",
+      "template": "As the next step for Simply Curious, {thing} calibrates {dir} {n}.",
+      "items": [
+        { "thing": "opening the code to public contributors" },
+        { "thing": "a contributor guide for working through your own AI" },
+        { "thing": "a shared database of community calibrations" },
+        { "thing": "in-person practice circles alongside the site" },
+        { "thing": "a frequency (Hz) scale beside the Hawkins scale" }
+      ]
+    }
+  ]
+}

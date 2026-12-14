@@ -1,0 +1,22 @@
+[
+  {
+    "id": "g1-sky-blue",
+    "statement": "The sky is blue",
+    "expected": "strong"
+  },
+  {
+    "id": "g1-sky-green",
+    "statement": "The sky is green",
+    "expected": "weak"
+  },
+  {
+    "id": "g3-love-greater",
+    "statement": "Love is greater than fear",
+    "expected": "strong"
+  },
+  {
+    "id": "g3-fear-greater",
+    "statement": "Fear is greater than love",
+    "expected": "weak"
+  }
+]

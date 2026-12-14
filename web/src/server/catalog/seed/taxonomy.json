@@ -1,0 +1,583 @@
+[
+  {
+    "slug": "people",
+    "name": "People",
+    "description": "Real individual humans — living or historical.",
+    "subcategories": [
+      {
+        "slug": "activists-reformers",
+        "label": "Activists & Reformers"
+      },
+      {
+        "slug": "artists",
+        "label": "Artists"
+      },
+      {
+        "slug": "athletes",
+        "label": "Athletes & Sports Figures"
+      },
+      {
+        "slug": "authors",
+        "label": "Authors"
+      },
+      {
+        "slug": "business-leaders",
+        "label": "Business Leaders & Entrepreneurs"
+      },
+      {
+        "slug": "cultural-figures",
+        "label": "Cultural Figures"
+      },
+      {
+        "slug": "explorers",
+        "label": "Explorers & Adventurers"
+      },
+      {
+        "slug": "healers",
+        "label": "Healers"
+      },
+      {
+        "slug": "inventors",
+        "label": "Inventors"
+      },
+      {
+        "slug": "military-leaders",
+        "label": "Military Leaders"
+      },
+      {
+        "slug": "musicians",
+        "label": "Musicians"
+      },
+      {
+        "slug": "mystics",
+        "label": "Mystics"
+      },
+      {
+        "slug": "notorious-figures",
+        "label": "Notorious Figures"
+      },
+      {
+        "slug": "philosophers",
+        "label": "Philosophers"
+      },
+      {
+        "slug": "political-leaders",
+        "label": "Political Leaders"
+      },
+      {
+        "slug": "religious-figures",
+        "label": "Religious Figures"
+      },
+      {
+        "slug": "scientists",
+        "label": "Scientists"
+      },
+      {
+        "slug": "spiritual-teachers",
+        "label": "Spiritual Teachers"
+      },
+      {
+        "slug": "visionaries",
+        "label": "Visionaries"
+      }
+    ]
+  },
+  {
+    "slug": "organizations",
+    "name": "Organizations",
+    "description": "Structured groups and institutions — plus cultures and civilizations.",
+    "subcategories": [
+      {
+        "slug": "communities",
+        "label": "Communities"
+      },
+      {
+        "slug": "corporations",
+        "label": "Corporations & Businesses"
+      },
+      {
+        "slug": "cultures-civilizations",
+        "label": "Cultures & Civilizations"
+      },
+      {
+        "slug": "education",
+        "label": "Education"
+      },
+      {
+        "slug": "governments",
+        "label": "Governments"
+      },
+      {
+        "slug": "healing-centers",
+        "label": "Healing Centers"
+      },
+      {
+        "slug": "media-orgs",
+        "label": "Media Organizations"
+      },
+      {
+        "slug": "military-orgs",
+        "label": "Military"
+      },
+      {
+        "slug": "nonprofits",
+        "label": "Non-profits"
+      },
+      {
+        "slug": "political-orgs",
+        "label": "Political"
+      },
+      {
+        "slug": "religious-orgs",
+        "label": "Religious"
+      },
+      {
+        "slug": "research",
+        "label": "Research"
+      },
+      {
+        "slug": "social-groups",
+        "label": "Social Groups & Classes"
+      },
+      {
+        "slug": "spiritual-orgs",
+        "label": "Spiritual"
+      }
+    ]
+  },
+  {
+    "slug": "media",
+    "name": "Media",
+    "description": "Specific created works — books, films, music, art, and other published works.",
+    "subcategories": [
+      {
+        "slug": "advertisements",
+        "label": "Advertisements & Commercials"
+      },
+      {
+        "slug": "articles-essays",
+        "label": "Articles & Essays"
+      },
+      {
+        "slug": "artworks",
+        "label": "Artworks"
+      },
+      {
+        "slug": "books-fiction",
+        "label": "Books — Fiction"
+      },
+      {
+        "slug": "books-non-fiction",
+        "label": "Books — Non-fiction"
+      },
+      {
+        "slug": "documentaries",
+        "label": "Documentaries"
+      },
+      {
+        "slug": "films",
+        "label": "Films"
+      },
+      {
+        "slug": "historical-documents",
+        "label": "Historical Documents"
+      },
+      {
+        "slug": "music",
+        "label": "Music"
+      },
+      {
+        "slug": "online-courses",
+        "label": "Online Courses"
+      },
+      {
+        "slug": "podcasts",
+        "label": "Podcasts"
+      },
+      {
+        "slug": "poetry",
+        "label": "Poetry"
+      },
+      {
+        "slug": "research-papers",
+        "label": "Research Papers"
+      },
+      {
+        "slug": "scripture-sacred-texts",
+        "label": "Scripture & Sacred Texts"
+      },
+      {
+        "slug": "speeches",
+        "label": "Speeches"
+      },
+      {
+        "slug": "television",
+        "label": "Television"
+      }
+    ]
+  },
+  {
+    "slug": "systems",
+    "name": "Systems",
+    "description": "Named frameworks of knowledge or method with defined components — Tarot, Human Design, Astrology, Traditional Chinese Medicine.",
+    "subcategories": [
+      {
+        "slug": "birth-systems",
+        "label": "Birth-Based Systems"
+      },
+      {
+        "slug": "consciousness-frameworks",
+        "label": "Consciousness Frameworks"
+      },
+      {
+        "slug": "divination-systems",
+        "label": "Divination Systems"
+      },
+      {
+        "slug": "economic-systems",
+        "label": "Economic Systems"
+      },
+      {
+        "slug": "educational-systems",
+        "label": "Educational Systems"
+      },
+      {
+        "slug": "governance-systems",
+        "label": "Governance Systems"
+      },
+      {
+        "slug": "medical-healing-systems",
+        "label": "Medical & Healing Systems"
+      },
+      {
+        "slug": "psychological-systems",
+        "label": "Psychological Systems"
+      },
+      {
+        "slug": "spiritual-systems",
+        "label": "Spiritual Systems"
+      },
+      {
+        "slug": "symbolic-systems",
+        "label": "Symbolic Systems"
+      }
+    ]
+  },
+  {
+    "slug": "ideas",
+    "name": "Ideas",
+    "description": "Concepts you think about — philosophies, theories, doctrines, symbols, and the components of systems.",
+    "subcategories": [
+      {
+        "slug": "metaphysics",
+        "label": "Metaphysics"
+      },
+      {
+        "slug": "movements",
+        "label": "Movements"
+      },
+      {
+        "slug": "philosophy",
+        "label": "Philosophy"
+      },
+      {
+        "slug": "political",
+        "label": "Political"
+      },
+      {
+        "slug": "psychology",
+        "label": "Psychology"
+      },
+      {
+        "slug": "religious",
+        "label": "Religious"
+      },
+      {
+        "slug": "science",
+        "label": "Science"
+      },
+      {
+        "slug": "social",
+        "label": "Social"
+      },
+      {
+        "slug": "spiritual",
+        "label": "Spiritual"
+      },
+      {
+        "slug": "statements",
+        "label": "Statements"
+      },
+      {
+        "slug": "structures",
+        "label": "Structures"
+      },
+      {
+        "slug": "symbols",
+        "label": "Symbols"
+      }
+    ]
+  },
+  {
+    "slug": "inner-world",
+    "name": "Inner World",
+    "description": "The interior dimension — emotions, virtues, beliefs, states of consciousness, and spiritual experiences.",
+    "subcategories": [
+      {
+        "slug": "altered-states",
+        "label": "Altered States"
+      },
+      {
+        "slug": "archetypes",
+        "label": "Archetypes"
+      },
+      {
+        "slug": "beliefs",
+        "label": "Beliefs"
+      },
+      {
+        "slug": "emotions",
+        "label": "Emotions"
+      },
+      {
+        "slug": "mental-patterns",
+        "label": "Mental Patterns"
+      },
+      {
+        "slug": "spiritual-experiences",
+        "label": "Spiritual Experiences"
+      },
+      {
+        "slug": "states-of-consciousness",
+        "label": "States of Consciousness"
+      },
+      {
+        "slug": "subconscious-beliefs",
+        "label": "Subconscious Beliefs"
+      },
+      {
+        "slug": "vices",
+        "label": "Vices"
+      },
+      {
+        "slug": "virtues",
+        "label": "Virtues"
+      },
+      {
+        "slug": "wounds-trauma",
+        "label": "Wounds & Trauma"
+      }
+    ]
+  },
+  {
+    "slug": "practices",
+    "name": "Practices",
+    "description": "Things you actively do — meditation, breathwork, rituals, and healing modalities.",
+    "subcategories": [
+      {
+        "slug": "breathwork",
+        "label": "Breathwork"
+      },
+      {
+        "slug": "ceremony",
+        "label": "Ceremony"
+      },
+      {
+        "slug": "divination-practices",
+        "label": "Divination Practices"
+      },
+      {
+        "slug": "educational-methods",
+        "label": "Educational Methods"
+      },
+      {
+        "slug": "energy-healing",
+        "label": "Energy Healing"
+      },
+      {
+        "slug": "journaling",
+        "label": "Journaling"
+      },
+      {
+        "slug": "meditation",
+        "label": "Meditation"
+      },
+      {
+        "slug": "movement",
+        "label": "Movement"
+      },
+      {
+        "slug": "muscle-testing",
+        "label": "Muscle Testing (Applied Kinesiology)"
+      },
+      {
+        "slug": "prayer",
+        "label": "Prayer"
+      },
+      {
+        "slug": "ritual",
+        "label": "Ritual"
+      },
+      {
+        "slug": "somatic-healing",
+        "label": "Somatic Healing"
+      },
+      {
+        "slug": "sports",
+        "label": "Sports & Athletics"
+      },
+      {
+        "slug": "subconscious-healing",
+        "label": "Subconscious Healing"
+      }
+    ]
+  },
+  {
+    "slug": "places",
+    "name": "Places",
+    "description": "Physical locations on Earth — sacred sites, cities, countries, and natural formations.",
+    "subcategories": [
+      {
+        "slug": "cities",
+        "label": "Cities"
+      },
+      {
+        "slug": "countries",
+        "label": "Countries"
+      },
+      {
+        "slug": "landmarks-structures",
+        "label": "Landmarks & Structures"
+      },
+      {
+        "slug": "natural-formations",
+        "label": "Natural Formations"
+      },
+      {
+        "slug": "regions",
+        "label": "Regions"
+      },
+      {
+        "slug": "religious-sites",
+        "label": "Religious Sites"
+      },
+      {
+        "slug": "retreat-centers",
+        "label": "Retreat Centers"
+      },
+      {
+        "slug": "sacred-sites",
+        "label": "Sacred Sites"
+      },
+      {
+        "slug": "states",
+        "label": "States & Provinces"
+      }
+    ]
+  },
+  {
+    "slug": "lifeforms",
+    "name": "Life Forms",
+    "description": "Living beings — animals, plants, fungi, and the microscopic world.",
+    "subcategories": [
+      {
+        "slug": "animals",
+        "label": "Animals"
+      },
+      {
+        "slug": "fungi",
+        "label": "Fungi"
+      },
+      {
+        "slug": "microorganisms",
+        "label": "Microorganisms"
+      },
+      {
+        "slug": "plants",
+        "label": "Plants"
+      }
+    ]
+  },
+  {
+    "slug": "events",
+    "name": "Events",
+    "description": "Occurrences in time — wars, revolutions, elections, discoveries, and disasters.",
+    "subcategories": [
+      {
+        "slug": "cultural-events",
+        "label": "Cultural Events"
+      },
+      {
+        "slug": "disasters",
+        "label": "Disasters"
+      },
+      {
+        "slug": "elections",
+        "label": "Elections"
+      },
+      {
+        "slug": "historical-events",
+        "label": "Historical Events"
+      },
+      {
+        "slug": "religious-events",
+        "label": "Religious Events"
+      },
+      {
+        "slug": "revolutions-uprisings",
+        "label": "Revolutions & Uprisings"
+      },
+      {
+        "slug": "scientific-discoveries",
+        "label": "Scientific Discoveries"
+      },
+      {
+        "slug": "wars-conflicts",
+        "label": "Wars & Conflicts"
+      }
+    ]
+  },
+  {
+    "slug": "objects-substances",
+    "name": "Objects & Substances",
+    "description": "Physical things — plant medicines, supplements, foods, artifacts, tools, and technology.",
+    "subcategories": [
+      {
+        "slug": "artifacts-tools",
+        "label": "Artifacts & Tools"
+      },
+      {
+        "slug": "consumer-products",
+        "label": "Consumer Products"
+      },
+      {
+        "slug": "foods",
+        "label": "Foods"
+      },
+      {
+        "slug": "herbs-botanicals",
+        "label": "Herbs & Botanicals"
+      },
+      {
+        "slug": "pharmaceuticals",
+        "label": "Pharmaceuticals"
+      },
+      {
+        "slug": "plant-medicines",
+        "label": "Plant Medicines"
+      },
+      {
+        "slug": "psychedelics",
+        "label": "Psychedelics"
+      },
+      {
+        "slug": "supplements",
+        "label": "Supplements"
+      },
+      {
+        "slug": "technology",
+        "label": "Technology"
+      }
+    ]
+  }
+]

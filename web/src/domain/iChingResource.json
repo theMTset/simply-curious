@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "status": "source-backed-resource-preparation-only",
+  "feature": "I Ching",
+  "identity": {
+    "id": "sc-i-ching-book-of-changes",
+    "slug": "i-ching-book-of-changes",
+    "title": "I Ching — The Book of Changes",
+    "category": "media",
+    "subcategory": "scripture-sacred-texts",
+    "aliases": [
+      "Yijing",
+      "Book of Changes",
+      "I Ching (text)"
+    ],
+    "identitySourceUrl": "https://plato.stanford.edu/entries/chinese-change/"
+  },
+  "source": {
+    "repository": "simply-curious/website",
+    "revision": "a43040e28a43dadf629cf7e98f0252bc15f6cd87",
+    "path": "planning/catalog-approved-additions.json",
+    "sha256": "6cd7b30ef5771175e246db876fee4366d30c5a8ecaff7801add616a95a530684"
+  },
+  "articleContentRead": false,
+  "published": false
+}

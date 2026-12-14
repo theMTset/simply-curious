@@ -1,0 +1,95 @@
+/* Community calibration histograms. Series colors are validated for the card
+   surface in each theme (dataviz validator: lightness, chroma, CVD, 3:1);
+   text stays in the site's text colors, never a series color. */
+.calibration-stats {
+  --stats-official: #a87400;
+  --stats-tagged: #6a4ce2;
+  --stats-reference: var(--muted);
+  margin: 2.5rem 0 1rem;
+  padding: 1.25rem clamp(1rem, 3vw, 1.5rem);
+  max-width: 46rem;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: .75rem;
+}
+:root[data-theme="dark"] .calibration-stats { --stats-official: #c08a1c; --stats-tagged: #9887ef; }
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .calibration-stats { --stats-official: #c08a1c; --stats-tagged: #9887ef; }
+}
+.calibration-stats h2 { margin: 0 0 .5rem; }
+.calibration-stats h3 { margin: 1.75rem 0 .5rem; font-size: 1.05rem; }
+.calibration-stats p { margin: .5rem 0; }
+.stats-hawkins { font-weight: 600; }
+
+.stats-controls { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; margin: 1rem 0 .5rem; }
+.stats-toggle { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.stats-toggle-label { flex-basis: 100%; color: var(--muted); font-size: .85rem; }
+.stats-pill { min-height: 2.25rem; padding: .25rem .8rem; border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--fg); font: inherit; font-size: .9rem; cursor: pointer; }
+.stats-pill:hover { border-color: var(--accent); }
+.stats-pill.is-on { border-color: var(--accent); background: var(--accent); color: var(--bg); font-weight: 600; }
+.stats-rule { padding: .6rem .8rem; border-left: 3px solid var(--accent); background: var(--bg); color: var(--fg); font-size: .92rem; }
+
+/* On a narrow screen the chart keeps a readable size and scrolls sideways. */
+.stats-scroll { overflow-x: auto; margin-top: 1rem; }
+.stats-figure { position: relative; min-width: 32rem; }
+.stats-chart { display: block; width: 100%; height: auto; overflow: visible; font: 12px Inter, system-ui, sans-serif; }
+.stats-axis { stroke: var(--muted); stroke-width: 1; }
+.stats-grid { stroke: var(--line); stroke-width: 1; }
+.stats-threshold { stroke: var(--fg); stroke-width: 1; }
+.stats-reference { stroke: var(--stats-reference); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.stats-tick, .stats-side, .stats-reference-label { fill: var(--muted); font-variant-numeric: tabular-nums; }
+.stats-side { font-size: 11px; }
+.stats-reference-label { fill: var(--fg); }
+.stats-row-label, .stats-value { fill: var(--fg); font-size: 13px; }
+.stats-value { font-weight: 600; }
+.stats-empty { fill: var(--muted); font-size: 15px; }
+.stats-bar { cursor: default; outline: none; }
+.stats-bar.is-official { fill: var(--stats-official); }
+.stats-bar.is-tagged { fill: var(--stats-tagged); }
+.stats-bar:hover, .stats-bar:focus { opacity: .8; }
+.stats-bar:focus-visible { stroke: var(--fg); stroke-width: 2; }
+.stats-tooltip {
+  position: absolute;
+  transform: translate(-50%, calc(-100% - 8px));
+  padding: .3rem .55rem;
+  border: 1px solid var(--line);
+  border-radius: .4rem;
+  background: var(--card);
+  color: var(--muted);
+  font-size: .8rem;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .15);
+}
+.stats-tooltip.is-start { transform: translate(-1rem, calc(-100% - 8px)); }
+.stats-tooltip.is-end { transform: translate(calc(-100% + 1rem), calc(-100% - 8px)); }
+.stats-tooltip strong { color: var(--fg); }
+.stats-counting { color: var(--muted); font-size: .9rem; }
+.stats-body.is-waiting { opacity: .6; }
+@media (prefers-reduced-motion: no-preference) {
+  .stats-body, .stats-pill { transition: opacity .2s, background-color .15s, border-color .15s; }
+}
+
+.stats-table { margin: .5rem 0 0; }
+.stats-table summary { cursor: pointer; color: var(--accent); font-size: .9rem; }
+.stats-table table { margin-top: .5rem; border-collapse: collapse; font-size: .9rem; font-variant-numeric: tabular-nums; }
+.stats-table caption { text-align: left; color: var(--muted); padding-bottom: .25rem; }
+.stats-table th, .stats-table td { padding: .25rem .9rem .25rem 0; border-bottom: 1px solid var(--line); text-align: left; }
+.stats-table td { text-align: right; }
+.stats-tagged { border-top: 1px solid var(--line); margin-top: 1.5rem; }
+.stats-public ul { padding-left: 1.1rem; }
+/* Full opacity: on the chosen pill's fill, lighter text would drop below 4.5:1. */
+.stats-pill-count { font-weight: 400; }
+.stats-reference-label { paint-order: stroke; stroke: var(--card); stroke-width: 4px; stroke-linejoin: round; }
+.stats-side { paint-order: stroke; stroke: var(--card); stroke-width: 4px; stroke-linejoin: round; }
+.stats-more summary { cursor: pointer; color: var(--accent); font-size: .9rem; }
+
+/* Forced colors replace the pills' fill, so the chosen one is marked in
+   the system's highlight; a focused bar gets a highlight ring. */
+@media (forced-colors: active) {
+  .stats-bar.is-official { fill: CanvasText; }
+  .stats-bar.is-tagged { fill: GrayText; }
+  .stats-bar:focus-visible { stroke: Highlight; stroke-width: 3; }
+  .stats-pill.is-on { forced-color-adjust: none; background: Highlight; border-color: Highlight; color: HighlightText; }
+  .stats-reference-label, .stats-side { fill: CanvasText; stroke: Canvas; }
+}

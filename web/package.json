@@ -1,0 +1,31 @@
+{
+  "name": "simply-curious-web",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#*": "./src/*.ts"
+  },
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "tsc --noEmit && vite build && npm run build:worker && npm run check:blind",
+    "build:worker": "esbuild src/server/worker.ts --bundle --format=esm --minify --outfile=dist-worker/index.js",
+    "check:blind": "node scripts/check-blind.mjs --browser dist && node scripts/check-blind.mjs dist-worker",
+    "seed:local": "node scripts/seed-statements.mjs"
+  },
+  "dependencies": {
+    "effect": "^4.2.1",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20260101.0",
+    "@effect/vitest": "^4.2.1",
+    "@types/node": "^24.0.0",
+    "@types/three": "0.187.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}

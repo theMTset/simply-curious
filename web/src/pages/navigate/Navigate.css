@@ -1,0 +1,10 @@
+.navigate-setup label { display: block; margin: .5rem 0 .25rem; font-weight: 600; }
+.navigate-setup textarea { width: 100%; box-sizing: border-box; padding: .6rem .75rem; border: 1px solid var(--line); border-radius: .5rem; background: var(--bg); color: var(--fg); font: inherit; resize: vertical; }
+.navigate-setup textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.navigate-issue-text { margin: .25rem 0 1rem; font-style: italic; overflow-wrap: anywhere; }
+.navigate-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.navigate-column { margin: 0; text-align: center; }
+.navigate-column-label { font: 600 1.5rem Cinzel, Georgia, serif; }
+.navigate-column .envelope-picture { margin: .25rem auto 0; }
+.navigate-statement { margin: 1rem 0; font: 500 clamp(1.1rem, 3vw, 1.35rem)/1.4 Cinzel, Georgia, serif; }
+.navigate-unsent { margin-top: 1rem; }

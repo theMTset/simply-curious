@@ -1,0 +1,92 @@
+{
+  // The new site deploys to the Simplycuriouspod Cloudflare account, which
+  // holds iamsimplycurious.com (Matt, 2026-12-13), so it can send email from
+  // that domain. Pinned here so a deploy can't land in another account.
+  // Account ids aren't secret.
+  "account_id": "8a739d8481a4a2328b29cd0de1d60c1e",
+  // NOT "simply-curious": that Worker is the live site on
+  // iamsimplycurious.com, in this same account. Using its name would replace
+  // it. This Worker serves on simply-curious-web.simplycuriouspod.workers.dev
+  // until Matt moves the custom domain (see HANDOFF.md, remote steps).
+  "name": "simply-curious-web",
+  "main": "src/server/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "dist",
+    "binding": "ASSETS",
+    // Only /api/* runs the Worker; pages and files come straight from assets.
+    "run_worker_first": ["/api/*"],
+    // Unknown paths get index.html, so /archive and /i-ching load the app.
+    "not_found_handling": "single-page-application"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      // A new database in the Simplycuriouspod account, separate from the
+      // live site's sc-platform-db. Matt creates it with
+      //   npx wrangler d1 create simply-curious-web --binding DB --update-config
+      // which writes its id here over the placeholder (see HANDOFF.md,
+      // remote steps). Local development and tests don't need the real id;
+      // a deploy with the placeholder can't bind any database.
+      "database_name": "simply-curious-web",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      // Column changes to existing tables. Locally, after db/schema.sql:
+      // npx wrangler d1 migrations apply simply-curious-web --local
+      "migrations_dir": "db/migrations"
+    }
+  ]
+  // Sign-in needs APP_ORIGIN (the site's public origin, used in emailed links)
+  // and, to send real emails, a send_email binding named EMAIL and MAIL_FROM.
+  // REAL SIGN-IN EMAIL IS BLOCKED until iamsimplycurious.com (in this
+  // account) is onboarded to Email Sending: leave these commented out until
+  // then. Matt's checklist is in web/AGENTS.md, "Sign-in email".
+  // "send_email": [{ "name": "EMAIL" }],
+  // "vars": { "APP_ORIGIN": "https://…", "MAIL_FROM": "hello@iamsimplycurious.com" }
+  // MAIL_FROM must be a plain address on iamsimplycurious.com (no display
+  // name; the Worker adds "Simply Curious"). Anything else turns email off
+  // and logs why. MAIL_REPLY_TO (optional; Matt sets it, no address is
+  // written into the code or this file) is where replies go: one plain
+  // ASCII address on any domain. Set it as a secret, not in "vars", so the
+  // address stays out of the repo and a deploy doesn't overwrite it:
+  //   echo "you@example.com" | npx wrangler secret put MAIL_REPLY_TO
+  // Unset, there's no Reply-To and replies go to MAIL_FROM; set but not one
+  // plain address, the email goes without a Reply-To and the Worker logs
+  // why.
+  // Until both are set, sign-in answers "Email sign-in isn't available yet"
+  // (503) and stores nothing; it never returns a link outside development.
+  //
+  // Local development without email: put these in web/.dev.vars (gitignored).
+  // Links are then returned in the response, only when APP_ORIGIN and the
+  // request are both on localhost, and never while EMAIL is bound.
+  //   APP_ORIGIN=http://localhost:5173
+  //   AUTH_TEST_LINKS=1
+  //
+  // ENVELOPE_KEY (a secret, for Matt to set; never commit a value): the key
+  // that seals items into version B of the sealed envelope (the A/B test,
+  // src/server/calibration/envelope.ts). Base64 of 32 random bytes, e.g.
+  //   openssl rand -base64 32 | npx wrangler secret put ENVELOPE_KEY
+  // Without it, every session outside localhost reads in version A, and a
+  // version B picture is refused. Locally (a localhost APP_ORIGIN) and in
+  // tests, the clearly fake DEV_ENVELOPE_KEY stands in; it is never used
+  // anywhere else, even if ENVELOPE_KEY is set to it. Changing the key later
+  // only affects envelopes drawn after the change.
+  //
+  // MEMBER_KEY (a secret, for Matt to set; never commit a value): the key
+  // behind members as calibration items (src/server/calibration/members.ts).
+  // It files readings of a member under a keyed pseudonym and seals each
+  // member's band at rest. Base64 of 32 random bytes, different from
+  // ENVELOPE_KEY (the same value is refused: no member is in the pool), e.g.
+  //   openssl rand -base64 32 | npx wrangler secret put MEMBER_KEY
+  // Without it, no member is in the calibration pool outside localhost.
+  // Locally and in tests the clearly fake DEV_MEMBER_KEY stands in, never
+  // anywhere else. Changing or losing the key orphans every member's band
+  // (new pseudonyms, nothing can be opened): keep it safe and don't rotate
+  // it casually. Whoever holds it and can deploy code can reach the levels.
+  //
+  // ADMIN_EMAILS (a secret, for Matt to set; never commit a value): the
+  // sign-in addresses of the site admins, separated by commas. An admin can
+  // remove any event (a soft remove). It's a secret, not a var, so the list
+  // of admins never appears in the repo or in D1, e.g.
+  //   echo "you@example.com" | npx wrangler secret put ADMIN_EMAILS
+  // Unset, there are no admins.
+}

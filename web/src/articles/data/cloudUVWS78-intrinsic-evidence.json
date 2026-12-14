@@ -1,0 +1,105 @@
+{
+  "scope": "UVWS78 own exactURL producer observations; actual application browser gates unrun",
+  "producerReceiptSHA256": "76192c75247bfb8f1dd03facef0ca002d83dc7f9773ec731991909b2dc892722",
+  "dimensionReceiptSHA256": "05fab29aafb6b26dda22edfc9bb0c8010b5dfe4b8b59849e9d1f58e00ff44bdc",
+  "images": {
+    "iw-cloudUVWS78-V-archimedes-portrait": {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/Domenico-Fetti_Archimedes_1620.jpg/500px-Domenico-Fetti_Archimedes_1620.jpg?utm_campaign=index&utm_content=thumbnail&utm_source=commons.wikimedia.org",
+      "sourceURL": "https://commons.wikimedia.org/wiki/File:Domenico-Fetti_Archimedes_1620.jpg",
+      "width": 500,
+      "height": 666,
+      "observedImageSHA256": "88cb596032cae67bde6e2f1ef90636afeeed1190c0f74132978c760164fc041f"
+    },
+    "iw-cloudUVWS78-V-charles-darwin-portrait": {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Charles_Darwin_by_Julia_Margaret_Cameron%2C_c._1868.jpg/500px-Charles_Darwin_by_Julia_Margaret_Cameron%2C_c._1868.jpg?utm_campaign=index&utm_content=thumbnail&utm_source=commons.wikimedia.org",
+      "sourceURL": "https://commons.wikimedia.org/wiki/File:Charles_Darwin_by_Julia_Margaret_Cameron,_c._1868.jpg",
+      "width": 500,
+      "height": 621,
+      "observedImageSHA256": "57cc40ce6bdfab67ba6ebeefca70078d02ce51eae52e8b449269038b192fba08"
+    },
+    "iw-cloudUVWS78-V-enrico-fermi-portrait": {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/Enrico_Fermi_1943-49.jpg/500px-Enrico_Fermi_1943-49.jpg?utm_campaign=index&utm_content=thumbnail&utm_source=commons.wikimedia.org",
+      "sourceURL": "https://commons.wikimedia.org/wiki/File:Enrico_Fermi_1943-49.jpg",
+      "width": 500,
+      "height": 618,
+      "observedImageSHA256": "1e3800ac07bc4b35b23b6f71c4b7373627138d931eb4b22566ab017417868ec1"
+    },
+    "iw-cloudUVWS78-V-euclid-portrait": {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Euclid._Line_engraving._Wellcome_V0001795.jpg/500px-Euclid._Line_engraving._Wellcome_V0001795.jpg?utm_campaign=index&utm_content=thumbnail&utm_source=commons.wikimedia.org",
+      "sourceURL": "https://commons.wikimedia.org/wiki/File:Euclid._Line_engraving._Wellcome_V0001795.jpg",
+      "width": 500,
+      "height": 678,
+      "observedImageSHA256": "09eab1d2bbcf8599d20896541a060d4d512dd33dcdff17c2ffe2708ede1ff0ea"
+    },
+    "iw-cloudUVWS78-V-galileo-galilei-portrait": {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/Galileo-sustermans.jpg/960px-Galileo-sustermans.jpg?utm_campaign=index&utm_content=thumbnail&utm_source=commons.wikimedia.org",
+      "sourceURL": "https://commons.wikimedia.org/wiki/File:Galileo-sustermans.jpg",
+      "width": 960,
+      "height": 885,
+      "observedImageSHA256": "5f058d999c5468fc60148fb29c2764183c0faac2df563ea0247fa08b8f5d0e58"
+    },
+    "iw-cloudUVWS78-V-george-boole-portrait": {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Portrait_of_George_Boole.png/500px-Portrait_of_George_Boole.png?utm_campaign=index&utm_content=thumbnail&utm_source=commons.wikimedia.org",
+      "sourceURL": "https://commons.wikimedia.org/wiki/File:Portrait_of_George_Boole.png",
+      "width": 500,
+      "height": 671,
+      "observedImageSHA256": "d8b9e27c773bfdc18e024089adb240fa6700ae9b16d406e3baaf61a4e8f1a311"
+    },
+    "iw-cloudUVWS78-V-james-clerk-maxwell-portrait": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/1/1e/James_Clerk_Maxwell_big.jpg?utm_campaign=index&utm_content=thumbnail_unscaled&utm_source=commons.wikimedia.org",
+      "sourceURL": "https://commons.wikimedia.org/wiki/File:James_Clerk_Maxwell_big.jpg",
+      "width": 581,
+      "height": 652,
+      "observedImageSHA256": "d496b2fbf9efc45ab18a36efeb4946135555c044df4034f238a9d6fe91035a43"
+    },
+    "iw-cloudUVWS78-V-johannes-kepler-portrait": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/1/1d/Johannes_Kepler_Portrait.webp?utm_campaign=index&utm_content=thumbnail_unscaled&utm_source=commons.wikimedia.org",
+      "sourceURL": "https://commons.wikimedia.org/wiki/File:Johannes_Kepler_Portrait.webp",
+      "width": 620,
+      "height": 628,
+      "observedImageSHA256": "c3598d0113ff59a383a5c7b903634c9ad26b7774b0852b1344a441676af167ce"
+    },
+    "iw-cloudUVWS78-V-joseph-fourier-portrait": {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Joseph_Fourier.jpg/500px-Joseph_Fourier.jpg?utm_campaign=index&utm_content=thumbnail&utm_source=commons.wikimedia.org",
+      "sourceURL": "https://commons.wikimedia.org/wiki/File:Joseph_Fourier.jpg",
+      "width": 500,
+      "height": 611,
+      "observedImageSHA256": "c0671111dafb6e1340f02c0dd1c3bce485916c4fd7092531a15cba904f08951e"
+    },
+    "iw-cloudUVWS78-V-louis-pasteur-portrait": {
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8a/Louis_Pasteur_%281822_-_1895%29%2C_microbiologist_and_chemist_Wellcome_L0001834.jpg/500px-Louis_Pasteur_%281822_-_1895%29%2C_microbiologist_and_chemist_Wellcome_L0001834.jpg?utm_campaign=index&utm_content=thumbnail&utm_source=commons.wikimedia.org",
+      "sourceURL": "https://commons.wikimedia.org/wiki/File:Louis_Pasteur_%281822_-_1895%29%2C_microbiologist_and_chemist_Wellcome_L0001834.jpg",
+      "width": 500,
+      "height": 611,
+      "observedImageSHA256": "efd36188c718a1741a37c65069613fe4d37372b8c11aaeccd423043c0b52b91b"
+    },
+    "iw-cloudUVWS78-V-max-planck-portrait": {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Bundesarchiv_Bild_183-R0116-504%2C_Max_Planck.jpg/500px-Bundesarchiv_Bild_183-R0116-504%2C_Max_Planck.jpg?utm_campaign=index&utm_content=thumbnail&utm_source=commons.wikimedia.org",
+      "sourceURL": "https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_183-R0116-504%2C_Max_Planck.jpg",
+      "width": 500,
+      "height": 722,
+      "observedImageSHA256": "93b28f00889e6e48c9e959bfa8f2aeacb1ebd57e19798b487a78c3cd6667f0c3"
+    },
+    "iw-cloudUVWS78-V-michael-faraday-portrait": {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Michael_Faraday._Photograph_by_Maull_%26_Polyblank._Wellcome_M0017169.jpg/500px-Michael_Faraday._Photograph_by_Maull_%26_Polyblank._Wellcome_M0017169.jpg?utm_campaign=index&utm_content=thumbnail&utm_source=commons.wikimedia.org",
+      "sourceURL": "https://commons.wikimedia.org/wiki/File:Michael_Faraday._Photograph_by_Maull_%26_Polyblank._Wellcome_M0017169.jpg",
+      "width": 500,
+      "height": 675,
+      "observedImageSHA256": "7d76f99363c92f5be5b5892a4e6e99abbc173eefa20b28dff879e8e2241c302a"
+    },
+    "iw-cloudUVWS78-V-nicolaus-copernicus-portrait": {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/Nikolaus_Kopernikus_MOT.jpg/500px-Nikolaus_Kopernikus_MOT.jpg?utm_campaign=index&utm_content=thumbnail&utm_source=commons.wikimedia.org",
+      "sourceURL": "https://commons.wikimedia.org/wiki/File:Nikolaus_Kopernikus_MOT.jpg",
+      "width": 500,
+      "height": 625,
+      "observedImageSHA256": "292f5986d93dbd796171fe72fac2e0dd66fbdcf224909c44470576cfcdee4d54"
+    },
+    "iw-cloudUVWS78-V-rachel-carson-portrait": {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/Rachel-Carson.jpg/500px-Rachel-Carson.jpg?utm_campaign=index&utm_content=thumbnail&utm_source=commons.wikimedia.org",
+      "sourceURL": "https://commons.wikimedia.org/wiki/File:Rachel-Carson.jpg",
+      "width": 500,
+      "height": 633,
+      "observedImageSHA256": "028ab814e208accf6e126706ada2fd25be9a160b23ccf4269c20e945ccd6a29c"
+    }
+  }
+}

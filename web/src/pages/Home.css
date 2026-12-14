@@ -1,0 +1,134 @@
+/* Home page. Built on the tokens in styles.css (--bg, --fg, --muted,
+   --accent, --line, --card). Motion only when the reader hasn't asked to
+   reduce it. */
+
+.home { --measure: 42rem; --wide: 64rem; }
+.home h2, .home h3, .hero-title { font-family: Cinzel, Georgia, serif; font-weight: 500; line-height: 1.2; }
+.eyebrow { margin: 0 0 .5rem; color: var(--accent); font-size: .75rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
+.fine { color: var(--muted); font-size: .9rem; }
+.button.secondary { background: transparent; color: var(--fg); border: 1px solid var(--line); }
+.button { display: inline-block; text-decoration: none; }
+a.button:hover { filter: brightness(1.08); }
+
+/* ---- Hero ---- */
+.hero { position: relative; display: grid; justify-items: center; align-content: center; gap: .75rem; min-height: min(92vh, 52rem); padding: 3rem 1.25rem 4rem; text-align: center; overflow: hidden; }
+.star-tetrahedron { width: min(14rem, 50vw); color: var(--accent); opacity: .85; }
+.hero-title { margin: 0; font-size: clamp(2.6rem, 9vw, 5.5rem); letter-spacing: .03em; }
+.hero-tagline { margin: 0; color: var(--muted); font-size: clamp(1.1rem, 2.6vw, 1.6rem); }
+.hero-stanzas { display: grid; max-width: var(--measure); min-height: 7.5rem; margin-top: 1rem; }
+.hero-stanza { grid-area: 1 / 1; margin: 0; align-self: center; font-size: clamp(1.1rem, 2.4vw, 1.4rem); opacity: 0; }
+.hero-stanza.shown { opacity: 1; }
+.hero.finished .hero-stanzas { display: none; }
+.hero-finale { display: grid; gap: 1.5rem; justify-items: center; margin-top: 1rem; }
+.hero-finale[hidden] { display: none; }
+.hero-punch { margin: 0; font-size: clamp(1.2rem, 3vw, 1.8rem); }
+.hero-punch span { display: block; color: var(--accent); font-family: Cinzel, Georgia, serif; }
+.hero-ctas { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: center; margin: 0; }
+.hero-skip { position: absolute; right: clamp(1rem, 4vw, 3rem); bottom: 1.5rem; background: none; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font: inherit; font-size: .9rem; padding: .35rem 1rem; cursor: pointer; }
+.hero-skip:hover { color: var(--fg); border-color: var(--accent); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-stanza { transition: opacity .7s ease; }
+  .hero-finale:not([hidden]) { animation: rise .8s ease both; }
+  .star-tetrahedron { animation: turn 120s linear infinite; }
+  @keyframes rise { from { opacity: 0; transform: translateY(.75rem); } to { opacity: 1; transform: none; } }
+  @keyframes turn { to { transform: rotate(360deg); } }
+}
+
+/* ---- Sections ---- */
+.home-section, .home-glance { max-width: var(--measure); margin: 0 auto; padding: clamp(3rem, 8vw, 5.5rem) 1.25rem; }
+.home-section + .home-section { border-top: 1px solid var(--line); }
+.home-section h2 { margin: 0 0 1.25rem; font-size: clamp(1.7rem, 4.5vw, 2.6rem); }
+.home-section h3 { margin: 1.75rem 0 .5rem; font-size: 1.2rem; }
+.home-section p { margin: 0 0 1rem; }
+
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 1.5rem; margin: 0; text-align: center; }
+.stat { display: flex; flex-direction: column-reverse; }
+.stat dd { margin: 0; color: var(--accent); font: 500 clamp(1.8rem, 5vw, 2.6rem) Cinzel, Georgia, serif; }
+.stat dt { color: var(--muted); font-size: .85rem; letter-spacing: .08em; text-transform: uppercase; }
+
+/* ---- Map of Consciousness ---- */
+#map { max-width: var(--wide); }
+.map-grid { display: grid; gap: 2.5rem; }
+@media (min-width: 52rem) { .map-grid { grid-template-columns: 1fr 1fr; align-items: start; } }
+.quote { margin: 0 0 1.5rem; padding-left: 1rem; border-left: 3px solid var(--accent); font-style: italic; }
+.quote footer { color: var(--muted); font-size: .9rem; font-style: normal; }
+.hawkins-scale { width: 100%; border-collapse: collapse; font-size: .95rem; }
+.hawkins-scale caption { text-align: left; color: var(--muted); font-size: .85rem; padding-bottom: .5rem; }
+.hawkins-scale thead th { text-align: left; color: var(--muted); font-size: .75rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; padding: .25rem .5rem; }
+.hawkins-scale td, .hawkins-scale tbody th { padding: .35rem .5rem; border-bottom: 1px solid var(--line); text-align: left; }
+.scale-number { width: 4.5rem; font-variant-numeric: tabular-nums; color: var(--muted); }
+.scale-name { font-weight: 600; }
+.scale-emotion { color: var(--muted); }
+.scale-row.high .scale-name { color: var(--accent); }
+.scale-threshold td { padding: .6rem .5rem; color: var(--accent); font-weight: 600; text-align: center; border-top: 2px solid var(--accent); border-bottom: 2px solid var(--accent); }
+
+/* ---- Testing blind ---- */
+.steps { display: grid; gap: .25rem; padding: 0; list-style: none; counter-reset: step; }
+.step { position: relative; padding-left: 2.75rem; counter-increment: step; }
+.step::before { content: counter(step); position: absolute; left: 0; top: 1.6rem; width: 2rem; height: 2rem; border: 1px solid var(--accent); border-radius: 50%; color: var(--accent); display: grid; place-items: center; font-size: .9rem; }
+.step h3 { margin-top: 1.5rem; }
+
+/* ---- Demo ---- */
+.demo-note { padding: .75rem 1rem; border: 1px dashed var(--accent); border-radius: .5rem; background: var(--card); font-size: .95rem; }
+.tester { margin-top: 1.5rem; padding: clamp(1rem, 4vw, 2rem); border: 1px solid var(--line); border-radius: 1rem; background: var(--card); }
+.tester-heading { margin: 0 0 1rem !important; font-size: 1.25rem !important; }
+.tester-heading:focus { outline: none; }
+.tester-heading:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.tester-label { margin: 0 0 .5rem; color: var(--muted); font-size: .9rem; }
+.tester-note { color: var(--muted); font-size: .95rem; }
+.pill-row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-bottom: 1rem; }
+.pill-row .tester-label { flex-basis: 100%; }
+.pill { background: none; border: 1px solid var(--line); border-radius: 999px; color: var(--fg); font: inherit; padding: .35rem .9rem; cursor: pointer; }
+.pill.is-on { border-color: var(--accent); background: var(--accent); color: var(--bg); }
+.envelope-picture { display: grid; place-items: center; aspect-ratio: 200 / 128; max-width: 26rem; margin: .5rem auto 1rem; border-radius: .75rem; background: #14112a; overflow: hidden; }
+.envelope-picture img { width: 100%; height: 100%; object-fit: contain; user-select: none; }
+.envelope-wait { width: 2rem; height: 2rem; border: 2px solid rgba(224, 197, 138, .35); border-top-color: rgb(224, 197, 138); border-radius: 50%; }
+.answer-row { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin: 1rem 0; }
+.answer { flex: 1 1 8rem; padding: .8rem 1rem; border-radius: .6rem; border: 1px solid var(--line); background: var(--bg); color: var(--fg); font: 600 1.05rem Inter, system-ui, sans-serif; cursor: pointer; }
+.answer.strong { border-color: var(--accent); }
+.answer[aria-disabled="true"] { opacity: .5; cursor: progress; }
+.reveal-thing { margin: .25rem 0 !important; font: 500 clamp(1.3rem, 3.5vw, 1.8rem) Cinzel, Georgia, serif; color: var(--accent); }
+.reveal-ref { color: var(--muted); }
+/* A finished item coming out of its envelope (EnvelopeReveal). */
+.envelope-reveal { display: grid; grid-template-areas: "letter" "envelope"; justify-items: center; max-width: 22rem; margin: .5rem auto 1rem; isolation: isolate; }
+.envelope-reveal svg { grid-area: envelope; width: 100%; max-width: 16rem; fill: var(--card); stroke: var(--accent); stroke-width: 1.2; stroke-linejoin: round; }
+.envelope-back { z-index: 0; }
+.envelope-front { z-index: 2; }
+.envelope-reveal .envelope-letter { grid-area: letter; z-index: 1; width: min(14rem, 90%); margin: 0 0 -4.5rem !important; padding: .75rem 1rem 4.75rem; border: 1px solid var(--line); border-radius: .4rem; background: var(--bg); text-align: center; overflow-wrap: anywhere; }
+.log { margin-top: 1.5rem; color: var(--muted); }
+.log summary { cursor: pointer; }
+.log ul { padding-left: 1.25rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .envelope-picture img { animation: fade-in .6s ease both; }
+  .envelope-wait { animation: turn 1s linear infinite; }
+  .envelope-reveal.is-animated .envelope-letter { animation: letter-out 1s cubic-bezier(.2, .7, .2, 1) var(--reveal-delay, 0s) both; }
+  .envelope-reveal.is-animated svg { animation: fade-in .4s ease var(--reveal-delay, 0s) both; }
+  @keyframes letter-out { from { opacity: 0; transform: translateY(3.5rem) scale(.92); } 40% { opacity: 1; } to { opacity: 1; transform: none; } }
+  @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+}
+
+/* ---- Categories ---- */
+.category-panel { margin-top: 2rem; }
+.category-list { display: grid; gap: .5rem; padding: 0; list-style: none; }
+.category { border: 1px solid var(--line); border-radius: .6rem; background: var(--card); padding: .6rem 1rem; }
+.category summary { cursor: pointer; font-weight: 600; }
+.category[open] summary { color: var(--accent); }
+.category-subs { color: var(--muted); font-size: .9rem; margin: .5rem 0 !important; }
+
+/* ---- Cards and roles ---- */
+#explore { max-width: var(--wide); }
+.cards, .roles { display: grid; gap: 1rem; padding: 0; list-style: none; }
+.cards { grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
+.card, .role { position: relative; padding: 1.25rem; border: 1px solid var(--line); border-radius: .9rem; background: var(--card); }
+.card h3, .role h3 { margin-top: 0 !important; }
+.card h3 a { color: var(--fg); text-decoration: none; }
+/* The whole card is the link's click target; the link stays the one focus stop. */
+.card h3 a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.card:hover, .card:focus-within { border-color: var(--accent); }
+.card p:last-child, .role p:last-child { margin-bottom: 0; color: var(--muted); }
+.path { padding-left: 1.25rem; }
+.path li { margin-bottom: .5rem; }
+
+.home-footer { max-width: var(--measure); margin: 0 auto; padding: 2.5rem 1.25rem 4rem; border-top: 1px solid var(--line); text-align: center; color: var(--muted); }
+.home-footer p { margin: .25rem 0; }

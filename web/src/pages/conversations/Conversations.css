@@ -1,0 +1,9 @@
+.conversations { max-width: 52rem; }
+.conversations-eyebrow { margin: 0 0 .25rem; font-size: .85rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.conversations-grid { list-style: none; padding: 0; margin: 2rem 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 1rem; }
+.conversations-card { height: 100%; padding: 1.25rem; border: 1px solid var(--line); border-radius: 1rem; background: var(--card); }
+.conversations-card h2, .conversations-section h2 { margin: 0 0 .5rem; font: 500 1.3rem Cinzel, Georgia, serif; }
+.conversations-card p { margin: .4rem 0; }
+.conversations-status { color: var(--muted); font-size: .95rem; }
+.conversations-section { margin: 2.5rem 0; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+.conversations-links { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; padding: 0; list-style: none; }

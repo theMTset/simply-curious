@@ -1,0 +1,62 @@
+.common-ground { max-width: 76rem; margin: 0 auto; padding: clamp(2rem, 6vw, 4rem) 1.5rem 5rem; font: 1.125rem/1.8 Georgia, serif; overflow-wrap: anywhere; }
+.common-ground h1 { font: 500 clamp(2.4rem, 6vw, 4.5rem)/1.1 Cinzel, Georgia, serif; max-width: 15ch; margin: 1rem 0 2rem; }
+.common-ground h2 { font: 500 clamp(1.7rem, 4vw, 2.5rem)/1.2 Cinzel, Georgia, serif; max-width: 28ch; margin: 0 0 2rem; }
+.common-ground h3 { font-size: 1.3rem; line-height: 1.4; margin: .75rem 0; }
+.common-ground section { padding: 4rem 0; border-top: 1px solid var(--line); }
+.common-ground p { max-width: 68ch; margin: 0 0 1.5rem; }
+.common-ground .lede { color: var(--muted); }
+.common-ground .cg-eyebrow { font-size: 1rem; letter-spacing: .06em; color: var(--muted); }
+.common-ground .cg-back { font-size: 1rem; }
+.common-ground .cg-section-menu { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; margin: 1.5rem 0 3rem; font-size: 1rem; }
+.common-ground .cg-section-menu a[aria-current="location"] { font-weight: 700; }
+.common-ground .cg-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: 'heading landscape' 'intro landscape'; gap: 0 3rem; margin: 3rem 0; align-items: center; }
+.common-ground .cg-hero h1 { grid-area: heading; align-self: end; }
+.common-ground .cg-hero-intro { grid-area: intro; align-self: start; }
+.common-ground .cg-landscape { grid-area: landscape; }
+.common-ground .cg-illustration { min-width: 0; margin: 2rem 0; }
+.common-ground .cg-illustration img { display: block; width: 100%; height: auto; border-radius: 1.25rem; }
+.common-ground .cg-caption { font-size: 1rem; line-height: 1.6; max-width: 75ch; margin-top: 1rem; color: var(--muted); }
+.common-ground .cg-invitation { margin: 2.5rem 0 1rem; padding: 1.5rem 0; }
+.common-ground .cg-invitation p { margin-bottom: 1rem; }
+.common-ground a { color: inherit; text-underline-offset: .22em; }
+.common-ground .cg-join { display: inline-block; border-radius: 2rem; padding: .8rem 1.3rem; text-decoration: none; font-size: 1.05rem; background: var(--fg); color: var(--bg); }
+.common-ground .cg-join:hover, .common-ground .cg-join:focus-visible { text-decoration: underline; }
+.common-ground .cg-choices { list-style: none; padding: 0; display: grid; gap: 1.25rem; margin: 2rem 0; }
+.common-ground .cg-choice h2 { font-size: 1.4rem; margin: 0 0 .75rem; }
+.common-ground .cg-choice.is-chosen { border-width: 3px; border-color: var(--accent); }
+.common-ground .cg-day, .common-ground .cg-timeline, .common-ground .cg-mosaic, .common-ground .cg-contexts { display: grid; gap: 1.25rem; margin: 2.5rem 0; }
+.common-ground .cg-day, .common-ground .cg-timeline { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.common-ground .cg-mosaic, .common-ground .cg-contexts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.common-ground .cg-contexts { list-style: none; padding: 0; }
+.common-ground article, .common-ground .cg-contexts > li { min-width: 0; padding: 1.5rem; border: 1px solid var(--line); border-radius: 1rem; background: var(--card); }
+.common-ground article p, .common-ground .cg-contexts p { font-size: 1rem; margin-bottom: 0; }
+.common-ground article > img { width: 4.5rem; height: 4.5rem; object-fit: contain; }
+.common-ground .cg-learning { padding-left: 1.5rem; display: grid; gap: 1rem; }
+.common-ground .cg-learning li { padding: .5rem; }
+.common-ground .cg-learning img { vertical-align: middle; width: 3.5rem; height: 3.5rem; margin-right: 1rem; }
+.common-ground .cg-exchange { padding-left: 1.5rem; max-width: 65ch; }
+.common-ground .cg-exchange li { margin: 1rem 0; }
+.common-ground :focus-visible { outline: 3px solid var(--accent); outline-offset: 5px; }
+.common-ground [id] { scroll-margin-top: 1.5rem; }
+.common-ground blockquote { border-left: 3px solid var(--accent); padding-left: 1.5rem; margin: 2rem 0; font-size: 1.3rem; }
+.common-ground .cg-phone-network { display: none; list-style: none; padding: 0; }
+@media (max-width: 58rem) {
+  .common-ground .cg-hero { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'heading' 'landscape' 'intro'; gap: 1rem; }
+  .common-ground .cg-landscape { max-width: 38rem; margin-inline: auto; }
+  .common-ground .cg-day, .common-ground .cg-timeline { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 40rem) {
+  .common-ground { padding-inline: 1.25rem; }
+  .common-ground section { padding-block: 2.75rem; }
+  .common-ground .cg-day, .common-ground .cg-timeline, .common-ground .cg-mosaic, .common-ground .cg-contexts { grid-template-columns: minmax(0, 1fr); }
+  .common-ground .cg-learning img { display: block; margin: 0 0 .5rem; }
+  .common-ground .cg-network-readable > img { display: none; }
+  .common-ground .cg-network-readable > .cg-phone-network { display: grid; gap: 1.5rem; }
+  .common-ground .cg-phone-edge { display: grid; grid-template-columns: minmax(0, 1fr) 1.5rem minmax(0, 1fr); align-items: center; gap: .5rem; }
+  .common-ground .cg-phone-place { min-width: 0; display: grid; justify-items: center; gap: .5rem; text-align: center; }
+  .common-ground .cg-phone-place img { width: 70px; height: 70px; }
+  .common-ground .cg-phone-direction { font-size: 24px; text-align: center; }
+}
+/* A section or choice opened by its address takes focus so reading starts
+   there; the page itself shows where you are, so no ring around it. */
+.common-ground .cg-longform:focus, .common-ground .cg-choice:focus { outline: none; }

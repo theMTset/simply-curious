@@ -1,0 +1,35 @@
+{
+  "scope": "TXR41 own exactURL producer observations; actual application browser gates unrun",
+  "producerReceiptSHA256": "5b4b04e83bd12f1261be9ccc12c40106703958cc7b779029d65ed47daa409041",
+  "dimensionReceiptSHA256": "02cb1f569e6327326ec674f159019f5af878d1ad9f517d6c011f38ccaa659fed",
+  "images": {
+    "iw-cloudTXR41-TXR-durga": {
+      "url": "https://collectionapi.metmuseum.org/api/collection/v1/iiif/38583/150921/main-image",
+      "sourceURL": "https://www.metmuseum.org/art/collection/search/38583",
+      "width": 960,
+      "height": 1200,
+      "observedImageSHA256": "a091d75ac9786e263dc7d4f8b1ac00ed1d6b7b0eb02a1c7e957a83d01e100665"
+    },
+    "iw-cloudTXR41-TXR-sc-pentagon-attack-september-11-2001": {
+      "url": "https://www.nps.gov/common/uploads/cropped_image/primary/A6231BB6-D46C-A2B2-3873F2B043FD575A.jpg?mode=crop&quality=90&width=1600",
+      "sourceURL": "https://www.nps.gov/places/national-9-11-pentagon-memorial.htm",
+      "width": 1600,
+      "height": 900,
+      "observedImageSHA256": "99d5f45a70db9ee46349540cd0972c670d6d3d4479b2876e93395f4222e2076e"
+    },
+    "iw-cloudTXR41-TXR-sc-united-airlines-flight-93": {
+      "url": "https://home.nps.gov/common/uploads/ner/park/flni/155C74F1-DDD4-8DFC-05D73205F2FC54E3/155C74F1-DDD4-8DFC-05D73205F2FC54E3.jpg?autorotate=false&format=webp&maxHeight=1020&maxWidth=1300",
+      "sourceURL": "https://home.nps.gov/flni/learn/design-elements.htm",
+      "width": 960,
+      "height": 640,
+      "observedImageSHA256": "bdacb651daafecd49f0aba518315bdc8572d07fa4850de982bcaffbe3fbc26db"
+    },
+    "iw-cloudTXR41-TXR-declaration": {
+      "url": "https://www.archives.gov/files/founding-docs/declaration_of_independence_630.jpg",
+      "sourceURL": "https://www.archives.gov/founding-docs/downloads",
+      "width": 630,
+      "height": 766,
+      "observedImageSHA256": "54b7d79d43e422e760d9421835bcbc929e487daca5e2499b84c436f479ef110f"
+    }
+  }
+}

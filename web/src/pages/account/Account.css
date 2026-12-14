@@ -1,0 +1,42 @@
+.account-page { max-width: 48rem; }
+.account-page h1:focus { outline: none; }
+.account-card { margin: 1.5rem 0; padding: clamp(1rem, 4vw, 1.5rem); border: 1px solid var(--line); border-radius: 1rem; background: var(--card); }
+.account-card h2 { margin-top: 0; font: 500 1.3rem Cinzel, Georgia, serif; }
+.account-links { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
+.account-links .button { text-decoration: none; display: inline-block; }
+.account-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .75rem; margin: 1.5rem 0; }
+.account-stat { padding: 1rem; border: 1px solid var(--line); border-radius: .75rem; background: var(--card); display: flex; flex-direction: column; }
+.account-stat strong { font: 500 1.4rem Cinzel, Georgia, serif; color: var(--accent); }
+.account-stat span { color: var(--muted); font-size: .9rem; }
+.account-table-wrap { overflow-x: auto; }
+.account-table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+.account-table th, .account-table td { text-align: left; padding: .5rem .6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+.account-table thead th { color: var(--muted); font-weight: 600; font-size: .85rem; }
+.account-table tbody th { font-weight: 600; }
+.account-form-grid { display: grid; gap: 1rem; }
+.account-field { display: grid; gap: .3rem; }
+.account-field label { font-weight: 600; }
+.account-field input, .account-field textarea { background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: .5rem; padding: .55rem .75rem; font: inherit; }
+.account-check { display: flex; gap: .5rem; align-items: center; }
+.account-field .account-check input { padding: 0; width: 1.1rem; height: 1.1rem; accent-color: var(--accent); }
+.account-hint { margin: 0; color: var(--muted); font-size: .85rem; }
+.account-status:empty { display: none; }
+.button.secondary { background: transparent; color: var(--fg); border: 1px solid var(--line); }
+/* Notices on the dashboard: only that a level rose, and when. */
+.account-notices { list-style: none; margin: 0 0 .5rem; padding: 0; display: grid; gap: .35rem; }
+.account-new { color: var(--accent); font-weight: 600; }
+/* Who sees what: the profile field choices. */
+.account-fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: .6rem; }
+.account-fieldset legend { font-weight: 600; padding: 0; margin-bottom: .3rem; }
+/* Asking before turning off kept navigations deletes their issues. */
+.account-confirm { padding: .75rem 1rem; border: 1px solid var(--accent); border-radius: .75rem; }
+.account-confirm p { margin-top: 0; }
+/* Kept navigations on the dashboard, seen only by their member. */
+.account-runs { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; }
+.account-run { padding-bottom: .75rem; border-bottom: 1px solid var(--line); }
+.account-run p { margin: .2rem 0; }
+.account-run-issue, .account-bio { white-space: pre-line; overflow-wrap: anywhere; }
+/* A public profile. */
+.account-profile { display: grid; grid-template-columns: max-content 1fr; gap: .4rem 1rem; margin: 0; }
+.account-profile dt { font-weight: 600; color: var(--muted); }
+.account-profile dd { margin: 0; overflow-wrap: anywhere; }

@@ -1,0 +1,84 @@
+{
+  "scope": "JKL60 own11 exactURL producer observations only; not current application browser verification",
+  "producerReceiptSHA256": "2bdb9ff87d4f93264303a898550b56ace035a9ac579573e17e43b3ddf0e23f10",
+  "dimensionReceiptSHA256": "4e9bd32ade57f133fae53fc7fbfa26c63c6c5fadbf52b2fa8030533ae8862046",
+  "images": {
+    "iw-cloudJKL60-sc-helen-keller-context-image": {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Helen_Keller%2C_no._8_LCCN2009633161.jpg/500px-Helen_Keller%2C_no._8_LCCN2009633161.jpg",
+      "sourceURL": "https://commons.wikimedia.org/wiki/File:Helen_Keller,_no._8_LCCN2009633161.jpg",
+      "width": 500,
+      "height": 650,
+      "observedImageSHA256": "caf779233fe0d4cc1f66055ec04db10cb7d3fe607d8703b7cbaeeac1ffc19207"
+    },
+    "iw-cloudJKL60-sc-algeria-context-photo": {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Tarout-Cupressus_dupreziana_of_Tassili_n%27Ajjer_03.jpg/960px-Tarout-Cupressus_dupreziana_of_Tassili_n%27Ajjer_03.jpg",
+      "sourceURL": "https://commons.wikimedia.org/wiki/File:Tarout-Cupressus_dupreziana_of_Tassili_n%27Ajjer_03.jpg",
+      "width": 960,
+      "height": 640,
+      "observedImageSHA256": "42cb6f4e38406ff439b7af6d7074d893b6232ea425c3e0a60f22e1e300e88ea0"
+    },
+    "iw-cloudJKL60-sc-argentina-context-photo": {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/Quebrada_de_Humahuaca_01.jpg/960px-Quebrada_de_Humahuaca_01.jpg",
+      "sourceURL": "https://commons.wikimedia.org/wiki/File:Quebrada_de_Humahuaca_01.jpg",
+      "width": 960,
+      "height": 640,
+      "observedImageSHA256": "86e3165d2dd747f44f5e59a03ffc620cc14da6d6bd660c5b0809295d796085c0"
+    },
+    "iw-cloudJKL60-sc-bolivia-context-photo": {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Cerro_Rico_Potosi_%28pixinn.net%29.jpg/960px-Cerro_Rico_Potosi_%28pixinn.net%29.jpg",
+      "sourceURL": "https://commons.wikimedia.org/wiki/File:Cerro_Rico_Potosi_%28pixinn.net%29.jpg",
+      "width": 960,
+      "height": 638,
+      "observedImageSHA256": "b66dc2a2ce40a734f5737b6e724ccd216850dec28788b1149abc1c17cb33ef6c"
+    },
+    "iw-cloudJKL60-sc-brazil-context-photo": {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Pelourinho_Salvador_Bahia_2018-0608.jpg/500px-Pelourinho_Salvador_Bahia_2018-0608.jpg",
+      "sourceURL": "https://commons.wikimedia.org/wiki/File:Pelourinho_Salvador_Bahia_2018-0608.jpg",
+      "width": 500,
+      "height": 625,
+      "observedImageSHA256": "20d1bb60c589868958f675968afa77e89c7ee3bec4575fb832463ec5dde695ff"
+    },
+    "iw-cloudJKL60-sc-canada-context-photo": {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/L_Anse_aux_Meadows.jpg/960px-L_Anse_aux_Meadows.jpg",
+      "sourceURL": "https://commons.wikimedia.org/wiki/File:L_Anse_aux_Meadows.jpg",
+      "width": 960,
+      "height": 419,
+      "observedImageSHA256": "573178dd5f489e6b19f18493f90b033cff48e431725feee75873c978190af56a"
+    },
+    "iw-cloudJKL60-sc-cuba-context-photo": {
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Countryside_Near_Pinar_del_Rio_-_Cuba.JPG/960px-Countryside_Near_Pinar_del_Rio_-_Cuba.JPG",
+      "sourceURL": "https://commons.wikimedia.org/wiki/File:Countryside_Near_Pinar_del_Rio_-_Cuba.JPG",
+      "width": 960,
+      "height": 720,
+      "observedImageSHA256": "b19ed7f01802369cb70b0dd1374ce729644dcd1773491926245769bfa2a86691"
+    },
+    "iw-cloudJKL60-sc-henri-de-toulouse-lautrec-context-image": {
+      "url": "https://collectionapi.metmuseum.org/api/collection/v1/iiif/333990/2467170/main-image",
+      "sourceURL": "https://www.metmuseum.org/art/collection/search/333990",
+      "width": 758,
+      "height": 1200,
+      "observedImageSHA256": "835409b60bc39ec43877771245b42f11a340c10373d3341a8950a1cab7182785"
+    },
+    "iw-cloudJKL60-sc-johannes-vermeer-context-image": {
+      "url": "https://api.nga.gov/iiif/c948cf32-e6c7-41a0-a053-0ad0562960c4/full/full/0/default.jpg?attachment_filename=woman_holding_a_balance_1942.9.97.jpg",
+      "sourceURL": "https://www.nga.gov/artworks/1236-woman-holding-balance",
+      "width": 3620,
+      "height": 4096,
+      "observedImageSHA256": "d5b54e4b041c2c9945170cf39007618ce5dc8bd8161860ec595fb98d6e133d4e"
+    },
+    "iw-cloudJKL60-sc-michelangelo-context-image": {
+      "url": "https://collectionapi.metmuseum.org/api/collection/v1/iiif/337497/777477/main-image",
+      "sourceURL": "https://www.metmuseum.org/art/collection/search/337497",
+      "width": 885,
+      "height": 1200,
+      "observedImageSHA256": "5800b2ee40217ac946e7107adc11a2f101f228acb8b685a18db0fb56f638241c"
+    },
+    "iw-cloudJKL60-sc-rembrandt-context-image": {
+      "url": "https://api.nga.gov/iiif/5dc133fb-5304-4ccb-b715-9361f638f281/full/full/0/default.jpg?attachment_filename=self-portrait_1937.1.72.jpg",
+      "sourceURL": "https://www.nga.gov/artworks/79-self-portrait",
+      "width": 3202,
+      "height": 4096,
+      "observedImageSHA256": "53e21ec0fb550fc04c02f29305095c2366f816a12e077662c6a42473a6d0dbcc"
+    }
+  }
+}

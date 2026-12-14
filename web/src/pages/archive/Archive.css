@@ -1,0 +1,53 @@
+/* Archive listings, topic pages and featured pages. Built on the tokens in
+   styles.css (--bg, --fg, --muted, --accent, --line, --card). */
+
+.archive { max-width: 72rem; margin: 0 auto; padding: clamp(1.5rem, 5vw, 3.5rem) 1.25rem 4rem; }
+.archive h1 { font: 500 clamp(1.9rem, 5vw, 2.9rem)/1.15 Cinzel, Georgia, serif; margin: 0 0 1rem; overflow-wrap: anywhere; }
+.archive h2 { font: 500 1.35rem/1.25 Cinzel, Georgia, serif; }
+.archive .lede { max-width: 46rem; }
+.archive .eyebrow { margin: 0 0 .5rem; color: var(--accent); font-size: .75rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
+
+.archive-links, .archive-subcategories ul { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1.25rem 0; padding: 0; list-style: none; }
+.archive-chip { display: inline-flex; align-items: center; min-height: 2.5rem; padding: .4rem .9rem; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--fg); text-decoration: none; }
+.archive-chip:hover { border-color: var(--accent); }
+
+.archive-search { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1.5rem 0 1rem; max-width: 36rem; }
+.archive-search label { flex-basis: 100%; font-weight: 600; }
+.archive-search input { flex: 1 1 16rem; min-width: 0; min-height: 2.75rem; padding: .6rem .9rem; border: 1px solid var(--line); border-radius: .5rem; background: var(--card); color: var(--fg); font: inherit; }
+
+.archive-count { margin: 1rem 0; color: var(--muted); font-size: .95rem; }
+.archive-count:empty { margin: 0; }
+
+.archive-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 1rem; margin: 1.5rem 0; padding: 0; list-style: none; }
+.archive-card { display: flex; flex-direction: column; gap: .5rem; padding: 1.25rem 1.4rem; border: 1px solid var(--line); border-radius: .75rem; background: var(--card); }
+.archive-card:hover, .archive-card:focus-within { border-color: var(--accent); }
+.archive-card p { margin: 0; color: var(--muted); }
+.archive .archive-card-title { margin: 0; font-size: 1.2rem; }
+.archive-card-title a { color: var(--fg); text-decoration: none; }
+.archive-card-title a:hover { color: var(--accent); }
+.archive-card-meta { margin: 0; margin-top: auto; color: var(--muted); font-size: .85rem; }
+
+.archive-topics { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: .75rem; margin: 1rem 0; padding: 0; list-style: none; }
+.archive-topic { display: flex; flex-direction: column; gap: .25rem; padding: .85rem 1rem; border: 1px solid var(--line); border-radius: .6rem; background: var(--card); overflow-wrap: anywhere; }
+.archive-topic:hover, .archive-topic:focus-within { border-color: var(--accent); }
+.archive-topic a { color: var(--fg); font-weight: 500; text-decoration: none; }
+.archive-topic a:hover { color: var(--accent); text-decoration: underline; }
+.archive-results[aria-busy="true"] .archive-topics { opacity: .6; }
+
+.archive-pagination { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin: 1.5rem 0; }
+.archive-button { display: inline-flex; align-items: center; min-height: 2.75rem; padding: .5rem 1.1rem; border: 1px solid var(--line); border-radius: .5rem; background: var(--card); color: var(--fg); font: inherit; cursor: pointer; text-decoration: none; }
+.archive-button:hover:not([aria-disabled="true"]) { border-color: var(--accent); }
+.archive-button:disabled, .archive-button[aria-disabled="true"] { opacity: .5; cursor: default; }
+
+.archive-details { margin: 2.5rem 0 1rem; padding: 1rem 1.25rem; border: 1px solid var(--line); border-radius: .6rem; max-width: 46rem; }
+.archive-details summary { cursor: pointer; font-weight: 600; }
+.archive-details dl { display: grid; grid-template-columns: max-content 1fr; gap: .35rem 1rem; margin: 1rem 0 0; }
+.archive-details dt { color: var(--muted); }
+.archive-details dd { margin: 0; overflow-wrap: anywhere; }
+
+.archive-related ul { padding-left: 1.2rem; }
+.archive-related li { margin: .35rem 0; }
+.archive-related .muted { font-size: .9rem; }
+
+.archive-notice { overflow-wrap: anywhere; max-width: 46rem; margin: 2rem 0; padding: 1rem 1.25rem; border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: .5rem; background: var(--card); }
+.archive-notice p { margin: .5rem 0; }

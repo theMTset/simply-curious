@@ -1,0 +1,10 @@
+node_modules/
+.wrangler/
+dist/
+dist-worker/
+.env
+.env.*
+.dev.vars*
+*.pem
+*.key
+.DS_Store

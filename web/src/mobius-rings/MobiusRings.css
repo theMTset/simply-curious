@@ -1,0 +1,51 @@
+/* The Twisted Polygon Rings, from
+   reference/blind-test-landing/public/mobius.html (deleted in phase 6; see git history): a geometry plate on a deep sea ground, sky and white ink, a signal pink trace. The
+   plate keeps its own colors in both themes. On a small screen the options
+   fold away under a toggle. */
+.mobius { --m-bg: #0a2540; --m-ink: #ffffff; --m-sky: #8fd3ff; --m-pink: #ff5c8a; --m-line: rgba(143, 211, 255, .22); --m-soft: rgba(255, 255, 255, .7);
+  margin: 2rem 0; background: var(--m-bg); color: var(--m-ink); border-radius: 1rem; overflow: hidden; font: 16px/1.55 "Hanken Grotesk", system-ui, sans-serif; color-scheme: dark; }
+.mobius *, .mobius *::before, .mobius *::after { box-sizing: border-box; min-width: 0; }
+.mobius p { margin: 0; }
+
+/* The canvas takes touch gestures (three.js sets that). On a phone the stage
+   is kept shorter, so there is page to swipe around it. */
+.mobius-stage { position: relative; height: min(62vh, 640px); min-height: 340px; }
+.mobius-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; outline: none; }
+.mobius-stage canvas:focus-visible { outline: 2px solid var(--m-pink); outline-offset: -4px; }
+.mobius-read { position: absolute; left: max(4%, 16px); top: 10px; pointer-events: none; }
+.mobius-big { font-size: clamp(32px, 7vw, 52px); font-weight: 600; line-height: 1.05; color: var(--m-sky); }
+.mobius-sub { font-size: 14px; color: var(--m-soft); font-variant-numeric: tabular-nums; }
+.mobius-hint { position: absolute; right: max(4%, 16px); top: 14px; max-width: 18rem; font-size: 13px; color: var(--m-soft); pointer-events: none; text-align: right; }
+.mobius-loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--m-soft); pointer-events: none; }
+.mobius-fallback { position: absolute; inset: 0; display: grid; place-items: center; padding: 6rem 1.5rem 3rem; color: var(--m-soft); text-align: center; }
+.mobius-cap { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); width: min(92%, 560px); background: rgba(10, 37, 64, .82); border: 1px solid var(--m-line); border-radius: 12px; padding: 10px 14px; font-size: 15px; text-align: center; pointer-events: none; opacity: 0; transition: opacity .4s; }
+.mobius-cap.on { opacity: 1; }
+@media (max-width: 600px) { .mobius-hint { top: auto; bottom: 6px; right: 12px; } .mobius-cap { bottom: 64px; } }
+
+.mobius-controls { max-width: 720px; margin: 0 auto; padding: 18px max(4%, 16px) 32px; }
+.mobius-options { display: grid; gap: 18px; }
+.mobius .mobius-toggle { display: none; width: 100%; justify-content: space-between; align-items: center; gap: 10px; background: none; border: 0; border-radius: 0; min-height: 56px; padding: 0; font-weight: 600; text-align: left; }
+.mobius .mobius-toggle:hover { background: none; }
+.mobius-toggle-label { display: flex; gap: 6px; align-items: center; color: var(--m-sky); font-weight: 400; }
+.mobius-chev { color: var(--m-sky); }
+.mobius-controls.open .mobius-chev { transform: rotate(180deg); }
+@media (prefers-reduced-motion: no-preference) { .mobius-chev { transition: transform .25s; } }
+@media (max-width: 700px) {
+  .mobius-stage { height: min(60vh, 460px); min-height: 300px; }
+  .mobius-controls { padding: 0 16px 10px; border-top: 1px solid var(--m-line); background: #0d2d4d; }
+  .mobius .mobius-toggle { display: flex; }
+  .mobius-options { display: none; padding: 6px 2px 14px; }
+  .mobius-controls.open .mobius-options { display: grid; }
+}
+.mobius .mobius-label { font-size: 14px; color: var(--m-soft); margin-bottom: 6px; display: flex; justify-content: space-between; gap: 8px; }
+.mobius-label b { color: var(--m-ink); font-weight: 600; white-space: nowrap; }
+.mobius-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.mobius button { font: inherit; font-size: 16px; min-height: 44px; min-width: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--m-line); background: rgba(143, 211, 255, .08); color: var(--m-ink); cursor: pointer; }
+.mobius button:hover { background: rgba(143, 211, 255, .16); }
+.mobius button[aria-pressed="true"] { background: var(--m-sky); color: #0a2540; border-color: var(--m-sky); font-weight: 600; }
+.mobius button:focus-visible, .mobius input:focus-visible, .mobius select:focus-visible { outline: 2px solid var(--m-pink); outline-offset: 2px; }
+.mobius button.go { background: var(--m-pink); border-color: var(--m-pink); color: #fff; font-weight: 600; }
+.mobius input[type="range"] { width: 100%; height: 44px; accent-color: var(--m-pink); }
+.mobius select { width: 100%; min-height: 44px; font: inherit; font-size: 16px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--m-line); background: #0e2f50; color: var(--m-ink); margin-top: 6px; }
+.mobius-note { font-size: 15px; color: var(--m-soft); max-width: 62ch; }
+@media (prefers-reduced-motion: reduce) { .mobius *, .mobius *::before, .mobius *::after { animation: none !important; transition: none !important; } }

@@ -1,0 +1,241 @@
+{
+  "version": 1,
+  "cohorts": {
+    "cloud37": {
+      "producerReceipt": "reference/cloud37/evidence/media-render-v1/RECEIPT.json",
+      "producerReceiptSHA256": "72a8a3d3d241a4fdb9521eb81bb6b6ab63bbb7f7f81f80d875f421f9d7201131",
+      "images": {
+        "iw-cloud40-E-laennec-stethoscope": {
+          "url": "https://iiif.wellcomecollection.org/image/L0033027/full/760%2C/0/default.jpg",
+          "sourceURL": "https://wellcomecollection.org/works/ceprrg8g",
+          "width": 760,
+          "height": 1238,
+          "observedImageSHA256": "6e3f72d9264a18de334a3e4a6d706d3fdc6c8e5ba9d28cb10c6a581fee73c9a1"
+        },
+        "iw-cloud40-E-hospital-ward": {
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/%22Florence_Nightingale%22_ward%2C_St._Thomas%27s_Hospital_Wellcome_L0014151.jpg/960px-%22Florence_Nightingale%22_ward%2C_St._Thomas%27s_Hospital_Wellcome_L0014151.jpg",
+          "sourceURL": "https://commons.wikimedia.org/wiki/File:%22Florence_Nightingale%22_ward,_St._Thomas's_Hospital_Wellcome_L0014151.jpg",
+          "width": 960,
+          "height": 640,
+          "observedImageSHA256": "3c67f0851b036189ddf66b6dcdb4d18d9d069087af1f019fa9ce78f14cc98e0e"
+        },
+        "iw-cloud40-E-psychology-psi": {
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Psi_original.svg/500px-Psi_original.svg.png",
+          "sourceURL": "https://commons.wikimedia.org/wiki/File:Psi_original.svg",
+          "width": 500,
+          "height": 511,
+          "observedImageSHA256": "7cb885d6afbd4fd827eaa43173212a2dca65f3e7631045f3c3ba07c8a9b4d175"
+        },
+        "iw-cloud40-f-cordial-community-meeting": {
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/Wikimedia_Uganda_Volunteers_Strategy_Plan_Meeting_02.jpg/960px-Wikimedia_Uganda_Volunteers_Strategy_Plan_Meeting_02.jpg",
+          "sourceURL": "https://commons.wikimedia.org/wiki/File:Wikimedia_Uganda_Volunteers_Strategy_Plan_Meeting_02.jpg",
+          "width": 960,
+          "height": 432,
+          "observedImageSHA256": "16498f115d11c60edc2f7e8787dffbceb753b75f7333c7bcef35c81c083a7c3e"
+        },
+        "iw-cloud40-f-equitable-quiet-room": {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/c/cf/Lafayette_College_Easton_PA_65_Skillman_Library_quiet_room.jpg",
+          "sourceURL": "https://commons.wikimedia.org/wiki/File:Lafayette_College_Easton_PA_65_Skillman_Library_quiet_room.jpg",
+          "width": 745,
+          "height": 581,
+          "observedImageSHA256": "c3053b2454dc7935bf10937fb1db491a93b5fc282b0300bc8e03c6826f39f816"
+        },
+        "iw-cloud40-f-helpful-carrying-box": {
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Cartoon_Delivery_Men_Helping_Each_Other_To_Carry_Boxes.svg/500px-Cartoon_Delivery_Men_Helping_Each_Other_To_Carry_Boxes.svg.png",
+          "sourceURL": "https://commons.wikimedia.org/wiki/File:Cartoon_Delivery_Men_Helping_Each_Other_To_Carry_Boxes.svg",
+          "width": 500,
+          "height": 609,
+          "observedImageSHA256": "d6f4e1c77d0701974d9f054694ebd33e79f51f997bc902266cd199e3e22db833"
+        },
+        "iw-cloud40-f-kind-volunteer-box": {
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/USMC-120331-M-UV027-011.jpg/500px-USMC-120331-M-UV027-011.jpg",
+          "sourceURL": "https://commons.wikimedia.org/wiki/File:USMC-120331-M-UV027-011.jpg",
+          "width": 500,
+          "height": 988,
+          "observedImageSHA256": "b7ed0bd9b93c1f49b397b6537556b3b0e940ff2627a0015a29acb5eab41ec022"
+        },
+        "iw-cloud40-f-reliable-food-inspection": {
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Fruits_and_Vegetables_%2820160330-FNS-LSC-0151%29.jpg/960px-Fruits_and_Vegetables_%2820160330-FNS-LSC-0151%29.jpg",
+          "sourceURL": "https://commons.wikimedia.org/wiki/File:Fruits_and_Vegetables_(20160330-FNS-LSC-0151).jpg",
+          "width": 960,
+          "height": 755,
+          "observedImageSHA256": "9a6d3bceddc161de915ff205be8c50b98b437592b4ac0272786307e75daa9dcc"
+        },
+        "iw-cloud40-f-friendly-community-class": {
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/2025_Rubin_Community_Workshop_%28IMG_0370-CC%29.jpg/960px-2025_Rubin_Community_Workshop_%28IMG_0370-CC%29.jpg",
+          "sourceURL": "https://commons.wikimedia.org/wiki/File:2025_Rubin_Community_Workshop_(IMG_0370-CC).jpg",
+          "width": 960,
+          "height": 295,
+          "observedImageSHA256": "563785d1baff1972c2db06eb1554f624ba591d6af87b5c5f97bca7b9c30179a6"
+        },
+        "iw-cloud40-f-polite-community-meal": {
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Dinner_with_the_Wikimedian_3.jpg/960px-Dinner_with_the_Wikimedian_3.jpg",
+          "sourceURL": "https://commons.wikimedia.org/wiki/File:Dinner_with_the_Wikimedian_3.jpg",
+          "width": 960,
+          "height": 720,
+          "observedImageSHA256": "c45d058e6b25512e706b87f96d69cbd34a114b740a5d95b79795a0e59497ebd6"
+        },
+        "iw-cloud40-H-socrates-met": {
+          "url": "https://collectionapi.metmuseum.org/api/collection/v1/iiif/436105/1692908/main-image",
+          "sourceURL": "https://www.metmuseum.org/art/collection/search/436105",
+          "width": 1200,
+          "height": 799,
+          "observedImageSHA256": "158e44408133943cdbf84b322ae92fff4f35acbb882f12b8003d1b1950ae8b66"
+        },
+        "iw-cloud40-H-epicurus-heath": {
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Bust_of_the_Philosopher_Epicurus.jpg/500px-Bust_of_the_Philosopher_Epicurus.jpg?utm_campaign=index&utm_content=thumbnail&utm_source=commons.wikimedia.org",
+          "sourceURL": "https://commons.wikimedia.org/wiki/File:Bust_of_the_Philosopher_Epicurus.jpg",
+          "width": 500,
+          "height": 888,
+          "observedImageSHA256": "75d47075c2582134041b0928fffeb4d3f65b48e93d1a6ef7b79d174e9f7999a0"
+        },
+        "iw-cloud40-H-portrait-descartes": {
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Frans_Hals_-_Portret_van_Ren%C3%A9_Descartes.jpg/500px-Frans_Hals_-_Portret_van_Ren%C3%A9_Descartes.jpg?utm_campaign=index&utm_content=thumbnail&utm_source=commons.wikimedia.org",
+          "sourceURL": "https://commons.wikimedia.org/wiki/File:Frans_Hals_-_Portret_van_Ren%C3%A9_Descartes.jpg",
+          "width": 500,
+          "height": 612,
+          "observedImageSHA256": "2c620c8df96dffadf04054897df2451038ab07e494faf1b4d07dd1a180821bb7"
+        },
+        "iw-cloud40-H-portrait-locke": {
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Godfrey_Kneller_-_Portrait_of_John_Locke_%28Hermitage%29.jpg/500px-Godfrey_Kneller_-_Portrait_of_John_Locke_%28Hermitage%29.jpg?utm_campaign=index&utm_content=thumbnail&utm_source=commons.wikimedia.org",
+          "sourceURL": "https://commons.wikimedia.org/wiki/File:Godfrey_Kneller_-_Portrait_of_John_Locke_(Hermitage).jpg",
+          "width": 500,
+          "height": 610,
+          "observedImageSHA256": "3f2aaa0a0e31836ae9ca14a3c7bae216eb396cc5001e3e028e6a9b3f7098aa60"
+        },
+        "iw-cloud40-H-portrait-kant": {
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/79/Immanuel_Kant_-_Gemaelde_1.jpg/500px-Immanuel_Kant_-_Gemaelde_1.jpg?utm_campaign=index&utm_content=thumbnail&utm_source=commons.wikimedia.org",
+          "sourceURL": "https://commons.wikimedia.org/wiki/File:Immanuel_Kant_-_Gemaelde_1.jpg",
+          "width": 500,
+          "height": 653,
+          "observedImageSHA256": "63cab829feb8ab870c978a4fbcecbe52720e5e11c6136d3b0155f98897d7de56"
+        },
+        "iw-cloud40-H-portrait-james": {
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/William_James_by_Alice_M._Boughton%2C_c._1907%2C_platinum_print%2C_from_the_National_Portrait_Gallery_-_NPG-NPG_87_37James-000001_%28cropped%29.jpg/500px-William_James_by_Alice_M._Boughton%2C_c._1907%2C_platinum_print%2C_from_the_National_Portrait_Gallery_-_NPG-NPG_87_37James-000001_%28cropped%29.jpg?utm_campaign=index&utm_content=thumbnail&utm_source=commons.wikimedia.org",
+          "sourceURL": "https://commons.wikimedia.org/wiki/File:William_James_by_Alice_M._Boughton,_c._1907,_platinum_print,_from_the_National_Portrait_Gallery_-_NPG-NPG_87_37James-000001_(cropped).jpg",
+          "width": 500,
+          "height": 663,
+          "observedImageSHA256": "7c8be76e8ce27775a605c1ece9f7d7dcebd95c129c7750909b62a3d4d749d5d3"
+        }
+      }
+    },
+    "cloudI20": {
+      "producerReceipt": "reference/cloudI20/evidence/media-render-v2/RECEIPT.json",
+      "producerReceiptSHA256": "42a3bd5aeca760768ac00053c74debdbce7498ac2ff23d0e462b57f04329e84a",
+      "images": {
+        "iw-cloudI20-I-bacteria-ecoli": {
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/E._coli_Bacteria_%2816578744517%29.jpg/960px-E._coli_Bacteria_%2816578744517%29.jpg",
+          "sourceURL": "https://commons.wikimedia.org/wiki/File:E._coli_Bacteria_(16578744517).jpg",
+          "width": 960,
+          "height": 694,
+          "observedImageSHA256": "70178b10f0ec36cc6686ed5c80430a6345c25374a7252a310c8982b623c18d26"
+        },
+        "iw-cloudI20-I-american-bison": {
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/American_bison_k5680-1.jpg/960px-American_bison_k5680-1.jpg",
+          "sourceURL": "https://commons.wikimedia.org/wiki/File:American_bison_k5680-1.jpg",
+          "width": 960,
+          "height": 626,
+          "observedImageSHA256": "90e3fef0eccd073474ab08274b435bc9211aee0bc2558d8e41aed014ab233458"
+        },
+        "iw-cloudI20-I-red-holstein-cattle": {
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Red_holstein_cows_near_Josselin_01.jpg/960px-Red_holstein_cows_near_Josselin_01.jpg",
+          "sourceURL": "https://commons.wikimedia.org/wiki/File:Red_holstein_cows_near_Josselin_01.jpg",
+          "width": 960,
+          "height": 720,
+          "observedImageSHA256": "28c9c6aff716aa08990c8377bf23aabc017919bde21bcecf4fc4cb516f8c8d3e"
+        },
+        "iw-cloudI20-I-red-deer": {
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Cervus_elaphus_elaphus.jpg/500px-Cervus_elaphus_elaphus.jpg",
+          "sourceURL": "https://commons.wikimedia.org/wiki/File:Cervus_elaphus_elaphus.jpg",
+          "width": 500,
+          "height": 667,
+          "observedImageSHA256": "9263d47521d808d5f9a4d43b6c8f7caa699516cf9db6d988c3fc062c81d16914"
+        },
+        "iw-cloudI20-I-domestic-dog": {
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Carnivora_-_Canis_lupus_familiaris_-_34.jpg/960px-Carnivora_-_Canis_lupus_familiaris_-_34.jpg",
+          "sourceURL": "https://commons.wikimedia.org/wiki/File:Carnivora_-_Canis_lupus_familiaris_-_34.jpg",
+          "width": 960,
+          "height": 711,
+          "observedImageSHA256": "5b0f77e33d5d9395d618d31ef4fce3b46a4a99c500ec59a66e6992c601f0eab6"
+        },
+        "iw-cloudI20-I-domestic-pig": {
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/Domestic_pig_%28Sus_scrofa_domesticus%29_%2827690399411%29.jpg/960px-Domestic_pig_%28Sus_scrofa_domesticus%29_%2827690399411%29.jpg",
+          "sourceURL": "https://commons.wikimedia.org/wiki/File:Domestic_pig_(Sus_scrofa_domesticus)_(27690399411).jpg",
+          "width": 960,
+          "height": 722,
+          "observedImageSHA256": "8401bdd0aba35b707c0045cb7e8e22056b8e5e3abf9d70c4a58d7dd98944605e"
+        },
+        "iw-cloudI20-I-savanna-elephant": {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/6/6b/Loxodonta_africana_3_%28Martin_Mecnarowski%29.jpg",
+          "sourceURL": "https://commons.wikimedia.org/wiki/File:Loxodonta_africana_3_(Martin_Mecnarowski).jpg",
+          "width": 850,
+          "height": 595,
+          "observedImageSHA256": "00b8568b8843b1a0660c47cc143982f4d469c0632bab4e65a9fc9812d4fb4c62"
+        },
+        "iw-cloudI20-I-farm-horse-photo": {
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/Horse_Plowing_at_Fieldstone_Farm.jpg/960px-Horse_Plowing_at_Fieldstone_Farm.jpg",
+          "sourceURL": "https://commons.wikimedia.org/wiki/File:Horse_Plowing_at_Fieldstone_Farm.jpg",
+          "width": 960,
+          "height": 720,
+          "observedImageSHA256": "54212f4fc3c27ca6c4c55bbdce81b31837689f91fa75ecdec016bd384c5f7e44"
+        },
+        "iw-cloudI20-I-gazelle-photo": {
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Thomson%27s_Gazelle.jpg/960px-Thomson%27s_Gazelle.jpg",
+          "sourceURL": "https://commons.wikimedia.org/wiki/File:Thomson's_Gazelle.jpg",
+          "width": 960,
+          "height": 640,
+          "observedImageSHA256": "ec305abfad61e2503ee5184ca202559791b3bd7340ccb301a3c8be7fae9632aa"
+        },
+        "iw-cloudI20-I-giraffe-photo": {
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Giraffes_%28Giraffa_camelopardalis%29_%286516556673%29.jpg/960px-Giraffes_%28Giraffa_camelopardalis%29_%286516556673%29.jpg",
+          "sourceURL": "https://commons.wikimedia.org/wiki/File:Giraffes_(Giraffa_camelopardalis)_(6516556673).jpg",
+          "width": 960,
+          "height": 576,
+          "observedImageSHA256": "cf44770eae16a402ae7d2b0baf849d6f0698e88f94e2cfa938246dc9a3cd7710"
+        },
+        "iw-cloudI20-I-gorilla-photo": {
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/07/Western_Lowland_Gorilla_at_Bronx_Zoo_4.jpg/500px-Western_Lowland_Gorilla_at_Bronx_Zoo_4.jpg",
+          "sourceURL": "https://commons.wikimedia.org/wiki/File:Western_Lowland_Gorilla_at_Bronx_Zoo_4.jpg",
+          "width": 500,
+          "height": 730,
+          "observedImageSHA256": "9305a08450a8c6811fda08d21ee6e67525862f5bcd5ae3816d74e6adb6b7fd40"
+        },
+        "iw-cloudI20-I-monkey-photo": {
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Macaque_Monkey_%2816787053847%29.jpg/960px-Macaque_Monkey_%2816787053847%29.jpg",
+          "sourceURL": "https://commons.wikimedia.org/wiki/File:Macaque_Monkey_(16787053847).jpg",
+          "width": 960,
+          "height": 638,
+          "observedImageSHA256": "98e544b8f1259a8bf6edf69550e732da3f9c6fca079312ebc163943a0f0fbc94"
+        },
+        "iw-cloudI20-I-race-horse-photo": {
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Horseracing_Churchill_Downs.jpg/960px-Horseracing_Churchill_Downs.jpg",
+          "sourceURL": "https://commons.wikimedia.org/wiki/File:Horseracing_Churchill_Downs.jpg",
+          "width": 960,
+          "height": 638,
+          "observedImageSHA256": "c7e238c0faffbff7ae5fa74dd49f4e789672d3d40e8e4b214b45dfd87467736f"
+        },
+        "iw-cloudI20-I-range-cattle-photo": {
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Cattle_Grazing_on_range_east_of_Steens_Mountain_%2837864123746%29.jpg/960px-Cattle_Grazing_on_range_east_of_Steens_Mountain_%2837864123746%29.jpg",
+          "sourceURL": "https://commons.wikimedia.org/wiki/File:Cattle_Grazing_on_range_east_of_Steens_Mountain_(37864123746).jpg",
+          "width": 960,
+          "height": 287,
+          "observedImageSHA256": "9d8c7cd7028c9be8a5e602c0f3c43480fdc79b61b50200009bafcb0f2f9d6e7d"
+        },
+        "iw-cloudI20-I-sheep-photo": {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/2/25/Sheep_Grazing_-_geograph.org.uk_-_89744.jpg",
+          "sourceURL": "https://commons.wikimedia.org/wiki/File:Sheep_Grazing_-_geograph.org.uk_-_89744.jpg",
+          "width": 640,
+          "height": 425,
+          "observedImageSHA256": "5d516e3eaa0877cc56afbe86b97793dcfdbaeca0bc3b5c3dca7b5158fb6662d1"
+        },
+        "iw-cloudI20-I-zebra-photo": {
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Plains_Zebra.jpg/960px-Plains_Zebra.jpg",
+          "sourceURL": "https://commons.wikimedia.org/wiki/File:Plains_Zebra.jpg",
+          "width": 960,
+          "height": 720,
+          "observedImageSHA256": "ea64c94f96b3f8f0d1e373c1ac2dcf88e4bbe6d2d33025f501014ccc62488d3f"
+        }
+      }
+    }
+  }
+}

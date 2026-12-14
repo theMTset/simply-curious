@@ -1,0 +1,44 @@
+.threads { max-width: 48rem; }
+.threads-search { display: grid; gap: .3rem; margin: 1.5rem 0 1rem; }
+.threads-search label, .threads-composer label { font-weight: 600; }
+.threads-search input, .threads-composer input, .threads-composer select, .threads-composer textarea {
+  background: var(--card); color: var(--fg); border: 1px solid var(--line); border-radius: .5rem; padding: .55rem .75rem; font: inherit;
+}
+.threads-list, .threads-reply-list { list-style: none; padding: 0; margin: 0; }
+.threads-item { padding: 1rem 0; border-bottom: 1px solid var(--line); }
+.threads-item-title { margin: 0 0 .25rem; font: 600 1.1rem Inter, system-ui, sans-serif; }
+.threads-item-title a { color: var(--fg); text-decoration: none; }
+.threads-item-title a:hover, .threads-item-title a:focus-visible { color: var(--accent); text-decoration: underline; }
+.threads-meta { margin: 0; color: var(--muted); font-size: .9rem; }
+.threads-pages { display: flex; gap: 1.5rem; margin-top: 1rem; }
+.threads-composer { display: grid; gap: .4rem; margin: 1.5rem 0; padding: clamp(1rem, 4vw, 1.5rem); border: 1px solid var(--line); border-radius: 1rem; background: var(--card); }
+.threads-composer h2 { margin: 0 0 .5rem; font: 500 1.3rem Cinzel, Georgia, serif; }
+.threads-invite { padding: .75rem 1rem; border-left: 4px solid var(--accent); background: var(--card); border-radius: .5rem; }
+.threads-about { color: var(--muted); }
+.threads-back { margin: 0 0 1rem; }
+.threads-body { font-size: 1.05rem; }
+.threads-replies h2 { font: 500 1.3rem Cinzel, Georgia, serif; margin-top: 2rem; }
+.threads-reply { padding: 1rem 0; border-top: 1px solid var(--line); }
+.threads-reply p { margin: .4rem 0; }
+.threads-status:empty { display: none; }
+.threads-members h2, .threads-proposals h2 { font: 500 1.3rem Cinzel, Georgia, serif; margin-top: 2rem; }
+.threads-members h3, .threads-proposals h3 { font: 600 1rem Inter, system-ui, sans-serif; margin: 1rem 0 .4rem; }
+.threads-standing { display: grid; gap: .5rem; justify-items: start; }
+.threads-standing p { margin: 0; }
+.threads-member-list, .threads-proposal-list { list-style: none; padding: 0; margin: .5rem 0 0; }
+.threads-member { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; padding: .5rem 0; border-top: 1px solid var(--line); }
+.threads-member-name { font-weight: 600; flex: 1 1 10rem; }
+.threads-role { color: var(--muted); font-size: .9rem; }
+.threads-member select, .threads-add select, .threads-add input {
+  background: var(--card); color: var(--fg); border: 1px solid var(--line); border-radius: .5rem; padding: .35rem .6rem; font: inherit;
+}
+.threads-proposal { padding: .75rem 0; border-top: 1px solid var(--line); }
+.threads-proposal-statement { margin: 0 0 .25rem; font-size: 1.05rem; }
+.threads-proposal-statement.is-sealed { color: var(--muted); font-style: italic; }
+.threads-results { margin-top: .5rem; }
+.threads-results p { margin: 0 0 .4rem; }
+.threads-results-table { border-collapse: collapse; font-size: .9rem; }
+.threads-results-table caption { text-align: left; color: var(--muted); margin-bottom: .25rem; }
+.threads-results-table th, .threads-results-table td { text-align: left; padding: .15rem .75rem .15rem 0; font-weight: 400; }
+.threads-results-table td { min-width: 10rem; }
+.threads-bar { display: inline-block; height: .7rem; min-width: 2px; max-width: 8rem; background: var(--accent); border-radius: 0 4px 4px 0; vertical-align: middle; }

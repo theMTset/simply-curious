@@ -1,0 +1,2252 @@
+[
+  {
+    "subjectId": "01a13281-b9dd-47a0-9fa4-8c5cf1346497",
+    "predicate": "part_of",
+    "objectId": "fda7ea67-8526-4167-b209-364a02bc1425"
+  },
+  {
+    "subjectId": "01b075cc-55a6-4d75-8b06-ab4908a28c57",
+    "predicate": "part_of",
+    "objectId": "fda7ea67-8526-4167-b209-364a02bc1425"
+  },
+  {
+    "subjectId": "04f0c175-d17e-470b-8779-3954ee8dc224",
+    "predicate": "part_of",
+    "objectId": "35076e0a-a67b-40ea-983f-5096f7af1409"
+  },
+  {
+    "subjectId": "07bb5296-38dc-4393-a7bb-9ae7a6c434d0",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "07f31bb8-1475-4f4b-ab27-dc7766b809ef",
+    "predicate": "part_of",
+    "objectId": "35076e0a-a67b-40ea-983f-5096f7af1409"
+  },
+  {
+    "subjectId": "083a1b0c-ece6-4774-9dc5-ff29fb12ceda",
+    "predicate": "part_of",
+    "objectId": "35076e0a-a67b-40ea-983f-5096f7af1409"
+  },
+  {
+    "subjectId": "08605a79-0277-4137-a55c-1f7d6406ce85",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "08b5aa77-571f-4e9b-bde6-84955e1a79ca",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "08fee086-6556-43b8-870b-4fbb69710e20",
+    "predicate": "part_of",
+    "objectId": "fda7ea67-8526-4167-b209-364a02bc1425"
+  },
+  {
+    "subjectId": "09accffe-838b-48a0-9a23-635cd4bc25d8",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "0a17958c-199a-471c-ad88-4d0977f79030",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "0afabe67-a829-407b-bbf4-0ae46c96ba68",
+    "predicate": "part_of",
+    "objectId": "fda7ea67-8526-4167-b209-364a02bc1425"
+  },
+  {
+    "subjectId": "0b428c03-ed1e-4c4e-9d78-f631144fb18b",
+    "predicate": "practice_of",
+    "objectId": "sc-yoga"
+  },
+  {
+    "subjectId": "0c2744c0-b592-44b8-8ea8-a90724b99353",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "0cfa95e8-ac28-4b86-8733-730188fad9ec",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "0dabc382-5a78-4aac-a975-c5f1008a21c1",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "0e336dc4-fb7f-408f-b5c5-55b0ab1646a6",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "0e596a74-39dc-4546-81b9-0699ff99d0bd",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "0e618591-8339-41e3-83ea-e1d94c0ca457",
+    "predicate": "part_of",
+    "objectId": "35076e0a-a67b-40ea-983f-5096f7af1409"
+  },
+  {
+    "subjectId": "11b59fb9-3a51-4e9b-8121-eb806b520c08",
+    "predicate": "part_of",
+    "objectId": "35076e0a-a67b-40ea-983f-5096f7af1409"
+  },
+  {
+    "subjectId": "121e4d2d-b821-40ca-b4dc-b0603b92ebd9",
+    "predicate": "part_of",
+    "objectId": "35076e0a-a67b-40ea-983f-5096f7af1409"
+  },
+  {
+    "subjectId": "1239f11e-92cd-487e-a924-adc5e4f99ba1",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "12650f5d-7f7b-4522-b644-b103c8d303b3",
+    "predicate": "part_of",
+    "objectId": "fda7ea67-8526-4167-b209-364a02bc1425"
+  },
+  {
+    "subjectId": "13066bf7-41e9-4ded-8114-7ed770529a4d",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "1472ed8a-ad30-49d0-b937-06d19c69692f",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "1477f76c-52f8-4096-8f00-691aded15ce8",
+    "predicate": "part_of",
+    "objectId": "35076e0a-a67b-40ea-983f-5096f7af1409"
+  },
+  {
+    "subjectId": "147eaab5-bcbe-43c9-b0c8-9d682fe44307",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "1529c283-190b-4cc4-874c-3576b030f004",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "15c405b1-de88-4959-a484-a3fdb9b4fe62",
+    "predicate": "part_of",
+    "objectId": "35076e0a-a67b-40ea-983f-5096f7af1409"
+  },
+  {
+    "subjectId": "15e714a4-1761-494a-91e4-0ae68996a063",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "15fd0af2-5ae9-4b59-b7d7-dff3d9e8ddee",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "16ba3e41-ecba-4499-821b-33322d83b3c5",
+    "predicate": "part_of",
+    "objectId": "35076e0a-a67b-40ea-983f-5096f7af1409"
+  },
+  {
+    "subjectId": "180ff3f1-577a-448f-b646-7b10f1ce8faa",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "18542e27-203c-4ec4-96fd-6de5bec6af68",
+    "predicate": "part_of",
+    "objectId": "35076e0a-a67b-40ea-983f-5096f7af1409"
+  },
+  {
+    "subjectId": "186a10fb-8e73-447e-9230-ff878faa4bca",
+    "predicate": "translation_of",
+    "objectId": "sc-tao-te-ching"
+  },
+  {
+    "subjectId": "19418f4f-6aeb-41e6-ab47-aa4a3d317853",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "1ad5ee4d-2fcb-4670-bd84-bebe91658626",
+    "predicate": "part_of",
+    "objectId": "fda7ea67-8526-4167-b209-364a02bc1425"
+  },
+  {
+    "subjectId": "1afecdeb-2179-4f66-b14b-5dd6f2fdce6c",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "1b15a558-6af2-47f9-b7ed-a320b19fa04b",
+    "predicate": "part_of",
+    "objectId": "35076e0a-a67b-40ea-983f-5096f7af1409"
+  },
+  {
+    "subjectId": "1bbc6bf8-696f-456f-a876-8aadaaae8dc2",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "1d3526e2-763a-4110-b184-a3c00dbd8e1c",
+    "predicate": "part_of",
+    "objectId": "fda7ea67-8526-4167-b209-364a02bc1425"
+  },
+  {
+    "subjectId": "1db11380-762e-4183-9076-b9ceafe10cdb",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "1e1b448d-876f-4c38-9d77-caf1dbaea84b",
+    "predicate": "part_of",
+    "objectId": "35076e0a-a67b-40ea-983f-5096f7af1409"
+  },
+  {
+    "subjectId": "1e6bd586-5a31-4924-b5f9-4f4ba71c3066",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "20d6eb54-2721-43d6-a1e8-4a0fefd2ee71",
+    "predicate": "part_of",
+    "objectId": "fda7ea67-8526-4167-b209-364a02bc1425"
+  },
+  {
+    "subjectId": "21d89fd5-b285-476c-ad4e-519246d22edd",
+    "predicate": "part_of",
+    "objectId": "fda7ea67-8526-4167-b209-364a02bc1425"
+  },
+  {
+    "subjectId": "2224e9a5-e9dc-4326-b1aa-3323b87ab5f8",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "22d1c2ae-d36e-49ca-b231-ce48e0789eaf",
+    "predicate": "part_of",
+    "objectId": "sc-astrology-the-system"
+  },
+  {
+    "subjectId": "244bdab8-15d2-4e3b-9f4b-5df38921705d",
+    "predicate": "part_of",
+    "objectId": "35076e0a-a67b-40ea-983f-5096f7af1409"
+  },
+  {
+    "subjectId": "2454525f-a650-4b9d-84d5-193efef679de",
+    "predicate": "part_of",
+    "objectId": "sc-astrology-the-system"
+  },
+  {
+    "subjectId": "2466f964-88f8-42e9-9746-d9c0b859ac82",
+    "predicate": "part_of",
+    "objectId": "fda7ea67-8526-4167-b209-364a02bc1425"
+  },
+  {
+    "subjectId": "250d7817-b7e4-4916-a753-030d071fe913",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "255bb994-369f-440b-b7e4-765189e9939b",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "25a628e8-6ddc-4a72-8855-3f56a6fad92b",
+    "predicate": "part_of",
+    "objectId": "35076e0a-a67b-40ea-983f-5096f7af1409"
+  },
+  {
+    "subjectId": "26e986b4-e464-485b-81d6-ef3513dd97ce",
+    "predicate": "part_of",
+    "objectId": "fda7ea67-8526-4167-b209-364a02bc1425"
+  },
+  {
+    "subjectId": "27b1511f-0865-44f1-aa2c-f376ec1406d3",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "28a14d59-4dda-40e3-96e0-35d6f38d839d",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "28ab4c3e-4308-43c8-a103-899fde30bab0",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "28f9b00d-5398-4655-a38c-bafd4fdb21f3",
+    "predicate": "part_of",
+    "objectId": "35076e0a-a67b-40ea-983f-5096f7af1409"
+  },
+  {
+    "subjectId": "293c62bd-2c71-431a-9af6-b8ee07490882",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "29516c28-fb41-4dba-91d6-2d579635714b",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "29e09032-eaf2-42a9-aeda-072b6ca59776",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "2b889497-de22-4ecf-b4af-d2d4fd067692",
+    "predicate": "part_of",
+    "objectId": "fda7ea67-8526-4167-b209-364a02bc1425"
+  },
+  {
+    "subjectId": "2c449722-da31-417b-ac0c-58a13fa47cf3",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "2df1c9ad-d42e-4ad3-b1d1-8af1937cde7a",
+    "predicate": "part_of",
+    "objectId": "35076e0a-a67b-40ea-983f-5096f7af1409"
+  },
+  {
+    "subjectId": "314b0e65-58d7-4a1f-b69f-444c18c71242",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "32e433eb-a1d7-4bb1-8b6c-9fe423a90c38",
+    "predicate": "part_of",
+    "objectId": "35076e0a-a67b-40ea-983f-5096f7af1409"
+  },
+  {
+    "subjectId": "3332d344-ea3c-4bf8-8b94-e2443ed8b418",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "339b07b3-f2e7-4a7f-b98e-0f45279f6523",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "3479d301-0786-45c8-8548-3e79e5c593b8",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "35cc7e1c-8af1-478a-85bd-6ae9308846bd",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "35ff68c7-ccdc-4603-9af3-6d15fcde576c",
+    "predicate": "part_of",
+    "objectId": "sc-astrology-the-system"
+  },
+  {
+    "subjectId": "36195c06-e2b4-4ba5-93ef-88cb9dbc88a2",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "362b63a8-58a2-4fc6-a584-76f046f263bd",
+    "predicate": "part_of",
+    "objectId": "35076e0a-a67b-40ea-983f-5096f7af1409"
+  },
+  {
+    "subjectId": "3664832b-0564-46b2-9c85-79caee95ce05",
+    "predicate": "part_of",
+    "objectId": "35076e0a-a67b-40ea-983f-5096f7af1409"
+  },
+  {
+    "subjectId": "36f29e0e-e77c-4d77-928f-fbcabb549b84",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "37559f60-5e34-43e0-84fa-e2cac8841fc1",
+    "predicate": "part_of",
+    "objectId": "35076e0a-a67b-40ea-983f-5096f7af1409"
+  },
+  {
+    "subjectId": "382bcdd4-6720-4100-a1bb-2a28b2d457f4",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "383e2e5d-66bc-4a58-820b-14395c3becec",
+    "predicate": "part_of",
+    "objectId": "35076e0a-a67b-40ea-983f-5096f7af1409"
+  },
+  {
+    "subjectId": "38bb3f5b-5e67-450f-9633-5107279c1e25",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "39394b2f-221b-4c6a-9353-bda76c400834",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "3a674c8d-a814-4423-836a-633d7f48a257",
+    "predicate": "part_of",
+    "objectId": "fda7ea67-8526-4167-b209-364a02bc1425"
+  },
+  {
+    "subjectId": "3a7f0d30-8d93-4dde-8365-6d76d59e5b90",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "3a8325aa-69dc-43ff-8f39-f35b619e4e7c",
+    "predicate": "part_of",
+    "objectId": "sc-kabbalah"
+  },
+  {
+    "subjectId": "3c9f730c-7e3d-434a-8802-f958130a78d8",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "3cc2ea9c-136f-4f9b-9097-57dedc431654",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "3d29698d-5ceb-4c27-8aa8-37c2d870a95e",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "3d4fca96-d154-400b-b956-9aa2af9d04b1",
+    "predicate": "part_of",
+    "objectId": "sc-astrology-the-system"
+  },
+  {
+    "subjectId": "3e3849c3-5ef4-4180-b899-2dfd16da071a",
+    "predicate": "part_of",
+    "objectId": "35076e0a-a67b-40ea-983f-5096f7af1409"
+  },
+  {
+    "subjectId": "3f224d4b-6772-4303-b678-72a6067c8663",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "3f299c07-93a4-4fdc-a5a6-0692eb4d82a2",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "3f4196a6-31d2-4645-abe2-048c54394836",
+    "predicate": "part_of",
+    "objectId": "sc-astrology-the-system"
+  },
+  {
+    "subjectId": "3ff6ee84-0554-4d8e-b647-fb37cb3e5a84",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "40453af3-5cd0-4f18-9dcb-a50d9c38e91d",
+    "predicate": "part_of",
+    "objectId": "fda7ea67-8526-4167-b209-364a02bc1425"
+  },
+  {
+    "subjectId": "40521e5b-80c4-4276-bbea-583f5691518e",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "40d308a1-d116-4c91-bccd-fa2ffe4ab136",
+    "predicate": "part_of",
+    "objectId": "fda7ea67-8526-4167-b209-364a02bc1425"
+  },
+  {
+    "subjectId": "4135bce7-198d-4f62-8905-8d8421b7e855",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "413fb8e5-3e6a-48d8-b65a-2b637bd5f30f",
+    "predicate": "part_of",
+    "objectId": "sc-kabbalah"
+  },
+  {
+    "subjectId": "41bf71e8-2859-45bc-a8cb-ba1b6426e6fe",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "43f3d5c3-8dd2-44b6-96e2-6b6c19cc8a19",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "4441e272-4b93-4d2b-b86d-2bae2a38c923",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "447f785d-4e25-4862-8d4c-63a5adfe1c11",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "454ecb84-dbbf-425e-841d-f51d0a0978b2",
+    "predicate": "part_of",
+    "objectId": "sc-astrology-the-system"
+  },
+  {
+    "subjectId": "4846a55c-584a-4878-b668-a36c5b28d076",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "4b210ae4-90ed-4235-845c-52a0d003f616",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "4dd4520b-4dac-4374-9bab-eedefa822f62",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "4e552a58-cc45-4818-b7a4-a298f20a809e",
+    "predicate": "part_of",
+    "objectId": "35076e0a-a67b-40ea-983f-5096f7af1409"
+  },
+  {
+    "subjectId": "4f4ec762-cc58-4c5c-822a-9fe30dac923c",
+    "predicate": "part_of",
+    "objectId": "fda7ea67-8526-4167-b209-364a02bc1425"
+  },
+  {
+    "subjectId": "50456b9c-65a0-4fa9-bfe6-704559542c4e",
+    "predicate": "part_of",
+    "objectId": "sc-astrology-the-system"
+  },
+  {
+    "subjectId": "50b7485e-e954-4089-b418-3c13288e0d41",
+    "predicate": "part_of",
+    "objectId": "fda7ea67-8526-4167-b209-364a02bc1425"
+  },
+  {
+    "subjectId": "51241ea4-cd73-4929-8500-776ada2fd314",
+    "predicate": "part_of",
+    "objectId": "sc-astrology-the-system"
+  },
+  {
+    "subjectId": "5149599f-1040-4c8c-a4d2-a891b4f0903b",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "5245fe1b-8381-4f9d-abe2-415c5ad96047",
+    "predicate": "part_of",
+    "objectId": "sc-astrology-the-system"
+  },
+  {
+    "subjectId": "527bcf9f-d423-4e31-9c08-06894b883f5e",
+    "predicate": "part_of",
+    "objectId": "fda7ea67-8526-4167-b209-364a02bc1425"
+  },
+  {
+    "subjectId": "5360b2d4-4daa-4cfe-9a9f-f003adcff4da",
+    "predicate": "part_of",
+    "objectId": "35076e0a-a67b-40ea-983f-5096f7af1409"
+  },
+  {
+    "subjectId": "53a768f2-2c22-4858-b62f-d89a49c192e5",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "541ed379-82ae-46dd-856c-199915d36ec7",
+    "predicate": "part_of",
+    "objectId": "fda7ea67-8526-4167-b209-364a02bc1425"
+  },
+  {
+    "subjectId": "54392222-a52d-45af-9db5-c4449976da50",
+    "predicate": "part_of",
+    "objectId": "fda7ea67-8526-4167-b209-364a02bc1425"
+  },
+  {
+    "subjectId": "544eea0d-227f-42ce-b578-9376f8470831",
+    "predicate": "part_of",
+    "objectId": "35076e0a-a67b-40ea-983f-5096f7af1409"
+  },
+  {
+    "subjectId": "557a2e19-fdf6-483a-bacc-570785813c80",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "55f6881e-3c06-4bdf-85f6-6f9d7e4d075d",
+    "predicate": "part_of",
+    "objectId": "35076e0a-a67b-40ea-983f-5096f7af1409"
+  },
+  {
+    "subjectId": "564383e3-0dc1-4e45-8061-c365c6a331ba",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "56a8a20a-eb42-449c-a9d0-c7151058e428",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "56f86cba-6a66-4d8e-b70f-79bc9e6743d0",
+    "predicate": "part_of",
+    "objectId": "sc-kabbalah"
+  },
+  {
+    "subjectId": "56ff5c96-e5e9-4d02-b413-5d07df29254f",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "57096a0e-f9ca-4bfb-a31f-38b3a2fce604",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "570ac25e-93d9-4e23-bac7-b097caa0dfb0",
+    "predicate": "part_of",
+    "objectId": "35076e0a-a67b-40ea-983f-5096f7af1409"
+  },
+  {
+    "subjectId": "5719f554-7000-4d9e-beac-aed4133a1eb6",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "577da453-2184-4dbc-aa09-ef99b760f3be",
+    "predicate": "part_of",
+    "objectId": "fda7ea67-8526-4167-b209-364a02bc1425"
+  },
+  {
+    "subjectId": "57cae760-922a-4e6e-9c2b-a6fa1a66c6bf",
+    "predicate": "part_of",
+    "objectId": "sc-astrology-the-system"
+  },
+  {
+    "subjectId": "590b856a-ad67-46ba-b745-8d292242b702",
+    "predicate": "part_of",
+    "objectId": "35076e0a-a67b-40ea-983f-5096f7af1409"
+  },
+  {
+    "subjectId": "592f2918-4431-4602-9d0e-2baf7f399cb0",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "599e0129-c838-416b-af7d-75d15cdfacc2",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "59f19236-2ea4-4cd9-83ec-a0719050058c",
+    "predicate": "part_of",
+    "objectId": "35076e0a-a67b-40ea-983f-5096f7af1409"
+  },
+  {
+    "subjectId": "5b43a0f4-e7b7-4757-8ce9-c5b5c5de750c",
+    "predicate": "part_of",
+    "objectId": "fda7ea67-8526-4167-b209-364a02bc1425"
+  },
+  {
+    "subjectId": "5ba6b70d-6080-4049-8468-45f3f5f5d685",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "5bad54d8-5e7f-4d31-899a-26fa031351ab",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "5cfeef23-8836-482a-9215-9c5029fa44e8",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "5ded016a-da0b-439f-be58-bab5fb9451d5",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "5df534b9-5dd6-466a-aedc-bd611ee6f3b2",
+    "predicate": "part_of",
+    "objectId": "fda7ea67-8526-4167-b209-364a02bc1425"
+  },
+  {
+    "subjectId": "5df5546f-dba2-46f4-b4fb-6fa58aef41dd",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "5e396274-9fd7-47ce-9728-99c2cfa1cc6d",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "5fe85cac-060f-4bd6-bd42-0b1c920d878e",
+    "predicate": "part_of",
+    "objectId": "3756af1b-a3a7-473f-9850-41ee1f3f3168"
+  },
+  {
+    "subjectId": "5fff6991-a23e-41b2-a260-627f20787801",
+    "predicate": "part_of",
+    "objectId": "fda7ea67-8526-4167-b209-364a02bc1425"
+  },
+  {
+    "subjectId": "6014fe15-cc6a-4940-96aa-8c1a716a7b8d",
+    "predicate": "part_of",
+    "objectId": "35076e0a-a67b-40ea-983f-5096f7af1409"
+  },
+  {
+    "subjectId": "608d347c-149b-4ca1-813e-31798b338dba",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "6103a539-86b2-4439-8eda-36082e78e255",
+    "predicate": "part_of",
+    "objectId": "35076e0a-a67b-40ea-983f-5096f7af1409"
+  },
+  {
+    "subjectId": "6143e668-752b-4526-8559-603359d5d27a",
+    "predicate": "part_of",
+    "objectId": "35076e0a-a67b-40ea-983f-5096f7af1409"
+  },
+  {
+    "subjectId": "61e5337a-e43a-4afa-8f6d-3ce5d6ccb571",
+    "predicate": "part_of",
+    "objectId": "sc-kabbalah"
+  },
+  {
+    "subjectId": "6348807c-39e7-4119-9303-fa1bc2a83a16",
+    "predicate": "part_of",
+    "objectId": "sc-kabbalah"
+  },
+  {
+    "subjectId": "638ff17e-eb4a-42b4-821c-2898d181cf2b",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "64652e5b-cbc9-46e2-9099-4e126a3055ca",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "64bc8164-b925-4e89-b5af-10e92f4a0572",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "650707be-6594-439e-a081-d89b682e14be",
+    "predicate": "part_of",
+    "objectId": "fda7ea67-8526-4167-b209-364a02bc1425"
+  },
+  {
+    "subjectId": "66f25f40-027d-4f33-a3d9-dcaa8b87549e",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "67079437-f134-4f13-8a29-63cf79d0f6ec",
+    "predicate": "part_of",
+    "objectId": "sc-astrology-the-system"
+  },
+  {
+    "subjectId": "67eaf604-6f3d-4374-ac54-29d6082ed5bf",
+    "predicate": "part_of",
+    "objectId": "35076e0a-a67b-40ea-983f-5096f7af1409"
+  },
+  {
+    "subjectId": "690f951a-5224-44da-872f-24aca601412f",
+    "predicate": "part_of",
+    "objectId": "fda7ea67-8526-4167-b209-364a02bc1425"
+  },
+  {
+    "subjectId": "6992ff50-9153-4976-826f-1f4f61650ba5",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "6aa9dd30-87ec-4d44-a6fb-5c232efbe2c3",
+    "predicate": "part_of",
+    "objectId": "sc-astrology-the-system"
+  },
+  {
+    "subjectId": "6b137544-a1de-47f9-8d9a-bd46eafe3499",
+    "predicate": "part_of",
+    "objectId": "3756af1b-a3a7-473f-9850-41ee1f3f3168"
+  },
+  {
+    "subjectId": "6c223b6d-7340-4b5a-8ee4-b220b8fcf3d9",
+    "predicate": "part_of",
+    "objectId": "35076e0a-a67b-40ea-983f-5096f7af1409"
+  },
+  {
+    "subjectId": "6d5d3493-5836-4264-b71f-59ea49133e05",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "6ef5623c-1a1e-4f9c-9264-7d54f645e068",
+    "predicate": "part_of",
+    "objectId": "fda7ea67-8526-4167-b209-364a02bc1425"
+  },
+  {
+    "subjectId": "6f018fb7-2060-4759-9e27-ad16b89b2da2",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "6f6eb47a-16bc-47fe-9e0c-e2a6c3261a91",
+    "predicate": "part_of",
+    "objectId": "fda7ea67-8526-4167-b209-364a02bc1425"
+  },
+  {
+    "subjectId": "700664ff-9036-4145-8ade-54a5aa9388a1",
+    "predicate": "part_of",
+    "objectId": "sc-kabbalah"
+  },
+  {
+    "subjectId": "7039282d-45ac-437f-b018-0bf75379ccf5",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "717e4bdb-8168-42d7-ab1c-31ce713647ee",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "72ecefc1-4eb0-4314-9809-09cf2b777f8b",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "7320b7cb-673e-462e-9169-08cd2c31c562",
+    "predicate": "part_of",
+    "objectId": "fda7ea67-8526-4167-b209-364a02bc1425"
+  },
+  {
+    "subjectId": "73d802e9-73a8-4068-b1b6-f3a3e42c2d5b",
+    "predicate": "part_of",
+    "objectId": "76189c36-2ed7-4074-9aa2-89f7a2106fab"
+  },
+  {
+    "subjectId": "746d5b32-3ead-41c1-83a1-a488aa91919a",
+    "predicate": "subtopic_of",
+    "objectId": "sc-taoism"
+  },
+  {
+    "subjectId": "74dca9bb-72d4-4448-ab86-3f0ba0cfd270",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "75522cda-c12c-41a0-8101-a68d48992dcc",
+    "predicate": "part_of",
+    "objectId": "fda7ea67-8526-4167-b209-364a02bc1425"
+  },
+  {
+    "subjectId": "75691e47-1e8e-41ba-9c5c-3c9882833ea7",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "75b270ef-fb3e-4fd7-8afe-86dabc83bade",
+    "predicate": "part_of",
+    "objectId": "35076e0a-a67b-40ea-983f-5096f7af1409"
+  },
+  {
+    "subjectId": "75fe081c-f8f5-4430-b311-e08bd081f392",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "77ea176c-d3aa-4998-bfd5-97ad9f70c05e",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "77f504ea-a245-4555-9779-c957c4d928ba",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "786e9e5e-1643-499a-97cf-3206afc8b1b4",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "79261d7e-04a8-4e68-b388-49ff2513408c",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "79a4c8fb-6a9f-43c9-be86-c44e5479b51b",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "79ef3303-2be2-4168-ad09-ee843b414566",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "7b16d4d5-efd9-400a-8691-eb9c41e8d158",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "7b4d4988-1db9-409d-801f-39c3db657639",
+    "predicate": "part_of",
+    "objectId": "fda7ea67-8526-4167-b209-364a02bc1425"
+  },
+  {
+    "subjectId": "7c05a758-5c4a-4f7d-b13b-9cc006667051",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "7d279de1-eacc-490b-868f-e3461d544b43",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "7dac7c5c-b77d-4b6b-9437-5d58783b39e7",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "7dd411d9-7b99-4679-9c66-93f04e2adba1",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "7e2743a8-a3ce-41d3-9fdd-6b6b25ab1838",
+    "predicate": "part_of",
+    "objectId": "3756af1b-a3a7-473f-9850-41ee1f3f3168"
+  },
+  {
+    "subjectId": "7f4e173c-fb6b-479a-b4b0-d3f70e60878b",
+    "predicate": "part_of",
+    "objectId": "fda7ea67-8526-4167-b209-364a02bc1425"
+  },
+  {
+    "subjectId": "8035ac96-d412-4369-942f-a57afa18a3e4",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "8079fd01-c8e8-42a1-9571-cb1042da807a",
+    "predicate": "part_of",
+    "objectId": "fda7ea67-8526-4167-b209-364a02bc1425"
+  },
+  {
+    "subjectId": "80fe779e-2d7e-48e8-928e-2769803e6aad",
+    "predicate": "part_of",
+    "objectId": "35076e0a-a67b-40ea-983f-5096f7af1409"
+  },
+  {
+    "subjectId": "8170b19f-0feb-4439-82e8-5d3346ca4be0",
+    "predicate": "part_of",
+    "objectId": "35076e0a-a67b-40ea-983f-5096f7af1409"
+  },
+  {
+    "subjectId": "81f2bd02-7c66-4e5c-abb6-604d2ff5a322",
+    "predicate": "part_of",
+    "objectId": "sc-astrology-the-system"
+  },
+  {
+    "subjectId": "842a5668-82ed-4522-ba8f-e98f36ebd0d3",
+    "predicate": "part_of",
+    "objectId": "sc-astrology-the-system"
+  },
+  {
+    "subjectId": "852e069a-ee21-4555-bee1-39f5295578d0",
+    "predicate": "practice_of",
+    "objectId": "sc-yoga"
+  },
+  {
+    "subjectId": "86d3c6b5-4762-4cf8-82e0-71685aa06b15",
+    "predicate": "part_of",
+    "objectId": "35076e0a-a67b-40ea-983f-5096f7af1409"
+  },
+  {
+    "subjectId": "870b0a5d-0c9f-47d3-88d6-bd484bd15b8d",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "890b9bcf-664e-48fd-9a3e-e09765810e7b",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "89c787af-98f0-4bcc-b26c-b824644b30ca",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "8af34f33-bcbb-4b09-aa15-0ae968605fd6",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "8afbe102-2b7b-490b-a85a-8d35b85d0715",
+    "predicate": "part_of",
+    "objectId": "fda7ea67-8526-4167-b209-364a02bc1425"
+  },
+  {
+    "subjectId": "8b2dbbbd-03be-4b91-897d-9efbcd0105f6",
+    "predicate": "translation_of",
+    "objectId": "sc-tao-te-ching"
+  },
+  {
+    "subjectId": "8b63c4e1-06d0-4a2a-86ea-18effe46cb10",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "8bce4311-baca-49d1-818a-26b6d5c9e6c9",
+    "predicate": "part_of",
+    "objectId": "fda7ea67-8526-4167-b209-364a02bc1425"
+  },
+  {
+    "subjectId": "8c5c55fb-7cd7-4da7-b66f-2dc25434886e",
+    "predicate": "part_of",
+    "objectId": "35076e0a-a67b-40ea-983f-5096f7af1409"
+  },
+  {
+    "subjectId": "8ce597ad-dc4c-444a-8dc8-c6ccff6b749c",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "8d163284-f142-4741-81bb-b49729ba3eb2",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "8d9e0dd2-f99e-4ed5-9677-20bfa62dc0d0",
+    "predicate": "part_of",
+    "objectId": "fda7ea67-8526-4167-b209-364a02bc1425"
+  },
+  {
+    "subjectId": "8e4f15c3-9038-4786-85a7-d854e07d3a66",
+    "predicate": "part_of",
+    "objectId": "sc-oriental-medicine"
+  },
+  {
+    "subjectId": "8ef54ee7-0f14-4c13-9439-113dabf2c622",
+    "predicate": "part_of",
+    "objectId": "fda7ea67-8526-4167-b209-364a02bc1425"
+  },
+  {
+    "subjectId": "903ccda0-9ed4-46d3-b05c-1df238cc9118",
+    "predicate": "part_of",
+    "objectId": "sc-astrology-the-system"
+  },
+  {
+    "subjectId": "907e74f4-1b55-44bd-b7f7-4744bde27101",
+    "predicate": "part_of",
+    "objectId": "35076e0a-a67b-40ea-983f-5096f7af1409"
+  },
+  {
+    "subjectId": "91c3a675-ce66-4d46-8540-d94c50f0caa2",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "91c4bd94-15ed-4bbe-9435-5956b1d5e5c7",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "9288a595-306d-402a-bf2c-abc333f026c2",
+    "predicate": "part_of",
+    "objectId": "35076e0a-a67b-40ea-983f-5096f7af1409"
+  },
+  {
+    "subjectId": "930b4375-7da9-485e-81c8-8899522aa6f4",
+    "predicate": "translation_of",
+    "objectId": "sc-i-ching-book-of-changes"
+  },
+  {
+    "subjectId": "93d8926e-e9f6-4523-bb59-a603e42b6ffa",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "93e734c9-3d44-4840-907d-7829482ed621",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "9519f8ce-b35f-495f-bec3-f8b92b3982e6",
+    "predicate": "part_of",
+    "objectId": "fda7ea67-8526-4167-b209-364a02bc1425"
+  },
+  {
+    "subjectId": "965641ea-79e0-491d-b52a-5b4f498e38ee",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "96dc4df1-df19-44d1-8312-ff15cae4529a",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "96e0f97b-f30c-48d5-884c-1097dc171438",
+    "predicate": "part_of",
+    "objectId": "sc-astrology-the-system"
+  },
+  {
+    "subjectId": "970ce954-0205-47c5-921c-5245874eb7f3",
+    "predicate": "part_of",
+    "objectId": "35076e0a-a67b-40ea-983f-5096f7af1409"
+  },
+  {
+    "subjectId": "971fae28-7a0b-43b1-9e0e-d46434010cc9",
+    "predicate": "part_of",
+    "objectId": "fda7ea67-8526-4167-b209-364a02bc1425"
+  },
+  {
+    "subjectId": "97948d75-2acb-4fc7-a0d3-425d69718245",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "98e04a58-9492-4090-9252-32333014027b",
+    "predicate": "practice_of",
+    "objectId": "35076e0a-a67b-40ea-983f-5096f7af1409"
+  },
+  {
+    "subjectId": "991c4a86-ecc8-42cd-9df5-e46a02e9f283",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "993e4b73-6375-4705-83b9-18b146d53480",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "99f93501-091a-4cbc-91d8-2c7dca4cee57",
+    "predicate": "part_of",
+    "objectId": "sc-astrology-the-system"
+  },
+  {
+    "subjectId": "9ad87fc4-012d-41b0-8623-c66a03e0789b",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "9b2456af-9b8a-43d8-9746-86d64865dec8",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "9b4cd272-c027-4d8a-99bc-e37d53559500",
+    "predicate": "part_of",
+    "objectId": "fda7ea67-8526-4167-b209-364a02bc1425"
+  },
+  {
+    "subjectId": "9b66be6a-b86a-46fa-9b48-9b98b7146eda",
+    "predicate": "part_of",
+    "objectId": "fda7ea67-8526-4167-b209-364a02bc1425"
+  },
+  {
+    "subjectId": "9dba9e56-c5a5-442f-86ab-d039bf881a73",
+    "predicate": "part_of",
+    "objectId": "fda7ea67-8526-4167-b209-364a02bc1425"
+  },
+  {
+    "subjectId": "9dde3b6a-c451-4916-b1df-eb7778914002",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "9e423ed6-41ed-4ddf-8689-9edd820b0662",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "a0203277-1d5c-4105-960a-fdeb22a2d6a4",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "a167121f-dbc2-4441-b25d-26f3713deef4",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "a1cc8c22-42d4-4a03-9e40-1c4d515543b7",
+    "predicate": "translation_of",
+    "objectId": "sc-i-ching-book-of-changes"
+  },
+  {
+    "subjectId": "a2975aa8-d7c5-4e8b-bcec-4223fc08a628",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "a2b59382-43c5-4685-92d0-2ba97bb91e67",
+    "predicate": "part_of",
+    "objectId": "35076e0a-a67b-40ea-983f-5096f7af1409"
+  },
+  {
+    "subjectId": "a36b91d5-aea8-4a24-8eea-1e14d70b78d4",
+    "predicate": "part_of",
+    "objectId": "sc-astrology-the-system"
+  },
+  {
+    "subjectId": "a438aeb5-2767-4b7d-82dc-cfe1694b9fc2",
+    "predicate": "part_of",
+    "objectId": "35076e0a-a67b-40ea-983f-5096f7af1409"
+  },
+  {
+    "subjectId": "a49264a1-f333-4da6-83ef-b8f3cebd2b6c",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "a497a0e1-bfa1-442a-912c-59fe4aa77315",
+    "predicate": "part_of",
+    "objectId": "fda7ea67-8526-4167-b209-364a02bc1425"
+  },
+  {
+    "subjectId": "a50f0438-8c67-44c5-bf8f-afe343332e81",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "a759b08c-d82c-4d1d-9d1b-c49254c9d25b",
+    "predicate": "part_of",
+    "objectId": "fda7ea67-8526-4167-b209-364a02bc1425"
+  },
+  {
+    "subjectId": "a773b145-e60d-4131-9ba1-dcd559382b72",
+    "predicate": "part_of",
+    "objectId": "sc-astrology-the-system"
+  },
+  {
+    "subjectId": "a82104c8-f933-4a32-a0fe-0a2c2aaa14cf",
+    "predicate": "translation_of",
+    "objectId": "sc-i-ching-book-of-changes"
+  },
+  {
+    "subjectId": "a88abc51-2f12-49b8-90c9-a33833676807",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "a8b543a1-ee73-488f-8a0c-3aacc729986d",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "a9f24d11-6ca2-4571-8d95-13dee306c581",
+    "predicate": "part_of",
+    "objectId": "sc-astrology-the-system"
+  },
+  {
+    "subjectId": "ab98f19f-14e5-4cbe-aabd-693de91071a8",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "ac57f63a-5664-4b23-bbfa-9351d0d25086",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "ac96f7e6-8c5e-4bc7-8ac7-6057c778cdd0",
+    "predicate": "part_of",
+    "objectId": "fda7ea67-8526-4167-b209-364a02bc1425"
+  },
+  {
+    "subjectId": "ad4bfc2a-6c13-48e3-8cc3-f78640535fda",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "adcb4cad-1b1a-42af-83c2-5eb94af77e47",
+    "predicate": "part_of",
+    "objectId": "sc-astrology-the-system"
+  },
+  {
+    "subjectId": "ae075dd5-1d15-4333-9d7e-3dd49b08607b",
+    "predicate": "part_of",
+    "objectId": "35076e0a-a67b-40ea-983f-5096f7af1409"
+  },
+  {
+    "subjectId": "aec769c2-8c0b-4886-891c-f9b5c1acbe75",
+    "predicate": "part_of",
+    "objectId": "fda7ea67-8526-4167-b209-364a02bc1425"
+  },
+  {
+    "subjectId": "b0077ecd-5886-4efe-ab06-58ef959449de",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "b1ed58dc-8f5c-4473-bbed-74a085575f60",
+    "predicate": "part_of",
+    "objectId": "fda7ea67-8526-4167-b209-364a02bc1425"
+  },
+  {
+    "subjectId": "b218048a-2ff5-4609-8c01-7553d66ce8ac",
+    "predicate": "part_of",
+    "objectId": "sc-astrology-the-system"
+  },
+  {
+    "subjectId": "b23549bb-b6f3-428b-847d-187d20f50436",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "b2a41709-2ea6-4a53-8001-d06d590d5bab",
+    "predicate": "part_of",
+    "objectId": "sc-astrology-the-system"
+  },
+  {
+    "subjectId": "b2d9990e-683d-4967-a91c-3fe006103f0c",
+    "predicate": "located_in",
+    "objectId": "sc-australia"
+  },
+  {
+    "subjectId": "b365d9e0-3b61-4950-94d0-7f1dc9640778",
+    "predicate": "part_of",
+    "objectId": "35076e0a-a67b-40ea-983f-5096f7af1409"
+  },
+  {
+    "subjectId": "b45699c3-c4fd-4598-a710-b9c9f015d78e",
+    "predicate": "part_of",
+    "objectId": "sc-astrology-the-system"
+  },
+  {
+    "subjectId": "b4c4ed27-07a0-4d6e-a935-68721345aa19",
+    "predicate": "translation_of",
+    "objectId": "sc-tao-te-ching"
+  },
+  {
+    "subjectId": "b555a524-a317-413d-bfdd-82c654ece6e9",
+    "predicate": "part_of",
+    "objectId": "sc-kabbalah"
+  },
+  {
+    "subjectId": "b739001d-dd95-4168-b610-80bfed8cf0d6",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "b770dd29-b4d9-4dde-b6c2-b7ce3506fea7",
+    "predicate": "part_of",
+    "objectId": "sc-astrology-the-system"
+  },
+  {
+    "subjectId": "b7c3accd-e1f7-4d37-81bb-46f5199d04ad",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "b837e7c1-7881-425f-b4a1-7c5569ce7b75",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "b84f0286-dc9e-4b3f-88c8-f54d311cc4f9",
+    "predicate": "part_of",
+    "objectId": "fda7ea67-8526-4167-b209-364a02bc1425"
+  },
+  {
+    "subjectId": "b85f16d7-896d-4310-84e1-aac5a0d444f1",
+    "predicate": "part_of",
+    "objectId": "sc-astrology-the-system"
+  },
+  {
+    "subjectId": "b9670d18-7fae-4590-8551-9d15faafd3e3",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "b98e3495-fbf3-4f33-a384-8e46293524c5",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "ba291b9f-48bd-4ba8-b9ba-890ddb3dcd21",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "baf18d54-7337-433b-b812-8145c675f0cd",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "bb1d94d7-2d90-4df6-8ebc-60890abb59d9",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "bb30dd2f-0670-4616-9000-ffb8790cace3",
+    "predicate": "part_of",
+    "objectId": "fda7ea67-8526-4167-b209-364a02bc1425"
+  },
+  {
+    "subjectId": "bcaa623c-1060-458c-a6e7-b743c4d85c38",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "bce0d72c-e914-4b0e-82c3-451e727b9436",
+    "predicate": "part_of",
+    "objectId": "sc-astrology-the-system"
+  },
+  {
+    "subjectId": "bd52cb52-2593-4775-80a8-882af5595683",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "be772540-2db7-48d1-89d2-81559ecf83b3",
+    "predicate": "practice_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "bf1f99fb-1a61-42c1-b037-647adb82df75",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "c05cdac0-ba17-4a5a-9226-ba2527458673",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "c0c2ee91-d0ac-4a3c-9b86-e9d90acefb88",
+    "predicate": "part_of",
+    "objectId": "fda7ea67-8526-4167-b209-364a02bc1425"
+  },
+  {
+    "subjectId": "c0c5963f-d7c9-4fcf-b115-5f0e84ac8049",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "c1081050-bd90-4161-94a5-9806df7fe3ce",
+    "predicate": "part_of",
+    "objectId": "35076e0a-a67b-40ea-983f-5096f7af1409"
+  },
+  {
+    "subjectId": "c12f6e4f-c588-45d7-bae6-1df54d8bcacb",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "c17efeb8-26b6-41d4-a418-54e419aafdbe",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "c1f65f44-5fa6-4b7b-b6cf-24cc444ccb47",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "c2130578-ca4d-4619-9c29-51fefc085200",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "c2c2d078-37f2-416e-921a-35d8ff152503",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "c3120473-ace9-43dd-a639-a4f8a3a7eaf1",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "c330630f-0510-4e77-812a-259205a58531",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "c382f45c-34df-42af-9504-e2be8944fc0e",
+    "predicate": "part_of",
+    "objectId": "35076e0a-a67b-40ea-983f-5096f7af1409"
+  },
+  {
+    "subjectId": "c54d9662-c6fe-42b3-848f-d5c6a01e7d38",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "c5a93cf6-f650-45b5-8678-94da935bd00f",
+    "predicate": "part_of",
+    "objectId": "35076e0a-a67b-40ea-983f-5096f7af1409"
+  },
+  {
+    "subjectId": "c5ceb8b5-1077-4cfc-874a-50bca1545e15",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "c6059a3f-d51a-4d88-b837-f6b21ded5bee",
+    "predicate": "part_of",
+    "objectId": "35076e0a-a67b-40ea-983f-5096f7af1409"
+  },
+  {
+    "subjectId": "c63b2045-8f1a-4e51-9fd4-caf6be1d72dd",
+    "predicate": "part_of",
+    "objectId": "35076e0a-a67b-40ea-983f-5096f7af1409"
+  },
+  {
+    "subjectId": "c66d4318-36ea-4510-8e9e-b53d8376923f",
+    "predicate": "part_of",
+    "objectId": "fda7ea67-8526-4167-b209-364a02bc1425"
+  },
+  {
+    "subjectId": "c6af253c-63b5-4fbc-9b22-ee4b81168ba7",
+    "predicate": "part_of",
+    "objectId": "sc-astrology-the-system"
+  },
+  {
+    "subjectId": "c80782c5-31b7-43ff-8d47-cf5876b3904c",
+    "predicate": "part_of",
+    "objectId": "35076e0a-a67b-40ea-983f-5096f7af1409"
+  },
+  {
+    "subjectId": "c9316cfb-db50-47f0-bc12-05daf9ea023c",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "c9be2968-8599-46de-97ce-cc81d3858aa0",
+    "predicate": "part_of",
+    "objectId": "fda7ea67-8526-4167-b209-364a02bc1425"
+  },
+  {
+    "subjectId": "ca580a59-3ffa-4834-a2c8-3e2996a9070d",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "cab3a6d2-b390-41a9-92dc-9d5c46e136c9",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "cb29f274-c961-4a57-b04b-69f173f6d6a1",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "cb5844e7-0b13-4ac2-89ed-ec9cbb4e969c",
+    "predicate": "part_of",
+    "objectId": "fda7ea67-8526-4167-b209-364a02bc1425"
+  },
+  {
+    "subjectId": "cbd0999c-66ab-4f8e-ba1e-00e57e6b4dad",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "cbd64738-8a43-4005-8fc2-74a273d7489b",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "cce7158e-f705-468e-a70b-03069eeebe87",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "cd057876-8555-4e78-833c-8d52543ad3da",
+    "predicate": "part_of",
+    "objectId": "fda7ea67-8526-4167-b209-364a02bc1425"
+  },
+  {
+    "subjectId": "cd6cdd82-3d79-4ab9-bf73-e95d02940228",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "ce516af5-d0e2-4cca-8b36-11bc2b278f7a",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "ce5bea7e-72f0-4668-aced-63df7e3702a4",
+    "predicate": "part_of",
+    "objectId": "fda7ea67-8526-4167-b209-364a02bc1425"
+  },
+  {
+    "subjectId": "ced8f852-6338-495f-81b0-7561fb537857",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "cfb7b4ae-ebc1-4d7d-a895-21ac4259de53",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "d0199b70-5244-4fef-979e-a957d1fd0f37",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "d07c3f26-4f33-4d1a-a97d-c082f9637785",
+    "predicate": "part_of",
+    "objectId": "fda7ea67-8526-4167-b209-364a02bc1425"
+  },
+  {
+    "subjectId": "d1a2f99d-565a-4fd0-b5e6-0796eb5eb655",
+    "predicate": "part_of",
+    "objectId": "fda7ea67-8526-4167-b209-364a02bc1425"
+  },
+  {
+    "subjectId": "d2e3e816-1dec-40dc-aa03-b8abd1d41cdf",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "d4f18bc8-5d31-4c1f-8a11-01cb40839092",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "d540435d-555e-4974-ae5b-e2d53a985ab9",
+    "predicate": "part_of",
+    "objectId": "sc-kabbalah"
+  },
+  {
+    "subjectId": "d5f61a47-5490-4469-8a25-2dec31406323",
+    "predicate": "part_of",
+    "objectId": "35076e0a-a67b-40ea-983f-5096f7af1409"
+  },
+  {
+    "subjectId": "d61fbd74-6a91-4bf0-a515-98c09a22dd7b",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "d620f42c-481c-494e-94db-3a1ab85e5848",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "d6d14c1f-30f6-43d4-9000-33d6f16e73bc",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "d6e263b5-3cfd-400b-b765-0a80baf8abad",
+    "predicate": "part_of",
+    "objectId": "sc-astrology-the-system"
+  },
+  {
+    "subjectId": "d725601d-81cf-4738-8138-d4e847b8b3a7",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "d774ea83-54bf-4971-a393-6eb4648347ba",
+    "predicate": "practice_of",
+    "objectId": "sc-yoga"
+  },
+  {
+    "subjectId": "d9ad94d3-e89b-4f7a-8c1c-3ebc265b3228",
+    "predicate": "part_of",
+    "objectId": "35076e0a-a67b-40ea-983f-5096f7af1409"
+  },
+  {
+    "subjectId": "d9c9f06e-e09a-4c1c-b58d-8f379e5044ae",
+    "predicate": "part_of",
+    "objectId": "sc-astrology-the-system"
+  },
+  {
+    "subjectId": "da1200eb-e621-429f-a0b6-c5a74762885f",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "db6f47e6-77a9-4952-ae5b-538181b7456a",
+    "predicate": "part_of",
+    "objectId": "35076e0a-a67b-40ea-983f-5096f7af1409"
+  },
+  {
+    "subjectId": "db7e5c82-6db3-416c-8f46-1682c5b9f886",
+    "predicate": "part_of",
+    "objectId": "3756af1b-a3a7-473f-9850-41ee1f3f3168"
+  },
+  {
+    "subjectId": "dbc94d4d-c86a-41c5-ad40-41fc07ae03ca",
+    "predicate": "part_of",
+    "objectId": "sc-astrology-the-system"
+  },
+  {
+    "subjectId": "dbe720d9-9242-4de3-91c7-4a6d75a51949",
+    "predicate": "part_of",
+    "objectId": "fda7ea67-8526-4167-b209-364a02bc1425"
+  },
+  {
+    "subjectId": "dc142e38-ca5a-47bc-b859-b1704331300f",
+    "predicate": "part_of",
+    "objectId": "fda7ea67-8526-4167-b209-364a02bc1425"
+  },
+  {
+    "subjectId": "dca5b21f-40e8-44af-93e4-38149e3fc37d",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "dcae474b-c0fe-4802-846d-53e78518c248",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "dd641ba1-6eaf-4dfe-ab1f-8700714a6c36",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "dd6de080-2ac8-440d-a605-2134ef5aa7f1",
+    "predicate": "part_of",
+    "objectId": "sc-astrology-the-system"
+  },
+  {
+    "subjectId": "de04c3ba-0a53-4ef9-b3b0-a6f173a88a7c",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "de442d01-b52a-440e-9f44-8bbf76b780bd",
+    "predicate": "part_of",
+    "objectId": "sc-astrology-the-system"
+  },
+  {
+    "subjectId": "de930bd7-1b90-421a-ba28-e01688347164",
+    "predicate": "part_of",
+    "objectId": "fda7ea67-8526-4167-b209-364a02bc1425"
+  },
+  {
+    "subjectId": "dee32e39-0e94-4a03-a061-8896f6357f1c",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "df063ca1-20a2-47fc-b040-c275ea5ab5b6",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "df167486-a625-4e9f-a88b-ad3dddc88ac8",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "df2bf18d-5d9c-4485-89a3-365aac58fe46",
+    "predicate": "part_of",
+    "objectId": "sc-astrology-the-system"
+  },
+  {
+    "subjectId": "df7b6b0a-6fa3-4973-bcfb-97ad4539e118",
+    "predicate": "part_of",
+    "objectId": "fda7ea67-8526-4167-b209-364a02bc1425"
+  },
+  {
+    "subjectId": "e0b1cfd4-8ec1-4786-ad2c-ed85f99e937b",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "e0ff09d7-4148-47fd-9110-b6640ddc845c",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "e1cc82a5-9d62-426c-9b38-e62260dd64f6",
+    "predicate": "translation_of",
+    "objectId": "sc-tao-te-ching"
+  },
+  {
+    "subjectId": "e237a072-82d3-46b9-96c1-2525e2f61153",
+    "predicate": "part_of",
+    "objectId": "35076e0a-a67b-40ea-983f-5096f7af1409"
+  },
+  {
+    "subjectId": "e27e9d26-8e00-4064-90f1-6bf45138bc4b",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "e39c598d-6e21-4aa7-bed4-d9ee51a2f262",
+    "predicate": "part_of",
+    "objectId": "35076e0a-a67b-40ea-983f-5096f7af1409"
+  },
+  {
+    "subjectId": "e47a305b-fa09-4a9e-afe6-06a3e2cd418f",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "e68b46d8-ea4e-47ab-8b63-b83ba3a84643",
+    "predicate": "part_of",
+    "objectId": "35076e0a-a67b-40ea-983f-5096f7af1409"
+  },
+  {
+    "subjectId": "e6dccd80-0490-4ac1-be73-491a03136109",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "e7ce5e7a-7b22-4c93-8746-8a1f73dd254c",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "e880895c-8ec1-483c-bdc1-f6abc06df4a4",
+    "predicate": "part_of",
+    "objectId": "fda7ea67-8526-4167-b209-364a02bc1425"
+  },
+  {
+    "subjectId": "e8f638ff-cc14-487e-93d9-0f7e77f9a459",
+    "predicate": "part_of",
+    "objectId": "sc-kabbalah"
+  },
+  {
+    "subjectId": "e900704f-81a3-44d5-b655-b1ec9d3a2f50",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "e98b3e3e-1555-454c-a872-af79ae2eb10f",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "e9b088fe-bc20-40e2-a073-5bd35aa77355",
+    "predicate": "part_of",
+    "objectId": "sc-astrology-the-system"
+  },
+  {
+    "subjectId": "eaa0e4f6-4104-45bd-b605-e42f1a4e0979",
+    "predicate": "part_of",
+    "objectId": "35076e0a-a67b-40ea-983f-5096f7af1409"
+  },
+  {
+    "subjectId": "eacf5413-4f58-43a7-a72a-787410aa9a17",
+    "predicate": "part_of",
+    "objectId": "35076e0a-a67b-40ea-983f-5096f7af1409"
+  },
+  {
+    "subjectId": "eadbbeb8-000b-46c8-9367-789e20c25d81",
+    "predicate": "part_of",
+    "objectId": "sc-kabbalah"
+  },
+  {
+    "subjectId": "ebac78d3-0ba4-4412-ac8d-d44ff700b8a2",
+    "predicate": "part_of",
+    "objectId": "35076e0a-a67b-40ea-983f-5096f7af1409"
+  },
+  {
+    "subjectId": "ebeac8a8-1ccf-4d7b-a584-526629f279a0",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "ebfa5833-c03e-4fcd-b072-824384c60e76",
+    "predicate": "part_of",
+    "objectId": "fda7ea67-8526-4167-b209-364a02bc1425"
+  },
+  {
+    "subjectId": "ecb367ee-b63c-4d04-9369-4c83f4b5b500",
+    "predicate": "part_of",
+    "objectId": "sc-kabbalah"
+  },
+  {
+    "subjectId": "ecfb4248-c9fc-4aba-9120-08fc136f6eba",
+    "predicate": "part_of",
+    "objectId": "fda7ea67-8526-4167-b209-364a02bc1425"
+  },
+  {
+    "subjectId": "ed1b8903-0379-4bee-a768-4aecb5da40b0",
+    "predicate": "part_of",
+    "objectId": "sc-astrology-the-system"
+  },
+  {
+    "subjectId": "ed5edf23-4332-4e86-844e-c9ca5f541615",
+    "predicate": "practice_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "eda22e98-50ea-4efe-8126-696a22d92107",
+    "predicate": "part_of",
+    "objectId": "fda7ea67-8526-4167-b209-364a02bc1425"
+  },
+  {
+    "subjectId": "edf398ba-d85e-4891-ab71-1e5c0c62c775",
+    "predicate": "part_of",
+    "objectId": "fda7ea67-8526-4167-b209-364a02bc1425"
+  },
+  {
+    "subjectId": "ef850c93-0657-44d8-acc0-9650d7b1c836",
+    "predicate": "part_of",
+    "objectId": "sc-astrology-the-system"
+  },
+  {
+    "subjectId": "f05a09ab-ff8f-4e6f-a6e5-aa3eac16a640",
+    "predicate": "part_of",
+    "objectId": "35076e0a-a67b-40ea-983f-5096f7af1409"
+  },
+  {
+    "subjectId": "f1ffb24d-0036-4255-a0e3-d9096e77c9ba",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "f27a8c7b-aef5-4a9c-a60f-a7b3dfc4281a",
+    "predicate": "part_of",
+    "objectId": "fda7ea67-8526-4167-b209-364a02bc1425"
+  },
+  {
+    "subjectId": "f2df3bd5-0299-44fc-9ea7-c6980a09ba07",
+    "predicate": "part_of",
+    "objectId": "3756af1b-a3a7-473f-9850-41ee1f3f3168"
+  },
+  {
+    "subjectId": "f48650ba-f752-4d27-90d8-0f5c6e4f9a89",
+    "predicate": "part_of",
+    "objectId": "35076e0a-a67b-40ea-983f-5096f7af1409"
+  },
+  {
+    "subjectId": "f541120c-f8e0-4249-bdda-959e2bd0c3d8",
+    "predicate": "part_of",
+    "objectId": "sc-astrology-the-system"
+  },
+  {
+    "subjectId": "f64abc60-52a4-4c17-adcb-ea8f62c3ba8b",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "f65be7c2-2461-4b93-92d6-a32182e685d5",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "f68b26a5-32c8-48b7-83f4-d1166c18afaa",
+    "predicate": "part_of",
+    "objectId": "05c0b576-0d74-4dd2-95c8-33006cb488fd"
+  },
+  {
+    "subjectId": "f6a19561-c778-44dc-bbef-7b091e9ffee0",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "f730198f-fc9a-4589-9c9a-14d23c7833f4",
+    "predicate": "part_of",
+    "objectId": "35076e0a-a67b-40ea-983f-5096f7af1409"
+  },
+  {
+    "subjectId": "f79e1368-fa74-4def-a06e-aa300f1b04e1",
+    "predicate": "part_of",
+    "objectId": "3756af1b-a3a7-473f-9850-41ee1f3f3168"
+  },
+  {
+    "subjectId": "f873df82-8952-4292-90c7-c3c0c00b374b",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "f88ebbdb-f100-4b1c-8d81-abf76c89c9bd",
+    "predicate": "part_of",
+    "objectId": "sc-astrology-the-system"
+  },
+  {
+    "subjectId": "f942bd24-d309-498a-9cf7-a2a68a92e843",
+    "predicate": "part_of",
+    "objectId": "sc-astrology-the-system"
+  },
+  {
+    "subjectId": "faf782c7-0601-4957-8d1a-f96d78ef549a",
+    "predicate": "part_of",
+    "objectId": "3756af1b-a3a7-473f-9850-41ee1f3f3168"
+  },
+  {
+    "subjectId": "fb358c57-97cf-431e-9349-113730352586",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "fc655833-91f1-42ac-9c25-3b5961135761",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "fcab6b30-9456-4b45-8f80-1faac6994800",
+    "predicate": "part_of",
+    "objectId": "sc-astrology-the-system"
+  },
+  {
+    "subjectId": "fcbc413f-e355-4443-834e-75474f2a8839",
+    "predicate": "part_of",
+    "objectId": "b28c4f81-127d-48ce-a0d8-1f665ac88599"
+  },
+  {
+    "subjectId": "fdf7a384-1079-4948-9760-5c97fc125ab9",
+    "predicate": "part_of",
+    "objectId": "35076e0a-a67b-40ea-983f-5096f7af1409"
+  },
+  {
+    "subjectId": "feefe38e-7023-48f5-abe7-1f642530a8c4",
+    "predicate": "part_of",
+    "objectId": "fda7ea67-8526-4167-b209-364a02bc1425"
+  },
+  {
+    "subjectId": "sc-bhakti-yoga",
+    "predicate": "practice_of",
+    "objectId": "sc-yoga"
+  },
+  {
+    "subjectId": "sc-chapter-1-historical-perspective",
+    "predicate": "chapter_of",
+    "objectId": "f6f9cea9-4a3d-46d6-8e0b-9d345bde7db3"
+  },
+  {
+    "subjectId": "sc-chapter-10-america",
+    "predicate": "chapter_of",
+    "objectId": "f6f9cea9-4a3d-46d6-8e0b-9d345bde7db3"
+  },
+  {
+    "subjectId": "sc-chapter-12-problematic-issues",
+    "predicate": "chapter_of",
+    "objectId": "f6f9cea9-4a3d-46d6-8e0b-9d345bde7db3"
+  },
+  {
+    "subjectId": "sc-chapter-13-truth-the-pathway-to-freedom",
+    "predicate": "chapter_of",
+    "objectId": "f6f9cea9-4a3d-46d6-8e0b-9d345bde7db3"
+  },
+  {
+    "subjectId": "sc-chapter-14-countries-and-politics",
+    "predicate": "chapter_of",
+    "objectId": "f6f9cea9-4a3d-46d6-8e0b-9d345bde7db3"
+  },
+  {
+    "subjectId": "sc-chapter-15-truth-and-war",
+    "predicate": "chapter_of",
+    "objectId": "f6f9cea9-4a3d-46d6-8e0b-9d345bde7db3"
+  },
+  {
+    "subjectId": "sc-chapter-16-religion-and-truth",
+    "predicate": "chapter_of",
+    "objectId": "f6f9cea9-4a3d-46d6-8e0b-9d345bde7db3"
+  },
+  {
+    "subjectId": "sc-chapter-17-spiritual-truth",
+    "predicate": "chapter_of",
+    "objectId": "f6f9cea9-4a3d-46d6-8e0b-9d345bde7db3"
+  },
+  {
+    "subjectId": "sc-chapter-2-the-science-of-truth",
+    "predicate": "chapter_of",
+    "objectId": "f6f9cea9-4a3d-46d6-8e0b-9d345bde7db3"
+  },
+  {
+    "subjectId": "sc-chapter-3-truth-as-enigma-the-challenge-and-the-struggle",
+    "predicate": "chapter_of",
+    "objectId": "f6f9cea9-4a3d-46d6-8e0b-9d345bde7db3"
+  },
+  {
+    "subjectId": "sc-chapter-4-the-evolution-of-consciousness",
+    "predicate": "chapter_of",
+    "objectId": "f6f9cea9-4a3d-46d6-8e0b-9d345bde7db3"
+  },
+  {
+    "subjectId": "sc-chapter-5-the-essential-structure-of-truth",
+    "predicate": "chapter_of",
+    "objectId": "f6f9cea9-4a3d-46d6-8e0b-9d345bde7db3"
+  },
+  {
+    "subjectId": "sc-chapter-6-manifestation-versus-causality-creation-versus-evolution",
+    "predicate": "chapter_of",
+    "objectId": "f6f9cea9-4a3d-46d6-8e0b-9d345bde7db3"
+  },
+  {
+    "subjectId": "sc-chapter-7-the-physiology-of-truth",
+    "predicate": "chapter_of",
+    "objectId": "f6f9cea9-4a3d-46d6-8e0b-9d345bde7db3"
+  },
+  {
+    "subjectId": "sc-chapter-8-fact-versus-fiction-reality-and-illusion",
+    "predicate": "chapter_of",
+    "objectId": "f6f9cea9-4a3d-46d6-8e0b-9d345bde7db3"
+  },
+  {
+    "subjectId": "sc-chapter-9-social-structure-and-functional-truth",
+    "predicate": "chapter_of",
+    "objectId": "f6f9cea9-4a3d-46d6-8e0b-9d345bde7db3"
+  },
+  {
+    "subjectId": "sc-cia-dispatch-1035-960",
+    "predicate": "about",
+    "objectId": "sc-conspiracy-theories"
+  },
+  {
+    "subjectId": "sc-conservative-judaism",
+    "predicate": "subtopic_of",
+    "objectId": "sc-judaism"
+  },
+  {
+    "subjectId": "sc-hinayana-buddhism",
+    "predicate": "subtopic_of",
+    "objectId": "sc-buddhism"
+  },
+  {
+    "subjectId": "sc-jnana-yoga",
+    "predicate": "practice_of",
+    "objectId": "sc-yoga"
+  },
+  {
+    "subjectId": "sc-kabbalah-daat",
+    "predicate": "part_of",
+    "objectId": "sc-kabbalah"
+  },
+  {
+    "subjectId": "sc-karma-yoga",
+    "predicate": "practice_of",
+    "objectId": "sc-yoga"
+  },
+  {
+    "subjectId": "sc-kriya-yoga",
+    "predicate": "practice_of",
+    "objectId": "sc-yoga"
+  },
+  {
+    "subjectId": "sc-likud",
+    "predicate": "located_in",
+    "objectId": "sc-israel"
+  },
+  {
+    "subjectId": "sc-mahayana-buddhism",
+    "predicate": "subtopic_of",
+    "objectId": "sc-buddhism"
+  },
+  {
+    "subjectId": "sc-orthodox-judaism",
+    "predicate": "subtopic_of",
+    "objectId": "sc-judaism"
+  },
+  {
+    "subjectId": "sc-pentagon-attack-september-11-2001",
+    "predicate": "part_of",
+    "objectId": "sc-9-11-attack"
+  },
+  {
+    "subjectId": "sc-raja-yoga",
+    "predicate": "practice_of",
+    "objectId": "sc-yoga"
+  },
+  {
+    "subjectId": "sc-reconstructionist-judaism",
+    "predicate": "subtopic_of",
+    "objectId": "sc-judaism"
+  },
+  {
+    "subjectId": "sc-reform-judaism",
+    "predicate": "subtopic_of",
+    "objectId": "sc-judaism"
+  },
+  {
+    "subjectId": "sc-right-wing-fundamentalist-christian-ideology",
+    "predicate": "subtopic_of",
+    "objectId": "sc-christian-fundamentalist"
+  },
+  {
+    "subjectId": "sc-september-11-conspiracy-theories",
+    "predicate": "about",
+    "objectId": "sc-9-11-attack"
+  },
+  {
+    "subjectId": "sc-september-11-conspiracy-theories",
+    "predicate": "subtopic_of",
+    "objectId": "sc-conspiracy-theories"
+  },
+  {
+    "subjectId": "sc-surat-shabd-yoga",
+    "predicate": "practice_of",
+    "objectId": "sc-yoga"
+  },
+  {
+    "subjectId": "sc-tantric-buddhism",
+    "predicate": "subtopic_of",
+    "objectId": "sc-buddhism"
+  },
+  {
+    "subjectId": "sc-taoism",
+    "predicate": "inspired_by",
+    "objectId": "sc-tao-te-ching"
+  },
+  {
+    "subjectId": "sc-tibetan-buddhism",
+    "predicate": "subtopic_of",
+    "objectId": "sc-buddhism"
+  },
+  {
+    "subjectId": "sc-united-airlines-flight-93",
+    "predicate": "part_of",
+    "objectId": "sc-9-11-attack"
+  },
+  {
+    "subjectId": "sc-won-buddhism-won-bulgyo",
+    "predicate": "subtopic_of",
+    "objectId": "sc-buddhism"
+  },
+  {
+    "subjectId": "sc-world-trade-center-attacks-on-september-11-2001",
+    "predicate": "part_of",
+    "objectId": "sc-9-11-attack"
+  },
+  {
+    "subjectId": "sc-zen-buddhism",
+    "predicate": "subtopic_of",
+    "objectId": "sc-buddhism"
+  }
+]

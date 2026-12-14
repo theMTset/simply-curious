@@ -1,0 +1,12 @@
+/* The I Ching resource page, from the old site's iching.css, on the site's tokens. */
+.i-ching { max-width: 55rem; margin: 0 auto; padding: clamp(1.25rem, 4vw, 3rem); font-family: Spectral, Georgia, serif; overflow-wrap: anywhere; }
+.i-ching .eyebrow { margin: 1.5rem 0 .7rem; }
+.i-ching h1 { font: 300 clamp(2.6rem, 6vw, 4rem)/1.1 "Cormorant Garamond", Georgia, serif; color: var(--accent); margin: .7rem 0 1.5rem; }
+.i-ching h2 { font: 400 1.7rem/1.25 "Cormorant Garamond", Georgia, serif; margin: 0 0 1rem; }
+.i-ching h3 { font: 500 .9rem/1.5 Spectral, Georgia, serif; margin: 1.5rem 0 .5rem; }
+.i-ching-card, .i-ching-notice { margin: 1.5rem 0; padding: clamp(1rem, 4vw, 1.5rem); border: 1px solid var(--line); border-radius: 12px; }
+.i-ching-card { background: var(--card); }
+.i-ching-aliases { margin: 0; padding-left: 1.25rem; line-height: 1.8; }
+.i-ching a { color: inherit; text-decoration: underline; text-underline-offset: .2em; line-height: 1.8; }
+.i-ching a:hover { color: var(--accent); }
+.i-ching-notice p { margin: 0; line-height: 1.7; color: var(--muted); }

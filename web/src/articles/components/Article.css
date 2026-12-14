@@ -1,0 +1,41 @@
+/* Article bodies, their figures, and the featured pages' drafts and guides.
+   Built on the tokens in styles.css. */
+
+.article-body, .article-draft { max-width: 46rem; font: 1.1rem/1.8 Spectral, Georgia, serif; overflow-wrap: anywhere; }
+.article-body h2, .article-body h3, .article-draft h2 { font-family: Cinzel, Georgia, serif; font-weight: 500; line-height: 1.25; text-wrap: balance; }
+.article-body h2, .article-draft h2 { font-size: clamp(1.4rem, 3.5vw, 1.8rem); margin: 2.75rem 0 1rem; }
+.article-body h3 { font-size: clamp(1.15rem, 2.8vw, 1.4rem); margin: 2rem 0 .75rem; }
+.article-body p, .article-draft p { margin: 1.1rem 0; }
+.article-body li, .article-draft li { margin-block: .6rem; }
+.article-body a, .article-draft a, .bodygraph-guide a, .emotion-source-card a { color: var(--fg); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: .2em; }
+.article-body figure { margin: 2rem 0; padding: clamp(.75rem, 3vw, 1.5rem); border: 1px solid var(--line); border-radius: .6rem; background: var(--card); }
+.article-body figcaption { margin-top: 1rem; color: var(--muted); font-size: .95rem; line-height: 1.65; }
+.article-status { max-width: 46rem; margin: 1.5rem 0; }
+/* The Sacred Geometry article opens with a larger first paragraph, as before. */
+.sg-article > p:first-child { font-size: clamp(1.15rem, 2.5vw, 1.4rem); }
+@media (max-width: 40rem) { .article-body, .article-draft { font-size: 1rem; } }
+
+/* Diagrams: one image, scrolled sideways inside its frame on narrow screens. */
+.article-diagram-frame { max-width: 100%; overflow-x: auto; border-radius: .4rem; }
+.article-diagram { display: block; width: 100%; min-width: 240px; max-width: 360px; height: auto; margin-inline: auto; color: var(--fg); background: var(--card); font-family: Spectral, Georgia, serif;
+  /* The diagrams were drawn with the old site's color names. */
+  --bg-surface: var(--card); --text-primary: var(--fg); --text-secondary: var(--muted); --gold: var(--accent); --border: var(--line); }
+.bodygraph-guide .article-diagram { min-width: 500px; max-width: 560px; }
+.article-diagram .center, .article-diagram .gate { fill: var(--card); stroke: var(--fg); stroke-width: 2; }
+.article-diagram .sample { fill: none; stroke: var(--muted); stroke-width: 3; }
+.bodygraph-guide .article-diagram text { fill: var(--fg); font-size: 18px; text-anchor: middle; }
+
+/* Images from other sites keep a light backing, so their own colors read. */
+.remote-media { max-width: 34rem; margin-inline: auto; }
+.remote-media-title { margin: 0 0 .5rem; font-weight: 600; }
+.remote-media-preview { display: block; padding: .5rem; background: #fff; border-radius: .5rem; }
+.remote-media-preview img { display: block; width: 100%; height: auto; max-height: 40rem; object-fit: contain; background: #fff; color: #111; }
+.remote-media-credit { font-size: .875rem; line-height: 1.6; overflow-wrap: anywhere; }
+.remote-media-credit a { color: inherit; text-underline-offset: .2em; }
+
+/* Featured pages: drafts, the BodyGraph guide and the emotion resources. */
+.bodygraph-guide, .emotion-source-card { max-width: 46rem; margin-block: 1.5rem; padding: clamp(1rem, 3vw, 1.75rem); border: 1px solid var(--line); border-radius: .75rem; background: var(--card); line-height: 1.7; overflow-wrap: anywhere; }
+.emotion-source-card h3 { margin-top: 0; }
+.emotion-source-preview { display: block; max-width: 500px; margin-inline: auto; background: #fff; border-radius: .5rem; }
+.emotion-source-preview img { display: block; width: 100%; height: auto; background: #fff; color: #111; border-radius: .5rem; }
+.emotion-source-credit, .emotion-source-card figcaption { font-size: .94rem; line-height: 1.6; color: var(--muted); }

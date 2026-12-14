@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="70" height="48" viewBox="440 185 210 120">
+  <title>Imagined communities learning from one another</title>
+  <desc>Three different islands of land connect in a loop, with arrows in both directions. This is a conceptual network, not a map or operating sites.</desc>
+  <defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto-start-reverse"><path d="M0 0l6 3.5L0 7" fill="none" stroke="#526d49" stroke-width="1.3"/></marker></defs>
+  <rect width="720" height="360" rx="24" fill="#eee8d7"/>
+  
+  <g fill="#d4ddbd" stroke="#788b65" stroke-width="1.5">
+    <path d="M77 250q12-64 86-57 91-26 111 57-21 55-96 48-77 11-101-48z"/>
+    <path d="M276 117q9-59 74-69 83-1 99 64-9 48-85 46-68 10-88-41z"/>
+    <path d="M446 250q20-67 95-60 80-6 103 59-7 51-96 50-83 10-102-49z"/>
+  </g>
+  <g fill="#f8f3e6" stroke="#344c39" stroke-width="2.5" stroke-linejoin="round">
+    <path d="M133 230l32-25 36 25v39h-68zM322 101l33-25 37 25v33h-70zM503 230l31-24 35 24v37h-66z"/>
+    <path d="M155 269v-24h18v24m173-135v-20h17v20m-6-13h34m-30 0v-25m-211 173h35m-35 7h35m325 4h33m-33 8h33" fill="none"/>
+  </g>
+  <g stroke="#526d49" stroke-width="2.5" stroke-linecap="round" fill="#8fa779">
+    <path d="M105 243v-30m-13 9l13-21 13 21zM221 242v-39m-15 10l15-25 15 25zM301 117V89m-12 8l12-21 12 21zM604 246v-39m-15 10l15-25 15 25zM476 246v-26m-11 6l11-18 11 18z"/>
+  </g>
+  
+</svg>

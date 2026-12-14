@@ -1,0 +1,14 @@
+-- Matt's decision of 2026-12-13: keeping past navigation runs is on by
+-- default; members can turn it off in Settings.
+--
+-- SQLite can't change a column's default without rebuilding the table, and
+-- rebuilding profiles would copy every member's row through a new table on
+-- a database whose exact shape we can't check from here. So the column's
+-- default stays 0 (0010), and instead every insert into profiles in the
+-- Worker names keep_navigation_runs = 1, and a member with no profile row
+-- reads as keeping (memberKeepsRuns in src/server/calibration/navigation.ts).
+--
+-- Existing rows: 0010 has never been applied remotely, so no member has
+-- made this choice yet; every row is set to keep. Issues already deleted
+-- (by 0010, or by a run ending) stay deleted: this keeps only what's there.
+UPDATE profiles SET keep_navigation_runs = 1 WHERE keep_navigation_runs != 1;
