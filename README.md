@@ -5,6 +5,11 @@ and as a community: a catalog of articles, sacred geometry and the Möbius
 rings, and blind calibration sessions whose readings feed a shared,
 searchable archive of calibrations.
 
+**Live site:** [iamsimplycurious.com](https://iamsimplycurious.com).
+**Want to help?** Read [CONTRIBUTING.md](CONTRIBUTING.md), including how to
+use an AI coding helper on this project, then pick something from the site's
+[Bugs and ideas](https://iamsimplycurious.com/contribute) page.
+
 **The app is in [`web/`](web/).** It is built with Effect UI (`effect/ui`,
 effect 4.2.x), served by a Cloudflare Worker (Effect `HttpApi`) with a D1
 database and magic-link sign-in. The earlier Foldkit site, its WorkOS
@@ -14,7 +19,10 @@ the port; git history keeps them.
 ## Read first
 
 - [`web/AGENTS.md`](web/AGENTS.md): conventions, the blindness rule and every
-  feature area. Read it before changing code.
+  feature area. Read it before changing code. AI coding helpers (Claude Code,
+  Codex and others) read this file as their house rules.
+- [`web/EFFECT.md`](web/EFFECT.md): how this codebase uses Effect, and the
+  check that keeps to it (`npm run check:effect`, also part of `npm test`).
 
 ## Develop
 
@@ -56,9 +64,9 @@ only through the seed SQL that `npm run seed:local` writes.
 Deploys, remote database changes, DNS and secrets are Matt's. The steps, in
 order (schema and migrations, secrets, then `npx wrangler deploy` from `web/`
 after `npm run build`), are in HANDOFF.md under "Remote steps for Matt".
-The site deploys to the Simplycuriouspod Cloudflare account as the Worker
-`simply-curious-web` with the D1 database `simply-curious-web`. The live
-site's Worker in that account is `simply-curious`; never deploy under that
-name.
+The site runs in the Simplycuriouspod Cloudflare account: the Worker
+`simply-curious-web` with the D1 database `simply-curious-web` serves
+iamsimplycurious.com, and review builds go to `simply-curious-test`
+(`wrangler.test.jsonc`) first.
 Sending real sign-in email stays off until iamsimplycurious.com is set up:
 follow the checklist in web/AGENTS.md, "Sign-in email".

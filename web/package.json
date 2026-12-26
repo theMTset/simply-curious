@@ -12,6 +12,7 @@
     "build": "tsc --noEmit && vite build && npm run build:worker && npm run check:blind",
     "build:worker": "esbuild src/server/worker.ts --bundle --format=esm --minify --outfile=dist-worker/index.js",
     "check:blind": "node scripts/check-blind.mjs --browser dist && node scripts/check-blind.mjs dist-worker",
+    "check:effect": "node scripts/effect-check.mjs",
     "seed:local": "node scripts/seed-statements.mjs",
     "writings": "node scripts/writings-migration.mjs",
     "test:coverage": "vitest run --coverage",
