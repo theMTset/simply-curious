@@ -35,3 +35,9 @@ it("carries one of the site's experiments, with the full workflow, when there is
   for (const part of ["Ways to test Human Design", "“Can you find your own chart?”", "Does their muscle test pick theirs?", "Suggest an idea", "npm run build", "Link an attempt", "Do not merge"]) expect(prompt).toContain(part)
   expect(prompt).not.toContain("Help me work out what I want to change")
 })
+
+it("points helpers only at files the public repo has", () => {
+  const prompt = promptFor("https://example.test", null, [])
+  expect(prompt).not.toMatch(/HANDOFF|PORT-PLAN/)
+  for (const file of ["README.md", "CONTRIBUTING.md", "web/AGENTS.md", "web/EFFECT.md"]) expect(prompt).toContain(file)
+})

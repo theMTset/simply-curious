@@ -3,9 +3,11 @@
 `web/` is the Simply Curious app, built with **Effect UI** (`effect/ui`,
 effect 4.2.x). Effect UI continues Foldkit 0.x; the old Foldkit site and the
 first Effect UI prototype (the blind-test landing page) were removed in
-phase 6 and live on in git history. Read `../PORT-PLAN.md` for the phases and
-decisions, and `../HANDOFF.md` for where the work stands. Read this file
-first, then the Effect docs it points to.
+phase 6 and live on in git history. Read this file first, then
+[EFFECT.md](EFFECT.md) for how the code uses Effect, then the Effect docs
+listed below. [../CONTRIBUTING.md](../CONTRIBUTING.md) says how a change
+gets in. Matt's private planning notes (PORT-PLAN.md, HANDOFF.md) aren't in
+the public copy, so nothing here depends on them.
 
 ## Read before writing code
 
