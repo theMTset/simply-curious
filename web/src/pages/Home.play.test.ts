@@ -138,12 +138,12 @@ layer(HomeTest, { buildPerTest: true })("Home", (it) => {
       yield* play.expect(HtmlLocator.role("link", { name: "See bugs and features to build →" }).pipe(Locator.inside(help))).toHaveAttribute("href", "/contribute")
     }))
 
-  it.effect("offers the demo, and calibration where sign-in works", () =>
+  it.effect("offers practice in the demo, then the archive", () =>
     Effect.gen(function*() {
       const play = yield* HtmlPlay.make(Home, {})
       const message = HtmlLocator.role("region", { name: "Don't believe. Don't dismiss. Be Simply Curious." })
-      yield* play.expect(HtmlLocator.role("link", { name: "Try a blind reading" }).pipe(Locator.inside(message))).toHaveAttribute("href", "#demo")
-      // The test server has sign-in on (its test links).
-      yield* play.expect(HtmlLocator.role("link", { name: "Calibrate for real" }).pipe(Locator.inside(message))).toHaveAttribute("href", "/sessions")
+      yield* play.expect(HtmlLocator.role("link", { name: "Practice blind muscle testing" }).pipe(Locator.inside(message))).toHaveAttribute("href", "#demo")
+      // The second way in is always the archive, sign-in on or not.
+      yield* play.expect(HtmlLocator.role("link", { name: "Explore the archive" }).pipe(Locator.inside(message))).toHaveAttribute("href", "/archive")
     }))
 })

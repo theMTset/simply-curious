@@ -12,9 +12,8 @@ export const hero = {
 
 // Home's first section below the opening screen: what Simply Curious is, in
 // words already on the site (the old hero's motto, the summary and "Let the
-// practice build the site"), with the two ways in. "Calibrate for real" shows
-// only once email sign-in works; until then the second button explores the
-// archive (components/HomeMessage.ts).
+// practice build the site"), with the two ways in: practice on the page, then
+// the archive (Matt's funnel, 2026-12-26; components/HomeMessage.ts).
 export const homeMessage = {
   eyebrow: "What this is",
   title: "Don't believe. Don't dismiss. Be Simply Curious.",
@@ -22,8 +21,7 @@ export const homeMessage = {
     "We test with muscle testing, blind: each statement stays sealed in an envelope until the reading is done, so the mind can't steer the answer.",
     "The site itself is built the same way: what to build next, how to build it, and who should help are tested blind, together, and the readings steer the work."
   ],
-  tryIt: "Try a blind reading",
-  calibrate: "Calibrate for real",
+  tryIt: "Practice blind muscle testing",
   explore: "Explore the archive"
 } as const
 
