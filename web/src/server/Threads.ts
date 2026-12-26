@@ -11,6 +11,7 @@ import { Effect } from "effect"
 import { HttpApiBuilder } from "effect/http-api"
 import { Api } from "#domain/Api"
 import { CurrentUser, Forbidden } from "#domain/Auth"
+import { opinionAbout, opinionOfAbout } from "#domain/Opinion"
 import {
   InvalidPost,
   MAX_SEALED_PROPOSALS,
@@ -111,6 +112,25 @@ const postedSince = (table: "threads" | "replies", userId: string) =>
 
 const tooMany = new TooManyPosts({ message: "That's a lot of posts for one hour. Take a breather and come back soon." })
 
+// What a thread is about: a catalog topic by its canonical id, or a
+// published opinion article as "opinion:<id>"; null for anything else.
+const canonicalAbout = (about: string) =>
+  Effect.gen(function*() {
+    const opinion = opinionOfAbout(about)
+    if (opinion === null) return findTopic(about)?.id ?? null
+    const row = yield* first<{ id: string }>("SELECT id FROM opinion_articles WHERE id = ? AND status = 'published'", opinion)
+    return row === null ? null : opinionAbout(row.id)
+  })
+
+// Its title, for the thread's page: an unpublished article's reads as null.
+const aboutTitleOf = (about: string) =>
+  Effect.gen(function*() {
+    const opinion = opinionOfAbout(about)
+    if (opinion === null) return findTopic(about)?.title ?? null
+    const row = yield* first<{ title: string }>("SELECT title FROM opinion_articles WHERE id = ? AND status = 'published'", opinion)
+    return row?.title ?? null
+  })
+
 export const ThreadsHandlers = HttpApiBuilder.group(
   Api,
   "threads",
@@ -201,7 +221,7 @@ export const ThreadsHandlers = HttpApiBuilder.group(
             "SELECT id, title FROM threads WHERE id = ?",
             thread.similar_to
           )
-          const aboutTitle = thread.about === null ? null : findTopic(thread.about)?.title ?? null
+          const aboutTitle = thread.about === null ? null : yield* aboutTitleOf(thread.about)
           return {
             thread: { ...summary(thread), body: readable ? thread.body : "", aboutTitle, similarTo: similar },
             replies,
@@ -222,8 +242,10 @@ export const ThreadsHandlers = HttpApiBuilder.group(
           const user = yield* CurrentUser
           const problem = threadProblem(payload)
           if (problem !== null) return yield* new InvalidPost({ message: problem })
-          // Only a real archive topic, by its canonical id.
-          const about = payload.about === null ? null : findTopic(payload.about)?.id ?? null
+          // Only a real archive topic, by its canonical id, or a published
+          // opinion article ("opinion:<id>", Matt 2026-12-18: start a
+          // thread from an opinion piece).
+          const about = payload.about === null ? null : yield* canonicalAbout(payload.about)
           if (payload.about !== null && about === null) {
             return yield* new InvalidPost({ message: "That archive topic isn't in the catalog." })
           }

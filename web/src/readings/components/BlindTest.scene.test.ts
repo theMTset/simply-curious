@@ -1,3 +1,4 @@
+import { Listen } from "../VoiceAnswers.ts"
 import { describe, it } from "@effect/vitest"
 import { Effect } from "effect"
 import { HtmlCommand } from "effect/ui/html"
@@ -16,9 +17,9 @@ describe("BlindTest view", () => {
     Effect.gen(function*() {
       const s = yield* HtmlScene.make(BlindTestNoDeps, {})
       s.expect(heading("Set up a reading")).toExist()
-        .click(HtmlLocator.role("button", { name: "Within 25" }))
-        .expect(HtmlLocator.role("button", { name: "Within 25" })).toHaveAttribute("aria-pressed", "true")
-        .expect(HtmlLocator.role("button", { name: "Within 50" })).toHaveAttribute("aria-pressed", "false")
+        .click(HtmlLocator.role("button", { name: "Exact" }))
+        .expect(HtmlLocator.role("button", { name: "Exact" })).toHaveAttribute("aria-pressed", "true")
+        .expect(HtmlLocator.role("button", { name: "Within 10" })).toHaveAttribute("aria-pressed", "false")
         .click("Begin a blind reading")
         .resolve(StartReading, BlindTestMessage.SucceededStartReading({ attempt: 1, readingId: "r1" }))
         .resolve(HtmlCommand.Focus, focused)
@@ -26,7 +27,7 @@ describe("BlindTest view", () => {
         .expect(heading("Sealed statement 1")).toHaveAttribute("tabindex", "-1")
         .expect(strong).toHaveAttribute("aria-disabled", "true")
         .expect(status).toHaveText("Loading sealed statement 1.")
-        .resolve(LoadImage, BlindTestMessage.SucceededLoadImage({ readingId: "r1", step: 0, url: "data:image/png;base64,AA" }))
+        .resolve(LoadImage, BlindTestMessage.SucceededLoadImage({ readingId: "r1", step: 0, url: "data:image/png;base64,AA" })).expectMount(Listen())
         .expect(HtmlLocator.role("img", { name: ENVELOPE_ALT })).toExist()
         .expect(strong).toHaveAttribute("aria-disabled", "false")
         .expect(status).toHaveText("Sealed statement 1 is ready. Test, then choose Strong or Weak.")
@@ -46,7 +47,7 @@ describe("BlindTest view", () => {
         .click("Change precision")
         .resolve(HtmlCommand.Focus, focused)
         .expect(heading("Set up a reading")).toExist()
-        .expect(HtmlLocator.role("button", { name: "Within 25" })).toHaveAttribute("aria-pressed", "true")
+        .expect(HtmlLocator.role("button", { name: "Exact" })).toHaveAttribute("aria-pressed", "true")
     }))
 
   it.effect("explains a failure and offers to start over", () =>
@@ -75,7 +76,7 @@ describe("BlindTest view", () => {
         .resolve(StartReading, BlindTestMessage.SucceededStartReading({ attempt: 1, readingId: "r1" }))
         .resolve(HtmlCommand.Focus, focused)
         .resolve(HtmlCommand.Focus, focused)
-        .resolve(LoadImage, BlindTestMessage.SucceededLoadImage({ readingId: "r1", step: 0, url: "data:image/png;base64,AA" }))
+        .resolve(LoadImage, BlindTestMessage.SucceededLoadImage({ readingId: "r1", step: 0, url: "data:image/png;base64,AA" })).expectMount(Listen())
         .click(strong)
         .resolve(SendAnswer, BlindTestMessage.SucceededSendAnswer({
           readingId: "r1",

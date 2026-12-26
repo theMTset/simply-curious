@@ -1,5 +1,7 @@
 // The community's calibrations of one item, as a histogram with toggles:
-// resolution, who tested (signed in or not), readings with a failed baseline
+// resolution, whose readings (all, or only approved calibrators', withheld
+// while fewer than MIN_APPROVED_TESTERS of them have read the item),
+// readings with a failed baseline
 // or a "no" on permission (shown apart, never merged), and envelope version.
 //
 // The resolution rule is drawn, not just stated: the above/below-200 view
@@ -19,16 +21,17 @@ import { Html } from "effect/ui/html"
 import {
   type CalibrationStats,
   type Histogram,
+  MIN_APPROVED_TESTERS,
   PUBLIC_READINGS_LIMIT,
   type PublicReading,
   type ResolutionStats,
-  StatsAudience,
+  StatsCalibrators,
   type StatsFilters,
   StatsTagged,
   StatsVersion
 } from "#domain/CalibrationStats"
 import { type HawkinsMatch, hawkinsLevelOf } from "#domain/hawkins"
-import { PRECISIONS } from "#domain/narrowing"
+import { PRECISIONS, precisionLabel, precisionPhrase } from "#domain/narrowing"
 import {
   type Bar,
   barPath,
@@ -65,7 +68,7 @@ export const StatsItem = Schema.Struct({ kind: Schema.String, ref: Schema.String
 export const CalibrationHistogramMessage = UiSchema.TaggedEnum({
   // null: the above/below-200 view.
   ClickedResolution: { resolution: Schema.NullOr(Schema.Int) },
-  ClickedAudience: { audience: StatsAudience },
+  ClickedCalibrators: { calibrators: StatsCalibrators },
   ClickedTagged: { tagged: StatsTagged },
   ClickedVersion: { version: StatsVersion },
   PointedAtBar: { key: Schema.String },
@@ -74,23 +77,41 @@ export const CalibrationHistogramMessage = UiSchema.TaggedEnum({
 })
 type Message = typeof CalibrationHistogramMessage.Type
 
-const filtersOf = (model: { readonly audience: StatsAudience; readonly tagged: StatsTagged; readonly version: StatsVersion }): StatsFilters => ({
-  audience: model.audience,
+const filtersOf = (
+  model: { readonly calibrators: StatsCalibrators; readonly tagged: StatsTagged; readonly version: StatsVersion }
+): StatsFilters => ({
+  calibrators: model.calibrators,
   tagged: model.tagged,
   version: model.version
 })
 
-const isDefault = (filters: StatsFilters) => filters.audience === "all" && filters.tagged === "exclude" && filters.version === "all"
+const isDefault = (filters: StatsFilters) => filters.calibrators === "all" && filters.tagged === "exclude" && filters.version === "all"
 
-const resolutionOptions: ReadonlyArray<{ readonly value: number | null; readonly label: string }> = [
-  { value: null, label: `Above or below ${THRESHOLD}` },
-  ...PRECISIONS.map((p) => ({ value: p, label: `Within ${p}` }))
+// Above or below 200, then each precision a tester can choose, then any
+// older one (within 50 or 25, before 2026-12-18) that still has readings.
+export const resolutionOptions = (
+  histogram: Histogram | null
+): ReadonlyArray<{ readonly value: number | null; readonly label: string }> => {
+  const older = (histogram?.resolutions ?? [])
+    .filter((r) => r.total > 0 && !PRECISIONS.some((p) => p === r.precision))
+    .map((r) => r.precision)
+  return [
+    { value: null, label: `Above or below ${THRESHOLD}` },
+    ...[...PRECISIONS, ...older].sort((a, b) => b - a).map((p) => ({ value: p, label: precisionLabel(p) }))
+  ]
+}
+// Replaces the by-hand toggle (Matt, 2026-12-18: "make it about approved
+// calibrators").
+export const CALIBRATORS_LABEL = "Whose readings"
+const calibratorOptions: ReadonlyArray<{ readonly value: StatsCalibrators; readonly label: string }> = [
+  { value: "all", label: "All readings" },
+  { value: "approved", label: "Approved calibrators" }
 ]
-const audienceOptions: ReadonlyArray<{ readonly value: StatsAudience; readonly label: string }> = [
-  { value: "all", label: "Everyone" },
-  { value: "signedIn", label: "Signed in" },
-  { value: "signedOut", label: "Not signed in" }
-]
+// Shown in place of a histogram the approved view withholds.
+export const WITHHELD_TEXT =
+  `Not shown yet: fewer than ${MIN_APPROVED_TESTERS} approved calibrators have read this, and with so few, the numbers could point to one person's readings.`
+export const APPROVED_NOTE =
+  "Approved calibrators are experienced muscle testers the site has approved. Who they are isn't shown, and public readings are listed under All readings."
 const versionOptions: ReadonlyArray<{ readonly value: StatsVersion; readonly label: string }> = [
   { value: "all", label: "Both" },
   { value: "A", label: "Version A" },
@@ -114,7 +135,7 @@ export const CalibrationHistogramNoDeps = Html.component({
   props: Schema.Struct({ item: Schema.NullOr(StatsItem), title: Schema.String }),
   model: Schema.Struct({
     resolution: Schema.NullOr(Schema.Int),
-    audience: StatsAudience,
+    calibrators: StatsCalibrators,
     tagged: StatsTagged,
     version: StatsVersion,
     // The bar under the pointer or keyboard focus, for its tooltip.
@@ -129,11 +150,11 @@ export const CalibrationHistogramNoDeps = Html.component({
     }
   }
 }).make({
-  init: () => ({ resolution: null, audience: "all", tagged: "exclude", version: "all", pointed: null }),
+  init: () => ({ resolution: null, calibrators: "all", tagged: "exclude", version: "all", pointed: null }),
   update: ($, message) =>
     CalibrationHistogramMessage.match(message, {
       ClickedResolution: ({ resolution }) => $.evolve({ resolution, pointed: null }),
-      ClickedAudience: ({ audience }) => $.evolve({ audience, pointed: null }),
+      ClickedCalibrators: ({ calibrators }) => $.evolve({ calibrators, pointed: null }),
       ClickedTagged: ({ tagged }) => $.evolve({ tagged, pointed: null }),
       ClickedVersion: ({ version }) => $.evolve({ version, pointed: null }),
       PointedAtBar: ({ key }) => $.evolve({ pointed: key }),
@@ -185,12 +206,12 @@ export const CalibrationHistogramNoDeps = Html.component({
       pills(
         "stats-resolution",
         "Resolution",
-        resolutionOptions.map((o) => ({ ...o, count: countOf(o.value) })),
+        resolutionOptions(official).map((o) => ({ ...o, count: countOf(o.value) })),
         model.resolution,
         (resolution) => CalibrationHistogramMessage.ClickedResolution({ resolution })
       ),
-      pills("stats-audience", "Testers", audienceOptions, model.audience, (audience) =>
-        CalibrationHistogramMessage.ClickedAudience({ audience })),
+      pills("stats-calibrators", CALIBRATORS_LABEL, calibratorOptions, model.calibrators, (calibrators) =>
+        CalibrationHistogramMessage.ClickedCalibrators({ calibrators })),
       pills(
         "stats-tagged",
         "Failed baseline or \"no\" on permission",
@@ -204,7 +225,7 @@ export const CalibrationHistogramNoDeps = Html.component({
 
     const rule = h.p.class("stats-rule").children(
       `Above or below ${THRESHOLD} counts every reading, since each one first asks about ${THRESHOLD}. `,
-      "Within 100, 50 or 25 counts only the readings made at that resolution."
+      "Within 100, within 10 and exact count only the readings made at that resolution. A number entered by hand counts as exact."
     )
 
     // A bar answers the pointer and keyboard focus alike, with its tooltip.
@@ -238,7 +259,7 @@ export const CalibrationHistogramNoDeps = Html.component({
           ? EMPTY_TEXT
           : "No readings match these choices yet")
         : resolution !== null && resolution.total === 0
-        ? `No readings made within ${resolution.precision} yet`
+        ? `No readings made ${precisionPhrase(resolution.precision)} yet`
         : null
 
     const splitChart = (series: string, histogram: Histogram, name: string) => {
@@ -448,7 +469,7 @@ export const CalibrationHistogramNoDeps = Html.component({
         readings.map((reading) =>
           h.li.children(
             h.strong(reading.name),
-            `: ${rangeLabel(reading.lo, reading.hi)}, within ${reading.precision}, on ${reading.finishedOn}`,
+            `: ${rangeLabel(reading.lo, reading.hi)}, ${precisionPhrase(reading.precision)}, on ${reading.finishedOn}`,
             !reading.official && h.span.class("muted").children(" (a failed baseline or a \"no\" on permission)")
           )
         )
@@ -457,12 +478,14 @@ export const CalibrationHistogramNoDeps = Html.component({
     const taggedBlock = (stats: CalibrationStats) =>
       stats.tagged !== null && h.section.class("stats-tagged").attr("aria-labelledby", "stats-tagged-title").children(
         h.h3.id("stats-tagged-title").children("Readings with a failed baseline or a \"no\" on permission"),
-        h.p.class("muted").children(
+        !stats.withheld.tagged && h.p.class("muted").children(
           `Kept apart from the official readings above: ${plural(stats.tagged.baselineFailed, "reading", "readings")} with a failed baseline, ${
             plural(stats.tagged.permissionNo, "reading", "readings")
           } with a "no" on permission (a reading can have both).`
         ),
-        chart("tagged", stats.tagged, `Readings of ${title} with a failed baseline or a "no" on permission`)
+        stats.withheld.tagged
+          ? h.p.class("stats-withheld").children(WITHHELD_TEXT)
+          : chart("tagged", stats.tagged, `Readings of ${title} with a failed baseline or a "no" on permission`)
       )
 
     const officialName = `Official community readings of ${title}`
@@ -491,7 +514,10 @@ export const CalibrationHistogramNoDeps = Html.component({
             ),
         onSuccess: ({ value, waiting }) =>
           h.div.class(waiting ? "stats-body is-waiting" : "stats-body").attr("aria-busy", waiting ? "true" : "false").children(
-            chart("official", value.official, officialName),
+            model.calibrators === "approved" && h.p.class("muted stats-approved-note").children(APPROVED_NOTE),
+            value.withheld.official
+              ? h.p.class("stats-withheld").attr("role", "status").children(WITHHELD_TEXT)
+              : chart("official", value.official, officialName),
             taggedBlock(value),
             publicList(value.publicReadings)
           )

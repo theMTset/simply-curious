@@ -2,15 +2,15 @@ import { layer } from "@effect/vitest"
 import { Effect, Layer } from "effect"
 import { HttpClient, HttpClientRequest, HttpClientResponse } from "effect/http"
 import { Component } from "effect/ui"
-import { HtmlLocator, HtmlPlay } from "effect/ui/html/testing"
-import { TestHost } from "effect/ui/testing"
+import { HtmlLocator, HtmlPlay, TestGlobalEvents } from "effect/ui/html/testing"
+import { Locator, TestHost } from "effect/ui/testing"
 import { ServerHttpClient } from "#testing/ServerHttpClient"
 import { AccountMenu } from "./AccountMenu.ts"
 import { Session, SessionLayer } from "./Session.ts"
 
 // The menu under the real session provider, over the Worker handlers in memory.
 const Menu = AccountMenu.pipe(Component.provide([Session, SessionLayer]))
-const MenuTest = ServerHttpClient.pipe(Layer.provideMerge(TestHost.layer()))
+const MenuTest = Layer.mergeAll(ServerHttpClient, TestGlobalEvents.layer).pipe(Layer.provideMerge(TestHost.layer()))
 
 const signIn = HtmlLocator.role("button", { name: "Sign in" })
 const email = HtmlLocator.role("textbox", { name: "Email" })
@@ -18,7 +18,7 @@ const email = HtmlLocator.role("textbox", { name: "Email" })
 layer(MenuTest, { buildPerTest: true })("AccountMenu", (it) => {
   it.effect("moves focus into the panel when it opens", () =>
     Effect.gen(function*() {
-      const play = yield* HtmlPlay.make(Menu, {})
+      const play = yield* HtmlPlay.make(Menu, { path: "/" })
       yield* play.expect(signIn).toHaveAttribute("aria-expanded", "false")
       yield* play.click(signIn)
       yield* play.expect(signIn).toHaveAttribute("aria-expanded", "true")
@@ -28,7 +28,7 @@ layer(MenuTest, { buildPerTest: true })("AccountMenu", (it) => {
 
   it.effect("closes on Escape and returns focus to the Sign in button", () =>
     Effect.gen(function*() {
-      const play = yield* HtmlPlay.make(Menu, {})
+      const play = yield* HtmlPlay.make(Menu, { path: "/" })
       yield* play.click(signIn)
       yield* play.focus(email)
       yield* play.keydown(email, "Escape")
@@ -39,7 +39,7 @@ layer(MenuTest, { buildPerTest: true })("AccountMenu", (it) => {
 
   it.effect("closes on Escape from the Sign in button too", () =>
     Effect.gen(function*() {
-      const play = yield* HtmlPlay.make(Menu, {})
+      const play = yield* HtmlPlay.make(Menu, { path: "/" })
       yield* play.click(signIn)
       yield* play.focus(signIn)
       yield* play.keydown(signIn, "Escape")
@@ -48,9 +48,32 @@ layer(MenuTest, { buildPerTest: true })("AccountMenu", (it) => {
       yield* play.expect(signIn).toBeFocused()
     }))
 
+  it.effect("closes on a press outside, but not on one inside", () =>
+    Effect.gen(function*() {
+      const play = yield* HtmlPlay.make(Menu, { path: "/" })
+      yield* play.click(signIn)
+      yield* play.fire(Locator.className("account"), "pointerenter", { pointerType: "mouse" })
+      yield* TestGlobalEvents.fire("document", "pointerup", { pointerType: "mouse" })
+      yield* play.expect(email).toExist()
+      yield* play.fire(Locator.className("account"), "pointerleave", { pointerType: "mouse" })
+      yield* TestGlobalEvents.fire("document", "pointerup", { pointerType: "mouse" })
+      yield* play.expect(email).toBeAbsent()
+      yield* play.expect(signIn).toHaveAttribute("aria-expanded", "false")
+    }))
+
+  it.effect("closes on a new page, Back included", () =>
+    Effect.gen(function*() {
+      const play = yield* HtmlPlay.make(Menu, { path: "/" })
+      yield* play.click(signIn)
+      yield* play.expect(email).toExist()
+      play.root.setProps({ path: "/about" })
+      yield* play.expect(email).toBeAbsent()
+      yield* play.expect(signIn).toHaveAttribute("aria-expanded", "false")
+    }))
+
   it.effect("returns focus to the button after Cancel", () =>
     Effect.gen(function*() {
-      const play = yield* HtmlPlay.make(Menu, {})
+      const play = yield* HtmlPlay.make(Menu, { path: "/" })
       yield* play.click(signIn)
       yield* play.focus(HtmlLocator.role("button", { name: "Cancel" }))
       yield* play.click(HtmlLocator.role("button", { name: "Cancel" }))
@@ -96,7 +119,7 @@ for (
   layer(answering(response), { buildPerTest: true })("AccountMenu when sign-in fails", (it) => {
     it.effect(name, () =>
       Effect.gen(function*() {
-        const play = yield* HtmlPlay.make(Menu, {})
+        const play = yield* HtmlPlay.make(Menu, { path: "/" })
         yield* play.click(signIn)
         yield* play.type(email, "ada@example.com")
         yield* play.click(HtmlLocator.role("button", { name: "Email me a link" }))

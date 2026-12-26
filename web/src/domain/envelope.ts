@@ -20,12 +20,14 @@ export const SEAL_BYTES = 12 + SEALED_TEXT_BYTES + 16
 
 const SEAL_CHUNK = "seAl"
 
-// ---- The drawing: a gold envelope on the page's deep indigo ----
+// ---- The drawing: a gold envelope on the dark theme's background ----
 
 // 16 shades from the background to gold, so a 4-bit palette PNG holds the
 // smooth edges.
-const BACKGROUND = [20, 17, 42] as const
-const GOLD = [224, 197, 138] as const
+// --bg and --gold of the dark theme (#0f1115, #c9a84c), which .envelope-picture
+// also uses, so the picture sits flush in its frame.
+const BACKGROUND = [15, 17, 21] as const
+const GOLD = [201, 168, 76] as const
 const SHADES = 16
 
 type Point = readonly [number, number]

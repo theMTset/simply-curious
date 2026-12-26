@@ -1,3 +1,4 @@
+import { FIRST_CUT, FIRST_THRESHOLD } from "#domain/narrowing"
 import { assert, layer } from "@effect/vitest"
 import { Effect, Exit } from "effect"
 import { isMemberReading, type LevelReading, type Reading } from "#domain/Reading"
@@ -22,7 +23,7 @@ layer(Readings.layerDemo)("Readings (demo)", (it) => {
         const result = yield* readings.answer({ id, step, strong: step % 2 === 0 })
         if (result._tag === "Finished") {
           const reading = level(result.reading)
-          assert.isAtMost(reading.hi - reading.lo, 100)
+          assert.isAtMost(reading.hi - (reading.lo === FIRST_CUT ? FIRST_THRESHOLD : reading.lo), 100)
           assert.strictEqual(reading.answered, step + 1)
           assert.isNull(reading.reference)
           break
@@ -48,7 +49,8 @@ layer(Readings.layerDemo)("Readings (demo)", (it) => {
       assert.deepStrictEqual(result, { _tag: "Sealed" })
       const revealed = yield* readings.endSession({ session: session.id })
       assert.strictEqual(revealed.length, 1)
-      assert.isAtMost(level(revealed[0]!).hi - level(revealed[0]!).lo, 100)
+      const reading = level(revealed[0]!)
+      assert.isAtMost(reading.hi - (reading.lo === FIRST_CUT ? FIRST_THRESHOLD : reading.lo), 100)
     }))
 
   it.effect("refuses an answer out of step and an unknown session", () =>

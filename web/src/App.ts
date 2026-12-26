@@ -1,16 +1,18 @@
 import { Effect, Schema } from "effect"
 import { Command, Component, Head, Router, UiSchema } from "effect/ui"
 import { Html, HtmlHead } from "effect/ui/html"
-import { ThemeToggle } from "./components/ThemeToggle.ts"
-import { primaryNav } from "./domain/nav.ts"
 import type { CommonGroundRoute as CommonGroundRouteType } from "./pages/common-ground/CommonGroundPage.ts"
 import { ArchivePage } from "./pages/archive/ArchivePage.ts"
 import { FeaturedIndex } from "./pages/archive/FeaturedIndex.ts"
 import { Home } from "./pages/Home.ts"
+import { CurrencyBypassPage } from "./pages/CurrencyBypassPage.ts"
+import { DiscoveryEnginePage } from "./pages/DiscoveryEnginePage.ts"
 import { IChingPage } from "./pages/IChingPage.ts"
+import { MuscleTestingGamesPage } from "./pages/MuscleTestingGamesPage.ts"
 import { MobiusPage } from "./pages/MobiusPage.ts"
 import { AppRoute } from "./routes.ts"
-import { AccountMenu } from "./session/components/AccountMenu.ts"
+import { SiteFooter } from "./navigation/components/SiteFooter.ts"
+import { SiteHeader } from "./navigation/components/SiteHeader.ts"
 import { Session, SessionLayer } from "./session/components/Session.ts"
 
 const AppNavigation = Router.navigable(AppRoute)
@@ -24,6 +26,8 @@ const DashboardPage = Component.lazy("DashboardPage", () => import("./pages/acco
 const ProfilePage = Component.lazy("ProfilePage", () => import("./pages/profiles/ProfilePage.ts").then((m) => m.ProfilePage))
 const SettingsPage = Component.lazy("SettingsPage", () => import("./pages/account/SettingsPage.ts").then((m) => m.SettingsPage))
 const WelcomePage = Component.lazy("WelcomePage", () => import("./pages/account/WelcomePage.ts").then((m) => m.WelcomePage))
+const CalibratorsPage = Component.lazy("CalibratorsPage", () =>
+  import("./pages/admin/CalibratorsPage.ts").then((m) => m.CalibratorsPage))
 const ThreadsPage = Component.lazy("ThreadsPage", () => import("./pages/threads/ThreadsPage.ts").then((m) => m.ThreadsPage))
 const ThreadPage = Component.lazy("ThreadPage", () => import("./pages/threads/ThreadPage.ts").then((m) => m.ThreadPage))
 const EventsPage = Component.lazy("EventsPage", () => import("./pages/events/EventsPage.ts").then((m) => m.EventsPage))
@@ -35,7 +39,18 @@ const CommonGroundPage = Component.lazy("CommonGroundPage", () =>
 const EditorPage = Component.lazy("EditorPage", () => import("./pages/editor/EditorPage.ts").then((m) => m.EditorPage))
 const ConversationsPage = Component.lazy("ConversationsPage", () =>
   import("./pages/conversations/ConversationsPage.ts").then((m) => m.ConversationsPage))
+const Contributions = Component.lazy("Contributions", () => import("./pages/Contributions.ts").then(m => m.Contributions))
+const AboutPage = Component.lazy("AboutPage", () => import("./pages/about/AboutPage.ts").then((m) => m.AboutPage))
 const PracticePage = Component.lazy("PracticePage", () => import("./pages/practice/PracticePage.ts").then((m) => m.PracticePage))
+// The Opinion category's pages (members' own articles).
+const OpinionListPage = Component.lazy("OpinionListPage", () =>
+  import("./pages/opinion/OpinionListPage.ts").then((m) => m.OpinionListPage))
+const OpinionArticlePage = Component.lazy("OpinionArticlePage", () =>
+  import("./pages/opinion/OpinionArticlePage.ts").then((m) => m.OpinionArticlePage))
+const OpinionWritePage = Component.lazy("OpinionWritePage", () =>
+  import("./pages/opinion/OpinionWritePage.ts").then((m) => m.OpinionWritePage))
+// The unlisted recording page, with three.js loaded later from its own chunk.
+const VideoPage = Component.lazy("VideoPage", () => import("./pages/video/VideoPage.ts").then((m) => m.VideoPage))
 const NavigatePage = Component.lazy("NavigatePage", () => import("./pages/navigate/NavigatePage.ts").then((m) => m.NavigatePage))
 
 // On an archive listing a topic or feature is likely next, so their chunk
@@ -51,6 +66,25 @@ const preloadsFor = (route: typeof AppRoute.Type) =>
   route._tag === "Archive" || route._tag === "ArchiveCategory" || route._tag === "ArchiveSubcategory" ||
     route._tag === "ArchiveFeatured"
     ? [PreloadArticlePages.make().pipe(Command.asNoop)]
+    : []
+
+// Two featured pages that are Matt's writings moved to Opinion (Matt,
+// 2026-12-18: "we should switch those over to the opinion section"), as
+// articles whose ids are their old feature names.
+export const movedToOpinion: ReadonlySet<string> = new Set(["mapping-emotions", "extractive-regenerative-inner-states"])
+
+// Old addresses that moved (Matt, 2026-12-15): I Ching and Möbius became
+// featured pages, and Conversations became Talk with Matt. The router
+// replaces the history entry, so Back doesn't return to the old address.
+const redirectFor = (route: typeof AppRoute.Type) =>
+  route._tag === "ArchiveFeature" && movedToOpinion.has(route.params.feature)
+    ? [AppNavigation.OpinionArticle.replace({ params: { id: route.params.feature } }).pipe(Command.asNoop)]
+    : route._tag === "IChing"
+    ? [AppNavigation.ArchiveFeature.replace({ params: { feature: "i-ching" } }).pipe(Command.asNoop)]
+    : route._tag === "Mobius"
+    ? [AppNavigation.ArchiveFeature.replace({ params: { feature: "mobius" } }).pipe(Command.asNoop)]
+    : route._tag === "Conversations"
+    ? [AppNavigation.TalkWithMatt.replace().pipe(Command.asNoop)]
     : []
 
 // What the sign-in link reported, from the URL it landed on.
@@ -77,8 +111,7 @@ export const AppMessage = UiSchema.TaggedEnum({
   ChangedRoute: { route: AppRoute },
   CompletedWaitToShowNotice: { notice: SignInNotice },
   ClickedDismissNotice: {},
-  ToggledMenu: {},
-  ClosedMenu: {},
+  ChangedMenu: { open: Schema.Boolean },
   ClickedBackHome: {}
 })
 
@@ -104,26 +137,28 @@ const AppBare = Html.component({
     return $.set({ route: $.props.route, menuOpen: false, notice: null })
       .run(
         ...(notice ? [WaitToShowNotice.make({ notice }), ...clearNoticeParams($.props.route)] : []),
-        ...preloadsFor($.props.route)
+        ...preloadsFor($.props.route),
+        ...redirectFor($.props.route)
       )
   },
   update: ($, message) =>
     AppMessage.match(message, {
-      // Any navigation closes the mobile menu. A notice stays until it's
-      // dismissed or the visitor goes to another page.
+      // A notice stays until it's dismissed or the visitor goes to another
+      // page. (The header closes its own menu on a new page.)
       ChangedRoute: ({ route }) => {
         const fresh = noticeFrom(route)
         const samePage = AppRoute.printPath(route) === AppRoute.printPath($.model.route)
         const notice = fresh ?? (samePage ? $.model.notice : null)
-        return $.evolve({ route, menuOpen: false, notice }).run(
+        return $.evolve({ route, notice }).run(
           ...(fresh ? clearNoticeParams(route) : []),
-          ...(samePage ? [] : preloadsFor(route))
+          ...(samePage ? [] : preloadsFor(route)),
+          ...redirectFor(route)
         )
       },
       CompletedWaitToShowNotice: ({ notice }) => $.evolve({ notice }),
       ClickedDismissNotice: () => $.evolve({ notice: null }),
-      ToggledMenu: () => $.evolve({ menuOpen: !$.model.menuOpen }),
-      ClosedMenu: () => $.evolve({ menuOpen: false }),
+      // The header's mobile menu opened or closed.
+      ChangedMenu: ({ open }) => $.evolve({ menuOpen: open }),
       ClickedBackHome: () => $.run(AppNavigation.Home.push().pipe(Command.asNoop))
     }),
   subscriptions: ({ model }) => [
@@ -154,32 +189,15 @@ const AppBare = Html.component({
         fallback: (result) => lazyFallback("Common Ground", result._tag === "Failure")
       })
     return h.div.class("shell").children(
-      h.a.class("skip-link").attr("href", "#main").children("Skip to content"),
-      h.header.class("site-header").children(
-        h.a.class("brand").attr("href", AppRoute.Home.href()).children("Simply Curious"),
-        h.nav.class(menuOpen ? "site-nav open" : "site-nav").attr("id", "site-nav").attr("aria-label", "Main").children(
-          primaryNav.map((item) => {
-            const href = (AppRoute as unknown as Record<string, { href: () => string }>)[item.tag]!.href()
-            // The old custom link shows the calibration sessions page.
-            const here = route._tag === "Custom" ? AppRoute.Sessions.href() : AppRoute.printPath(route)
-            // Navigation is a mode of calibration: it sits in Calibrate's section.
-            const inSection = here.startsWith(`${href}/`) || (route._tag === "Navigate" && item.tag === "Sessions")
-            return h.a.key(item.tag)
-              .attr("href", href)
-              // The page itself, or a page inside its section (a topic in the archive).
-              .attr("aria-current", here === href ? "page" : inSection ? "true" : "false")
-              .children(item.label)
-          })
-        ),
-        AccountMenu(h, { key: "account" }),
-        ThemeToggle(h, { key: "theme" }),
-        h.button.class("menu-button")
-          .attr("aria-expanded", menuOpen ? "true" : "false")
-          .attr("aria-controls", "site-nav")
-          .on("click", AppMessage.ToggledMenu())
-          .children(menuOpen ? "Close" : "Menu")
-      ),
-      h.main.attr("id", "main").children(
+      // While the mobile menu is open, the rest of the page is inert: focus
+      // stays in the header and its menu, and screen readers skip the page.
+      h.a.class("skip-link").attr("href", "#main").attr("inert", menuOpen ? "" : undefined).children("Skip to content"),
+      SiteHeader(h, {
+        key: "header",
+        props: { path: AppRoute.printPath(route) },
+        onEmit: { ChangedSheet: ({ open }) => AppMessage.ChangedMenu({ open }) }
+      }),
+      h.main.attr("id", "main").attr("inert", menuOpen ? "" : undefined).children(
         // Always in the page, and in the accessibility tree even when empty
         // (an empty div takes no space), so the text that fills it later is
         // announced.
@@ -195,14 +213,57 @@ const AppBare = Html.component({
         ),
         AppRoute.match(route, {
           Home: () => Home(h, { key: "home" }),
+          Contribute: () => Contributions(h, { key: "board", props: { id: null }, fallback: r => lazyFallback("Contributions", r._tag === "Failure") }),
+          Contribution: r => Contributions(h, { key: "item-" + r.params.id, props: { id: r.params.id }, fallback: result => lazyFallback("Contribution", result._tag === "Failure") }),
+          About: () => AboutPage(h, { key: "about", fallback: (result) => lazyFallback("About Simply Curious", result._tag === "Failure") }),
           // Search changes keep the page (keyed by path), so its results stay
           // on screen while the next ones load.
           Archive: (r) => ArchivePage(h, { key: AppRoute.printPath(r), props: { route: r } }),
           ArchiveCategory: (r) => ArchivePage(h, { key: AppRoute.printPath(r), props: { route: r } }),
           ArchiveSubcategory: (r) => ArchivePage(h, { key: AppRoute.printPath(r), props: { route: r } }),
           ArchiveFeatured: () => FeaturedIndex(h, { key: "featured" }),
+          Opinion: (r) =>
+            OpinionListPage(h, { key: AppRoute.printPath(r), props: { route: r }, fallback: (result) => lazyFallback("Opinion", result._tag === "Failure") }),
+          OpinionSubcategory: (r) =>
+            OpinionListPage(h, { key: AppRoute.printPath(r), props: { route: r }, fallback: (result) => lazyFallback("Opinion", result._tag === "Failure") }),
+          OpinionMine: (r) =>
+            OpinionListPage(h, {
+              key: "opinion-mine",
+              props: { route: r },
+              fallback: (result) => lazyFallback("Your opinion articles", result._tag === "Failure")
+            }),
+          OpinionArticle: (r) =>
+            OpinionArticlePage(h, {
+              key: AppRoute.printPath(r),
+              props: { id: r.params.id },
+              fallback: (result) => lazyFallback("Opinion", result._tag === "Failure")
+            }),
+          OpinionWrite: () =>
+            OpinionWritePage(h, {
+              key: "opinion-write",
+              props: { id: null },
+              fallback: (result) => lazyFallback("Write an opinion article", result._tag === "Failure")
+            }),
+          OpinionEdit: (r) =>
+            OpinionWritePage(h, {
+              key: AppRoute.printPath(r),
+              props: { id: r.params.id },
+              fallback: (result) => lazyFallback("Edit an opinion article", result._tag === "Failure")
+            }),
+          // Two featured pages are drawn here, in the entry chunk, as before
+          // they moved: I Ching and the Möbius rings.
           ArchiveFeature: (r) =>
-            FeaturePage(h, {
+            movedToOpinion.has(r.params.feature)
+              ? OpinionArticlePage(h, {
+                key: `opinion/${r.params.feature}`,
+                props: { id: r.params.feature },
+                fallback: (result) => lazyFallback("Opinion", result._tag === "Failure")
+              })
+              : r.params.feature === "i-ching"
+              ? IChingPage(h, { key: "i-ching" })
+              : r.params.feature === "mobius"
+              ? MobiusPage(h, { key: "mobius" })
+              : FeaturePage(h, {
               key: AppRoute.printPath(r),
               props: { feature: r.params.feature },
               fallback: (result) => lazyFallback("Featured article", result._tag === "Failure")
@@ -221,8 +282,11 @@ const AppBare = Html.component({
           Navigate: () =>
             NavigatePage(h, { key: "navigate", fallback: (result) => lazyFallback("Navigate", result._tag === "Failure") }),
           Custom: () => sessions(null),
+          TalkWithMatt: () =>
+            ConversationsPage(h, { key: "talk-with-matt", fallback: (result) => lazyFallback("Talk with Matt", result._tag === "Failure") }),
+          // Redirected; drawn as their new pages meanwhile, so nothing flashes.
           Conversations: () =>
-            ConversationsPage(h, { key: "conversations", fallback: (result) => lazyFallback("Conversations", result._tag === "Failure") }),
+            ConversationsPage(h, { key: "talk-with-matt", fallback: (result) => lazyFallback("Talk with Matt", result._tag === "Failure") }),
           // Search changes keep the page, so results stay while the next load.
           Threads: (r) =>
             ThreadsPage(h, { key: "threads", props: { route: r }, fallback: (result) => lazyFallback("Threads", result._tag === "Failure") }),
@@ -257,6 +321,14 @@ const AppBare = Html.component({
           CommonGroundProject: commonGround,
           IChing: () => IChingPage(h, { key: "i-ching" }),
           Mobius: () => MobiusPage(h, { key: "mobius" }),
+          // The same instance as the featured page's (one key), so closing
+          // the view there keeps the page as it is.
+          MobiusAnimation: () => MobiusPage(h, { key: "mobius", props: { animation: true } }),
+          DiscoveryEngine: () => DiscoveryEnginePage(h, { key: "discovery-engine" }),
+          CurrencyBypass: () => CurrencyBypassPage(h, { key: "currency-bypass" }),
+          MuscleTestingGames: () => MuscleTestingGamesPage(h, { key: "muscle-testing-games" }),
+          VideoIChingStar: () =>
+            VideoPage(h, { key: "video-i-ching-star", fallback: (result) => lazyFallback("Video", result._tag === "Failure") }),
           Editor: (r) =>
             EditorPage(h, { key: "editor", props: { route: r }, fallback: (result) => lazyFallback("Topic editor", result._tag === "Failure") }),
           EditorArticle: (r) =>
@@ -277,6 +349,11 @@ const AppBare = Html.component({
             SettingsPage(h, { key: "settings", fallback: (result) => lazyFallback("Settings", result._tag === "Failure") }),
           Welcome: () =>
             WelcomePage(h, { key: "welcome", fallback: (result) => lazyFallback("Welcome", result._tag === "Failure") }),
+          AdminCalibrators: () =>
+            CalibratorsPage(h, {
+              key: "admin-calibrators",
+              fallback: (result) => lazyFallback("Approved calibrators", result._tag === "Failure")
+            }),
           NotFound: () =>
             h.section.class("page").children(
               h.h1("Page not found"),
@@ -284,7 +361,8 @@ const AppBare = Html.component({
               h.button.class("button").on("click", AppMessage.ClickedBackHome()).children("Back to the start")
             )
         })
-      )
+      ),
+      SiteFooter(h, { inert: menuOpen, year: new Date().getFullYear() })
     )
   }
 })

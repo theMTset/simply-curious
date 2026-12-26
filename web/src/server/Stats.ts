@@ -15,7 +15,7 @@ export const StatsHandlers = HttpApiBuilder.group(
     const env = yield* Env
     return handlers.handle("itemStats", ({ params, query }) =>
       itemStats(params.kind, params.ref, {
-        audience: query.audience ?? defaultStatsFilters.audience,
+        calibrators: query.calibrators ?? defaultStatsFilters.calibrators,
         tagged: query.tagged ?? defaultStatsFilters.tagged,
         version: query.version ?? defaultStatsFilters.version
       }).pipe(Effect.provideService(Env, env)))

@@ -7,6 +7,8 @@ import { Command, Component, Head, Router, UiSchema } from "effect/ui"
 import { Html, HtmlCommand } from "effect/ui/html"
 import { ThreadAccess, THREADS_PAGE, threadProblem, ThreadTopic, threadTopics, topicLabel, type ThreadSummary } from "#domain/Threads"
 import { formatDay } from "#domain/dates"
+import { opinionOfAbout } from "#domain/Opinion"
+import { aboutHref } from "#opinion/aboutHref"
 import { AppRoute } from "#routes"
 import { Session } from "#session/components/Session"
 import { CreateThread, ThreadList } from "#threads/queries/Threads"
@@ -35,7 +37,7 @@ export const listArgs = (route: ThreadsRoute) => ({
 
 const Draft = Schema.Struct({ title: Schema.String, body: Schema.String, topic: ThreadTopic, access: ThreadAccess })
 const ComposerStatus = UiSchema.TaggedEnum({ Closed: {}, Open: {}, Sending: {}, Failed: { reason: Schema.String } })
-const ThreadsModel = Schema.Struct({ draft: Draft, composer: ComposerStatus })
+const ThreadsModel = Schema.Struct({ draft: Draft, edited: Schema.Boolean, composer: ComposerStatus })
 type ThreadsModel = typeof ThreadsModel.Type
 
 export const ThreadsMessage = UiSchema.TaggedEnum({
@@ -79,6 +81,7 @@ export const ThreadsPageNoDeps = Html.component({
       topic: isTopic($.props.route.search.topic) ? $.props.route.search.topic : "questions",
       access: "open" as const
     },
+    edited: false,
     composer: similarTo($.props.route) !== null ? ComposerStatus.Open() : ComposerStatus.Closed()
   }),
   update: ($, message) => {
@@ -93,17 +96,24 @@ export const ThreadsPageNoDeps = Html.component({
       ClickedPage: ({ page }) => $.run(Router.patchSearch(AppRoute, route, { page }, push).pipe(Command.asNoop)),
       ClickedClearAbout: () =>
         $.run(Router.patchSearch(AppRoute, route, { about: undefined, page: undefined }, push).pipe(Command.asNoop)),
-      ClickedStartThread: () => $.evolve({ composer: ComposerStatus.Open() }).run(focusTitle),
+      ClickedStartThread: () => {
+        // The page stays mounted when filters change. Only seed an untouched draft.
+        const topic = isTopic(route.search.topic) ? route.search.topic : "questions"
+        return $.evolve({
+          composer: ComposerStatus.Open(),
+          draft: $.model.edited ? $.model.draft : { ...$.model.draft, topic }
+        }).run(focusTitle)
+      },
       ClickedCancelThread: () =>
         $.evolve({ composer: ComposerStatus.Closed() }).run(
           focusStart,
           ...(similarTo(route) === null ? [] : [Router.patchSearch(AppRoute, route, { similar: undefined }).pipe(Command.asNoop)])
         ),
-      UpdatedTitle: ({ title }) => $.evolve({ draft: { ...$.model.draft, title } }),
-      UpdatedBody: ({ body }) => $.evolve({ draft: { ...$.model.draft, body } }),
-      ChangedTopic: ({ topic }) => isTopic(topic) ? $.evolve({ draft: { ...$.model.draft, topic } }) : $.model,
+      UpdatedTitle: ({ title }) => $.evolve({ edited: true, draft: { ...$.model.draft, title } }),
+      UpdatedBody: ({ body }) => $.evolve({ edited: true, draft: { ...$.model.draft, body } }),
+      ChangedTopic: ({ topic }) => isTopic(topic) ? $.evolve({ edited: true, draft: { ...$.model.draft, topic } }) : $.model,
       ChangedAccess: ({ access }) =>
-        access === "open" || access === "members" ? $.evolve({ draft: { ...$.model.draft, access } }) : $.model,
+        access === "open" || access === "members" ? $.evolve({ edited: true, draft: { ...$.model.draft, access } }) : $.model,
       SubmittedThreadForm: () => {
         if ($.model.composer._tag === "Sending") return $.model
         const problem = threadProblem($.model.draft)
@@ -122,7 +132,7 @@ export const ThreadsPageNoDeps = Html.component({
         )
       },
       SucceededCreateThread: ({ id }) =>
-        $.evolve({ composer: ComposerStatus.Closed(), draft: { title: "", body: "", topic: $.model.draft.topic, access: "open" } })
+        $.evolve({ composer: ComposerStatus.Closed(), edited: false, draft: { title: "", body: "", topic: $.model.draft.topic, access: "open" } })
           .run(AppNavigation.ThreadDetail.push({ params: { id } }).pipe(Command.asNoop)),
       FailedCreateThread: ({ reason }) => $.evolve({ composer: ComposerStatus.Failed({ reason }) })
     })
@@ -140,9 +150,9 @@ export const ThreadsPageNoDeps = Html.component({
       ),
       about !== null && h.p.class("threads-about").children(
         "Conversations about ",
-        h.a.attr("href", AppRoute.ArchiveTopic.href({ params: { id: about } })).children("this archive topic"),
+        h.a.attr("href", aboutHref(about)).children(opinionOfAbout(about) === null ? "this archive topic" : "this opinion article"),
         ". ",
-        h.button.class("link-button").on("click", ThreadsMessage.ClickedClearAbout()).children("Show all conversations")
+        h.button.class("link-button").on("click", ThreadsMessage.ClickedClearAbout()).children("Remove this filter")
       ),
       Composer(h, model, signedIn, about, similarTo(route) !== null),
       h.search.class("threads-search").children(
@@ -159,22 +169,31 @@ export const ThreadsPageNoDeps = Html.component({
             .children(t.label)
         )
       ),
+      (route.search.q || topic) && h.p.children(
+        h.a.attr("href", AppRoute.Threads.href({
+          search: { ...route.search, q: undefined, topic: undefined, page: 1 }
+        })).children("Clear search and topic")
+      ),
       AsyncResult.match(h.queries.threads, {
         onInitial: () => h.p.class("muted").attr("role", "status").children("Loading conversations…"),
         onFailure: () => h.p.attr("role", "alert").children("The conversations couldn't be loaded. Check your connection, then reload."),
         onSuccess: ({ value, waiting }) =>
           h.div.attr("aria-busy", waiting ? "true" : "false").children(
             h.p.class("muted").attr("role", "status").children(
-              value.total === 0
+              value.total > 0 && value.threads.length === 0
+                ? "There are no conversations on this page."
+                : value.total === 0
                 ? route.search.q || topic || about
                   ? "No conversations match yet."
                   : "No conversations yet. Yours could be the first."
                 : `${value.total} ${value.total === 1 ? "conversation" : "conversations"}`
             ),
+            value.threads.length === 0 && route.search.page > 1 &&
+              h.button.class("link-button").on("click", ThreadsMessage.ClickedPage({ page: 1 })).children("Back to first page"),
             h.ul.class("threads-list").attr("aria-label", "Conversations").children(
               value.threads.map((thread) => ThreadRow(h, thread))
             ),
-            (route.search.page > 1 || value.nextOffset !== null) &&
+            value.threads.length > 0 && (route.search.page > 1 || value.nextOffset !== null) &&
               h.nav.class("threads-pages").attr("aria-label", "More conversations").children(
                 route.search.page > 1 &&
                   h.button.class("link-button").on("click", ThreadsMessage.ClickedPage({ page: route.search.page - 1 })).children("Newer"),
@@ -206,7 +225,7 @@ const Composer = (h: H, model: ThreadsModel, signedIn: boolean, about: string | 
     return h.p.class("threads-invite").children(
       similar
         ? "Sign in to start a similar conversation of your own."
-        : "Sign in to start a conversation or reply. Reading is open to everyone."
+        : "Sign in to start a conversation or reply. Anyone can read open conversations. Members-only posts and replies are private to each group."
     )
   }
   if (model.composer._tag === "Closed") {
@@ -218,7 +237,9 @@ const Composer = (h: H, model: ThreadsModel, signedIn: boolean, about: string | 
     .children(
       h.h2.id("composer-title").children(similar ? "Start a similar conversation" : "Start a conversation"),
       similar && h.p.class("muted").children("It will be linked to the conversation you came from, and you'll be its moderator."),
-      about !== null && h.p.class("muted").children("It will be linked to the archive topic you came from."),
+      about !== null && h.p.class("muted").children(
+        `It will be linked to the ${opinionOfAbout(about) === null ? "archive topic" : "opinion article"} you came from.`
+      ),
       h.label.attr("for", "thread-title").children("Title"),
       h.input.id("thread-title").ref(TitleInput).attr("maxlength", "140").value(model.draft.title)
         .on("input", ({ value }) => ThreadsMessage.UpdatedTitle({ title: value })),
@@ -227,12 +248,17 @@ const Composer = (h: H, model: ThreadsModel, signedIn: boolean, about: string | 
         .on("change", ({ value }) => ThreadsMessage.ChangedTopic({ topic: value }))
         .children(threadTopics.map((t) => h.option.key(t.id).attr("value", t.id).children(t.label))),
       h.label.attr("for", "thread-access").children("Who can read it?"),
-      h.select.id("thread-access").value(model.draft.access)
+      h.select.id("thread-access").attr("aria-describedby", "thread-visibility").value(model.draft.access)
         .on("change", ({ value }) => ThreadsMessage.ChangedAccess({ access: value }))
         .children(
           h.option.key("open").attr("value", "open").children("Everyone"),
           h.option.key("members").attr("value", "members").children("Members only (others can ask to join)")
         ),
+      h.p.id("thread-visibility").class("muted").attr("role", "status").attr("aria-label", "Visibility").children(
+        model.draft.access === "members"
+          ? "Only members can read the post and replies. Everyone can see its title, topic and what it's about, your public name, when it started and was last active, and how many members and replies it has."
+          : "Anyone can read the post and replies. Anyone signed in can reply."
+      ),
       h.label.attr("for", "thread-body").children("What's on your mind?"),
       h.textarea.id("thread-body").attr("rows", "6").attr("maxlength", "5000").value(model.draft.body)
         .on("input", ({ value }) => ThreadsMessage.UpdatedBody({ body: value })),

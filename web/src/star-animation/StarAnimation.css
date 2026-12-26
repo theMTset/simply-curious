@@ -1,0 +1,279 @@
+/* The opening animation (StarAnimation.ts). Tokens only; see "Opening
+   animation" and "Design tokens" in web/AGENTS.md. The camera's move takes
+   --dur-dolly, which must match DOLLY_MS in domain/hexagramStar.ts; with
+   reduced motion it's a plain crossfade (--dur-crossfade). */
+
+/* ---- The still and the canvas, one over the other ---- */
+.star-media { position: absolute; inset: 0; }
+.star-still, .star-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.star-still { overflow: visible; filter: drop-shadow(0 0 .35rem color-mix(in srgb, var(--star-qian) 35%, transparent)); }
+.star-still line { stroke-linecap: round; }
+/* As the scene: on the light theme both tetrahedra are green (the mark
+   colour), with a green glow; on the dark theme Qian is gold. */
+.star-still { --star-qian: var(--mark-color); }
+:root[data-theme="dark"] .star-still { --star-qian: var(--gold); }
+@media not all and (prefers-color-scheme: light) {
+  :root:not([data-theme="light"]) .star-still { --star-qian: var(--gold); }
+}
+.star-still .qian { stroke: var(--star-qian); }
+.star-still .kun { stroke: var(--mark-color); }
+/* Once the scene draws, the still gives way to it. */
+.star-media[data-scene="Running"] .star-still { opacity: 0; }
+.star-canvas { touch-action: none; outline: none; }
+.star-canvas:focus-visible { outline: 2px solid var(--focus); outline-offset: -4px; }
+@media (prefers-reduced-motion: no-preference) {
+  .star-still { transition: opacity var(--dur-fade) var(--ease); }
+}
+
+/* ---- The controls: small, quiet, grouped ---- */
+.star-controls {
+  display: flex; align-items: center; gap: var(--space-1);
+  width: min(26rem, calc(100% - 2 * var(--gutter)));
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--bg-surface) 78%, transparent);
+  box-shadow: var(--shadow-sm);
+}
+@supports (backdrop-filter: blur(1px)) {
+  .star-controls { background: color-mix(in srgb, var(--bg-surface) 60%, transparent); backdrop-filter: blur(10px); }
+}
+.star-button {
+  display: grid; place-items: center; flex: none;
+  width: 2.75rem; height: 2.75rem; padding: 0;
+  border: 0; border-radius: 50%; background: transparent;
+  color: var(--text-secondary); cursor: pointer;
+}
+.star-button:hover { color: var(--text-primary); background: color-mix(in srgb, var(--gold) 14%, transparent); }
+.star-button:active { background: color-mix(in srgb, var(--gold) 24%, transparent); }
+.star-button[aria-pressed="true"] { color: var(--gold-text); background: color-mix(in srgb, var(--gold) 16%, transparent); }
+/* Solid faces, pressed: the icon's tetrahedron fills too. */
+.star-solid[aria-pressed="true"] .star-icon path:first-child { fill: currentColor; fill-opacity: .3; }
+.star-scrub { flex: 1; min-width: 0; height: 2.75rem; margin: 0 var(--space-1); accent-color: var(--gold); cursor: pointer; background: transparent; }
+.star-note { margin: var(--space-3) auto 0; color: var(--text-secondary); font-size: var(--text-sm); text-align: center; }
+
+/* ---- The opening: Home's first screen ---- */
+.opening {
+  --header-h: 4rem;
+  position: relative;
+  display: grid; place-items: center;
+  min-height: calc(100vh - var(--header-h));
+  min-height: calc(100svh - var(--header-h));
+  /* The words centre on the screen, where the shape's centre is. */
+  padding: var(--space-7) var(--gutter) calc(var(--header-h) + var(--space-7));
+  text-align: center;
+  /* The soft pool behind the words may reach past the edges; never scroll
+     sideways for it. (Clip, not hidden: the fixed stage isn't clipped.) */
+  overflow-x: clip;
+}
+@media (max-width: 1040px) { .opening { --header-h: 3.5rem; } }
+
+/* The stage holds the animation over the whole screen, behind the page
+   until the visitor enters it, and fades as the opening scrolls away. */
+.opening-stage {
+  position: fixed; inset: 0; z-index: -1;
+  pointer-events: none;
+  background-color: transparent;
+  opacity: calc(1 - var(--opening-scroll, 0));
+  transition: background-color var(--dur-fade) var(--ease), z-index 0s linear var(--dur-dolly);
+}
+.opening-stage .star-media { opacity: .92; transition: opacity var(--dur-dolly) var(--ease); }
+
+/* "Tap here" on the shape's centre, as the Möbius rings' (MobiusRings.css,
+   same look), shown once the words have scrolled above that centre
+   (`data-tap-here` on the stage, set by FadeOnScroll). Fixed over the stage
+   (the same box as its media), not in it, so it keeps its full colour as
+   the stage fades. Only a cue: a tap there is the opening's button, which
+   is above it. */
+.opening-tap {
+  position: fixed; inset: 0; z-index: 1; margin: 0;
+  display: grid; place-items: center;
+  pointer-events: none;
+  opacity: 0;
+}
+.opening-tap span {
+  /* The Möbius page's line height (MobiusPage.css), so it's the same size. */
+  line-height: 1.75;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--bg-surface) 72%, transparent);
+  color: var(--text-secondary); font-size: var(--text-xs); letter-spacing: .08em; text-transform: uppercase;
+  box-shadow: var(--shadow-sm);
+}
+.opening-stage[data-tap-here] ~ .opening-tap { opacity: 1; }
+.opening:has(.opening-enter:hover) .opening-tap span { color: var(--text-primary); border-color: var(--gold); }
+.opening[data-open] .opening-tap { visibility: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  .opening-tap { transition: opacity var(--dur-fade) var(--ease); }
+}
+
+.opening-words {
+  position: relative; z-index: 1;
+  display: grid; justify-items: center; gap: var(--space-3);
+  max-width: 40rem;
+  pointer-events: none;
+  transition:
+    opacity calc(var(--dur-dolly) * .6) var(--ease) calc(var(--dur-dolly) * .4),
+    filter calc(var(--dur-dolly) * .6) var(--ease) calc(var(--dur-dolly) * .4),
+    transform var(--dur-dolly) var(--ease),
+    visibility 0s,
+    z-index 0s linear var(--dur-dolly);
+}
+/* A light, see-through pool of the background behind the words, so the
+   animation stays visible as the shapes join (Matt, 2026-12-18), with a
+   soft halo on the letters themselves to keep them readable. */
+.opening-words::before {
+  content: ""; position: absolute; inset: -18% -10%; z-index: -1;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--bg) 45%, transparent) 40%, transparent);
+}
+.opening-words > * { text-shadow: 0 0 .6em var(--bg), 0 0 1.4em color-mix(in srgb, var(--bg) 70%, transparent); }
+.opening-title { margin: 0; font: 500 var(--text-3xl)/1 var(--font-display); letter-spacing: .015em; }
+.opening-tagline { margin: 0; font: italic 400 var(--text-xl)/1.3 var(--font-display); color: var(--text-primary); }
+.opening-purpose { max-width: 30rem; margin: var(--space-2) 0 0; color: var(--text-secondary); font-size: var(--text-sm); line-height: 1.55; }
+
+/* The whole opening is one button. */
+.opening-enter {
+  position: absolute; inset: 0; z-index: 2;
+  width: 100%; height: 100%; padding: 0;
+  border: 0; border-radius: 0; background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.opening-enter:focus-visible { outline: 2px solid var(--focus); outline-offset: -.5rem; border-radius: var(--radius-md); }
+
+.opening-scroll {
+  position: absolute; left: 50%; bottom: var(--space-4); z-index: 3;
+  transform: translateX(-50%);
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-1);
+  min-width: 2.75rem; min-height: 2.75rem; padding: var(--space-1) var(--space-3);
+  color: var(--text-secondary); font-size: var(--text-xs); letter-spacing: .2em; text-transform: uppercase; text-decoration: none;
+}
+.opening-scroll:hover { color: var(--text-primary); }
+@media (prefers-reduced-motion: no-preference) {
+  .opening-scroll svg { animation: opening-nudge 2.4s var(--ease) infinite; }
+  @keyframes opening-nudge { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(3px); } }
+}
+
+/* ---- Entered: the animation fills the screen ---- */
+.opening[data-open] .opening-stage {
+  z-index: 60;
+  opacity: 1;
+  pointer-events: auto;
+  background-color: var(--bg);
+  transition: background-color var(--dur-fade) var(--ease), opacity var(--dur-fade) var(--ease);
+}
+.opening[data-open] .opening-stage .star-media { opacity: 1; }
+/* The words dissolve as the shape comes through them, and stay above it
+   until they're gone (and again on the way back). */
+.opening[data-open] .opening-words {
+  z-index: 61;
+  opacity: 0; filter: blur(14px); transform: scale(1.12);
+  visibility: hidden;
+  transition:
+    opacity calc(var(--dur-dolly) * .5) var(--ease) calc(var(--dur-dolly) * .1),
+    filter calc(var(--dur-dolly) * .6) var(--ease),
+    transform var(--dur-dolly) var(--ease),
+    visibility 0s linear var(--dur-dolly),
+    z-index 0s;
+}
+.opening[data-open] .opening-enter, .opening[data-open] .opening-scroll { visibility: hidden; }
+
+.opening-stage .star-controls {
+  position: absolute; left: 50%; bottom: max(var(--space-5), env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+}
+/* Top right: the gestures ("?") and Close. */
+.opening-stage .star-corner {
+  position: absolute; top: calc(var(--visible-top, 0px) + max(var(--space-4), env(safe-area-inset-top))); right: max(var(--gutter), env(safe-area-inset-right));
+  display: flex; gap: var(--space-1);
+}
+/* The gestures card, as the Möbius rings': small and quiet, just above the
+   controls, off the shape's middle. */
+.star-help {
+  position: absolute; left: 50%; transform: translateX(-50%);
+  bottom: calc(max(var(--space-5), env(safe-area-inset-bottom)) + 2.75rem + 2 * var(--space-1) + var(--space-3));
+  display: flex; align-items: flex-start; gap: var(--space-2);
+  width: min(22rem, calc(100% - 2 * var(--gutter)));
+  padding: var(--space-3) var(--space-2) var(--space-3) var(--space-4);
+  border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--bg-surface) 88%, transparent);
+  box-shadow: var(--shadow-sm);
+  font-size: var(--text-sm); color: var(--text-secondary); text-align: left;
+}
+.star-help ul { flex: 1; margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-1); align-self: center; }
+.star-help-mouse { display: none !important; }
+/* On a phone the card would cover the foot of Kun's hexagram: drop the
+   line about the controls (they're just below it) and some padding. */
+@media (max-width: 30rem) {
+  .star-help { padding-block: var(--space-2); }
+  .star-help li:last-child { display: none; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .star-help-touch { display: none !important; }
+  .star-help-mouse { display: grid !important; }
+}
+.opening-stage .star-note { position: absolute; left: var(--gutter); right: var(--gutter); bottom: var(--space-6); }
+@media (prefers-reduced-motion: no-preference) {
+  .opening[data-open] .star-controls, .opening[data-open] .star-corner, .opening[data-open] .star-help {
+    animation: star-controls-in var(--dur-slow) var(--ease) calc(var(--dur-dolly) * .6) both;
+  }
+  @keyframes star-controls-in { from { opacity: 0; } to { opacity: 1; } }
+}
+
+/* While it's open the page behind is hidden and doesn't scroll, so focus
+   and screen readers stay in the animation. */
+html:has(.opening[data-open]) { overflow: hidden; }
+html:has(.opening[data-open]) .skip-link,
+html:has(.opening[data-open]) .site-footer,
+.home:has(> .opening[data-open]) > :not(.opening) { visibility: hidden; }
+html:has(.opening[data-open]) .site-header { visibility: hidden; transition: visibility 0s linear var(--dur-fade); }
+
+/* Reduced motion: no move through the words, a plain crossfade. */
+@media (prefers-reduced-motion: reduce) {
+  .opening, .star-inline { --dur-dolly: var(--dur-crossfade); }
+  .opening[data-open] .opening-words { filter: none; transform: none; }
+  .opening-stage, .opening[data-open] .opening-stage { transition: background-color var(--dur-crossfade) linear, opacity var(--dur-crossfade) linear, z-index 0s linear var(--dur-crossfade); }
+}
+
+/* ---- Inline, on a page (I Ching) ---- */
+.star-inline { margin: var(--space-6) 0; }
+.star-frame {
+  position: relative; overflow: hidden;
+  width: min(100%, 30rem); aspect-ratio: 4 / 5; max-height: calc(var(--stable-lvh, 100lvh) * .78); margin: 0 auto;
+  border: 1px solid var(--border); border-radius: var(--radius-md);
+  background: var(--bg);
+}
+.star-inline .star-controls { margin: var(--space-3) auto 0; box-shadow: none; }
+.star-inline .star-canvas { touch-action: pan-y; }
+.star-caption { margin-top: var(--space-3); color: var(--text-secondary); font-size: var(--text-sm); text-align: center; }
+
+/* Phones: the shape keeps the large viewport's height and the toolbar slides
+   over it; the stage, and so the controls, follow the visible viewport.
+   The shape centres on that held height, so the words do too: they sit
+   half the difference lower than the small viewport's centre, onto the
+   shape's centre, with Qian above them and Kun below. A relative offset,
+   not padding, so the opening keeps its height and Scroll stays where it
+   was (also in landscape, where the words fill the opening), and a
+   browser without svh drops it and keeps the plain centring. Neither
+   moves as the toolbar slides (svh and the held height both stay put). */
+@media (pointer: coarse) {
+  .opening-stage .star-media, .opening-tap { height: var(--stable-lvh, 100lvh); bottom: auto; }
+  .opening-words { top: calc((var(--stable-lvh, 100svh) - 100svh) / 2); }
+}
+
+/* The same clearance as the Möbius rings' (MobiusRings.css) whenever the
+   browser is in its own full screen on a phone, where Android's status bar
+   can cover the top of the page (Matt, 2026-12-24). The star's view is
+   usually a page overlay, below the status bar, so this rarely applies. */
+@media (pointer: coarse) {
+  :root:has(:fullscreen) .opening-stage .star-corner {
+    top: calc(var(--visible-top, 0px) + max(3.25rem, env(safe-area-inset-top) + var(--space-2)));
+  }
+}
+@media (pointer: coarse) and (display-mode: fullscreen) {
+  .opening-stage .star-corner {
+    top: calc(var(--visible-top, 0px) + max(3.25rem, env(safe-area-inset-top) + var(--space-2)));
+  }
+}

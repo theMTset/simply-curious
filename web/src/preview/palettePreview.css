@@ -1,0 +1,35 @@
+/* Temporary palette preview for Matt (2026-12-16); remove after he picks.
+   See palettePreview.ts. Dark green swaps the dark theme's accent tokens for a
+   green family: #5bc4a0 for links, marks and text (7.4:1 or more on every
+   dark surface), #3fa883 for rules and hover borders, and a deeper #1f7a5c
+   fill with white text (5.3:1) on primary buttons and chosen pills. */
+:root[data-theme="dark"][data-palette="dark-green"] {
+  --gold: #3fa883; --gold-text: #5bc4a0; --mark-color: #5bc4a0;
+}
+:root[data-theme="dark"][data-palette="dark-green"] :is(.button:not(.secondary), .pill.is-on, .stats-pill.is-on, .mobius button[aria-pressed="true"], .mobius button.go, .common-ground .cg-join) {
+  --mark-color: #1f7a5c; --on-mark: #fff;
+}
+:root[data-theme="dark"][data-palette="dark-green"] :is(.button:not(.secondary), .mobius button.go, .common-ground .cg-join):hover { background: #19664c; }
+/* The histogram keeps gold for official readings, apart from its green. */
+:root[data-theme="dark"][data-palette="dark-green"] .calibration-stats { --stats-official: #c9a84c; }
+@media not all and (prefers-color-scheme: light) {
+  :root:not([data-theme="light"])[data-palette="dark-green"] {
+    --gold: #3fa883; --gold-text: #5bc4a0; --mark-color: #5bc4a0;
+  }
+  :root:not([data-theme="light"])[data-palette="dark-green"] :is(.button:not(.secondary), .pill.is-on, .stats-pill.is-on, .mobius button[aria-pressed="true"], .mobius button.go, .common-ground .cg-join) {
+    --mark-color: #1f7a5c; --on-mark: #fff;
+  }
+  :root:not([data-theme="light"])[data-palette="dark-green"] :is(.button:not(.secondary), .mobius button.go, .common-ground .cg-join):hover { background: #19664c; }
+  :root:not([data-theme="light"])[data-palette="dark-green"] .calibration-stats { --stats-official: #c9a84c; }
+}
+
+/* The badge, bottom-left while a preview is on. */
+.palette-preview {
+  position: fixed; left: max(var(--space-3), env(safe-area-inset-left)); bottom: max(var(--space-3), env(safe-area-inset-bottom)); z-index: 50;
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); max-width: min(22rem, calc(100vw - 2 * var(--space-3)));
+  padding: var(--space-2) var(--space-3); background: var(--bg-surface); color: var(--text-primary); border: 1px solid var(--border-strong);
+  border-left: 4px solid var(--mark-color); border-radius: var(--radius-sm); box-shadow: var(--shadow-md); font-size: var(--text-xs); line-height: 1.4;
+}
+.palette-preview span:first-child { font-weight: 600; }
+.palette-preview-note { color: var(--text-secondary); }
+.palette-preview a { font-weight: 600; }

@@ -389,3 +389,45 @@ describe("address validation", () => {
     expect(s.sent.map((m) => m.to)).toEqual(["a.b+tag@example.co.uk", "o'neil@example.com", "x_y-z@sub.example.xn--p1ai", "ann@example.com"])
   })
 })
+
+// The menu asks whether sign-in works before offering the form. The answer
+// follows the same rule as a link request, and says nothing else.
+describe("sign-in status", () => {
+  const status = async (s: ReturnType<typeof setup>) => {
+    const res = await s.call("/api/auth/status")
+    return { code: res.status, body: await res.json() as Record<string, unknown> }
+  }
+
+  describe("without a mail binding in production", () => {
+    const s = setup({ testLinks: false, origin: "https://simplycurious.com" }, "https://simplycurious.com")
+    it("says sign-in isn't available", async () => expect(await status(s)).toEqual({ code: 200, body: { available: false } }))
+  })
+
+  describe("with a mail binding", () => {
+    const s = setup({ mail: true, origin: "https://simplycurious.com" }, "https://simplycurious.com")
+    it("says sign-in is available", async () => expect(await status(s)).toEqual({ code: 200, body: { available: true } }))
+  })
+
+  describe("with a mail binding but no APP_ORIGIN", () => {
+    const s = setup({ mail: true, origin: null }, "https://simplycurious.com")
+    it("says sign-in isn't available", async () => expect((await status(s)).body).toEqual({ available: false }))
+  })
+
+  describe("with AUTH_TEST_LINKS on localhost", () => {
+    const s = setup()
+    it("says sign-in is available, for the test links", async () => expect((await status(s)).body).toEqual({ available: true }))
+  })
+
+  describe("with AUTH_TEST_LINKS, reached from outside with a localhost Host header", () => {
+    const s = setup({}, "https://simplycurious.com")
+    it("says sign-in isn't available", async () => {
+      const res = await s.call("/api/auth/status", { headers: { host: "localhost:8787" } })
+      expect(await res.json()).toEqual({ available: false })
+    })
+  })
+
+  describe("without AUTH_TEST_LINKS on localhost", () => {
+    const s = setup({ testLinks: false })
+    it("says sign-in isn't available", async () => expect((await status(s)).body).toEqual({ available: false }))
+  })
+})

@@ -1,3 +1,4 @@
+import { FIRST_CUT, FIRST_THRESHOLD } from "#domain/narrowing"
 import { afterAll, describe, expect, it } from "vitest"
 import { readDecks } from "../../scripts/seed-statements.mjs"
 import { MIN_DECK_STATEMENTS, READINGS_PER_IP_HOUR, SESSIONS_PER_IP_HOUR } from "#domain/Reading"
@@ -101,7 +102,7 @@ describe("blind readings", () => {
     const reading = await finish(JSON.parse(text).id)
     expect(things).toContain(reading.thing)
     expect(reading.reference).not.toBeNull()
-    expect(reading.hi - reading.lo).toBeLessThanOrEqual(100)
+    expect(reading.hi - (reading.lo === FIRST_CUT ? FIRST_THRESHOLD : reading.lo)).toBeLessThanOrEqual(100)
   })
 
   it("draws the same picture for a step however often it's asked for", async () => {
@@ -280,6 +281,7 @@ describe("choosing what to calibrate", () => {
       image: ["id", "step"],
       statement: ["id", "step"],
       answer: ["id", "step", "strong"],
+      enter: ["id", "level", "step"],
       endSession: ["id"],
       mine: []
     })

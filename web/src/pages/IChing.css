@@ -1,12 +1,71 @@
-/* The I Ching resource page, from the old site's iching.css, on the site's tokens. */
-.i-ching { max-width: 55rem; margin: 0 auto; padding: clamp(1.25rem, 4vw, 3rem); font-family: Spectral, Georgia, serif; overflow-wrap: anywhere; }
-.i-ching .eyebrow { margin: 1.5rem 0 .7rem; }
-.i-ching h1 { font: 300 clamp(2.6rem, 6vw, 4rem)/1.1 "Cormorant Garamond", Georgia, serif; color: var(--accent); margin: .7rem 0 1.5rem; }
-.i-ching h2 { font: 400 1.7rem/1.25 "Cormorant Garamond", Georgia, serif; margin: 0 0 1rem; }
-.i-ching h3 { font: 500 .9rem/1.5 Spectral, Georgia, serif; margin: 1.5rem 0 .5rem; }
-.i-ching-card, .i-ching-notice { margin: 1.5rem 0; padding: clamp(1rem, 4vw, 1.5rem); border: 1px solid var(--line); border-radius: 12px; }
-.i-ching-card { background: var(--card); }
-.i-ching-aliases { margin: 0; padding-left: 1.25rem; line-height: 1.8; }
-.i-ching a { color: inherit; text-decoration: underline; text-underline-offset: .2em; line-height: 1.8; }
-.i-ching a:hover { color: var(--accent); }
-.i-ching-notice p { margin: 0; line-height: 1.7; color: var(--muted); }
+/* The I Ching resource page, on the site's tokens: a reading column of cards. */
+.i-ching { max-width: calc(var(--width-reading) + 2 * var(--gutter)); margin: 0 auto; padding: clamp(var(--space-6), 6vw, var(--space-8)) var(--gutter); overflow-wrap: anywhere; }
+.i-ching h1 { margin: 0 0 var(--space-5); }
+.i-ching h3 { margin: var(--space-4) 0 var(--space-2); font: 600 var(--text-xs)/1.4 var(--font-body); letter-spacing: .12em; text-transform: uppercase; color: var(--text-secondary); }
+.i-ching-card, .i-ching-notice { margin: var(--space-5) 0; padding: clamp(var(--space-4), 4vw, var(--space-5)); }
+.i-ching-notice { border: 1px solid var(--border); border-left: 4px solid var(--gold); border-radius: var(--radius-sm); background: var(--bg-elevated); }
+.i-ching-notice h2 { margin: 0 0 var(--space-2); font: 600 var(--text-lg)/1.25 var(--font-display); }
+.i-ching-aliases { margin: 0; padding-left: var(--space-5); line-height: 1.8; }
+.i-ching-notice p { margin: 0; line-height: 1.7; color: var(--text-secondary); }
+
+.equilibrium { padding-inline: 0; }
+.equilibrium > p { color: var(--text-secondary); line-height: 1.6; }
+.equilibrium dialog[open] {
+  position: relative; inset: auto; display: flex; flex-direction: column; align-items: center;
+  width: 100%; padding: 0; background: var(--bg-elevated); color: var(--text-primary);
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+}
+.equilibrium dialog:modal {
+  position: fixed; inset: 0; width: 100%; max-width: none; max-height: none; height: 100%;
+  padding: 0; border: none; border-radius: 0; background: var(--bg); overflow: hidden;
+}
+.equilibrium output { position: relative; z-index: 1; padding: var(--space-4) var(--space-3) 0; font: 500 var(--text-sm)/1.5 var(--font-body); }
+/* Sized by the large viewport, held while a phone's toolbar slides
+   (domain/canvasSize.ts), so the page below never shifts. */
+.equilibrium canvas { display: block; width: 100%; height: clamp(17rem, calc(var(--stable-lvh, 100lvh) * .48), 32rem); cursor: pointer; touch-action: pan-y; outline: none; }
+.equilibrium canvas:focus-visible { outline: 2px solid var(--focus); outline-offset: -4px; }
+
+/* The controls: the star's (StarAnimation.css), in a frame on the page. */
+.equilibrium .star-controls { margin: var(--space-2) auto var(--space-3); box-shadow: none; }
+.eq-play:not([data-playing]) .eq-pause-icon, .eq-play[data-playing] .eq-play-icon { display: none; }
+.eq-play span { display: contents; }
+.equilibrium .star-corner, .equilibrium .star-help[hidden] { display: none; }
+/* On a phone the frame's five controls leave the timeline no room: it takes
+   a row of its own above the buttons. */
+@media (max-width: 30rem) {
+  .equilibrium dialog:not(:modal) .star-controls {
+    flex-wrap: wrap; justify-content: center; width: calc(100% - 2 * var(--space-3)); border-radius: var(--radius-md);
+  }
+  .equilibrium dialog:not(:modal) .star-scrub { order: -1; flex-basis: 100%; }
+}
+
+/* Full screen, as the star's: the canvas fills the screen behind the
+   caption (top left), "?" and Close (top right), the gestures card and the
+   controls (bottom), and keeps its size: on a phone the toolbar slides over
+   it. */
+.equilibrium :modal canvas { position: absolute; top: 0; left: 0; height: 100%; touch-action: none; }
+@media (pointer: coarse) {
+  .equilibrium :modal canvas { height: var(--stable-lvh, 100lvh); }
+}
+.equilibrium :modal output {
+  position: absolute; top: max(var(--space-4), env(safe-area-inset-top)); left: max(var(--gutter), env(safe-area-inset-left));
+  padding: 0; line-height: 2.75rem; pointer-events: none;
+}
+.equilibrium :modal .star-corner {
+  position: absolute; z-index: 1; top: max(var(--space-4), env(safe-area-inset-top)); right: max(var(--gutter), env(safe-area-inset-right));
+  display: flex; gap: var(--space-1);
+}
+.equilibrium :modal .star-controls {
+  position: absolute; z-index: 1; left: 50%; bottom: max(var(--space-5), env(safe-area-inset-bottom));
+  margin: 0; transform: translateX(-50%); box-shadow: var(--shadow-sm);
+}
+.equilibrium :modal .eq-full { display: none; }
+.equilibrium .star-help { z-index: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .equilibrium :modal .star-controls, .equilibrium :modal .star-corner, .equilibrium :modal .star-help:not([hidden]) {
+    animation: star-controls-in var(--dur-slow) var(--ease) both;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .equilibrium .eq-play { display: none; }
+}

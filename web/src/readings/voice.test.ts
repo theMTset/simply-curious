@@ -1,0 +1,70 @@
+import { afterEach, describe, expect, it, vi } from "vitest"
+import { answerOf, controller, type Recognizer } from "./voice.ts"
+
+class Fake implements Recognizer {
+  static latest: Fake
+  static available = async () => "available"
+  lang = ""
+  processLocally = false
+  onresult: Recognizer["onresult"] = null
+  onerror: Recognizer["onerror"] = null
+  onend: Recognizer["onend"] = null
+  start = vi.fn()
+  abort = vi.fn()
+  constructor() { Fake.latest = this }
+  say(transcript: string) { this.onresult?.({ results: [[{ transcript }]] }) }
+}
+
+describe("voice answers", () => {
+  afterEach(() => { vi.useRealTimers() })
+  it("recognizes only a single answer", () => {
+    expect([" YES. ", "Strong", "No!", "weak", "yes no", "not strong", ""].map(answerOf))
+      .toEqual([true, true, false, false, null, null, null])
+  })
+  it("prefers local recognition, stops listening and waits for undo before counting", async () => {
+    vi.useFakeTimers()
+    const show = vi.fn(), submit = vi.fn()
+    const mic = controller(Fake, show, submit)
+    await mic.start()
+    expect(Fake.latest.processLocally).toBe(true)
+    Fake.latest.say("yes")
+    expect(Fake.latest.abort).toHaveBeenCalledOnce()
+    expect(show).toHaveBeenLastCalledWith("Heard: Yes (Strong)", "Undo")
+    vi.advanceTimersByTime(2999)
+    expect(submit).not.toHaveBeenCalled()
+    vi.advanceTimersByTime(1)
+    expect(submit).toHaveBeenCalledWith(true)
+    mic.dispose()
+  })
+  it("cancels on undo, tab hide or leaving a step, including pending setup", async () => {
+    vi.useFakeTimers()
+    const submit = vi.fn()
+    const mic = controller(Fake, vi.fn(), submit)
+    await mic.start()
+    Fake.latest.say("weak")
+    mic.pause()
+    vi.runAllTimers()
+    await mic.start()
+    Fake.latest.say("no")
+    mic.dispose()
+    vi.runAllTimers()
+    expect(submit).not.toHaveBeenCalled()
+    const next = controller(Fake, vi.fn(), submit)
+    const pending = next.start()
+    next.dispose()
+    await pending
+    expect(Fake.latest.start).not.toHaveBeenCalled()
+  })
+  it("never submits uncertain speech or a failed attempt", async () => {
+    vi.useFakeTimers()
+    const submit = vi.fn()
+    const mic = controller(Fake, vi.fn(), submit)
+    await mic.start()
+    Fake.latest.say("maybe yes")
+    await mic.start()
+    Fake.latest.onerror?.()
+    vi.runAllTimers()
+    expect(submit).not.toHaveBeenCalled()
+    mic.dispose()
+  })
+})

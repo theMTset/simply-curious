@@ -54,3 +54,10 @@ export const hawkinsLevelOf = (title: string): HawkinsMatch | null => {
   const level = byName ?? levels.find((l) => normal(l.emotion) === key)
   return level === undefined ? null : { level, value: parseInt(level.calibration, 10), via: byName ? "level" : "emotion" }
 }
+
+// How long a level's bar is on Home's Map, as a share of the longest
+// (Enlightenment, 700+): its number over 700, never under 3% so the
+// shortest bar still shows.
+export const BAR_TOP = 700
+export const barShare = (level: Level): number =>
+  Math.min(1, Math.max(0.03, parseInt(level.calibration, 10) / BAR_TOP))

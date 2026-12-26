@@ -19,7 +19,17 @@ describe("schema migrations", () => {
       "0011-navigation-sweep-indexes.sql",
       "0012-keep-navigation-runs-by-default.sql",
       "0013-navigation-run-cleanup.sql",
-      "0014-unfinished-runs-unkept.sql"
+      "0014-unfinished-runs-unkept.sql",
+      "0015-reading-entry.sql",
+      "0016-approved-calibrators.sql",
+      "0017-opinion.sql",
+      "0018-writings.sql",
+      "0019-contributions.sql",
+      "0020-contribution-limits.sql",
+      "0021-opinion-pictures.sql",
+      "0022-writings.sql",
+      "0023-oneness-picture-alt.sql",
+      "0024-oneness-new-picture-alt.sql"
     ])
     const db = new DatabaseSync(":memory:")
     db.exec(schema!.sql)
@@ -52,6 +62,13 @@ describe("schema migrations", () => {
     // (0012: on by default, Matt 2026-12-13).
     expect(db.prepare("SELECT show_first_name, show_username, show_location, show_bio, keep_navigation_runs FROM profiles").all())
       .toEqual([{ show_first_name: 1, show_username: 1, show_location: 0, show_bio: 0, keep_navigation_runs: 1 }])
+    // Every reading made before "Enter a number" was guided (0015).
+    expect(db.prepare("SELECT DISTINCT entry FROM readings").all()).toEqual([{ entry: "guided" }])
+    // No earlier reading was made by an approved calibrator (0016), and
+    // nobody is approved or has saved session defaults yet.
+    expect(db.prepare("SELECT DISTINCT calibrator FROM readings").all()).toEqual([{ calibrator: 0 }])
+    expect(db.prepare("SELECT COUNT(*) AS n FROM approved_calibrators").get()).toEqual({ n: 0 })
+    expect(db.prepare("SELECT COUNT(*) AS n FROM session_defaults").get()).toEqual({ n: 0 })
     // No reading holds a sealed member state until a member is read.
     expect(db.prepare("SELECT COUNT(*) AS n FROM readings WHERE member_state IS NOT NULL").get()).toEqual({ n: 0 })
     expect(db.prepare("SELECT id, statement_id, user_id, lo, hi, done, session_id, item_kind, item_ref, signed_in, practice FROM readings ORDER BY id").all())

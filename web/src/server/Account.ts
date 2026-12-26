@@ -4,6 +4,7 @@ import { Api } from "#domain/Api"
 import {
   emptyProfile,
   InvalidProfile,
+  InvalidSessionDefaults,
   NOTIFICATIONS_LIMIT,
   PAST_RUNS_LIMIT,
   profileProblem,
@@ -12,10 +13,12 @@ import {
   UsernameTaken
 } from "#domain/Account"
 import { CurrentUser, Forbidden, sessionSecurity } from "#domain/Auth"
+import { type SessionDefaults, sessionDefaultsProblem } from "#domain/sessionDefaults"
 import { fromOwnOrigin } from "./Auth.ts"
 import { markNoticesRead, memberNotices } from "./calibration/members.ts"
 import { forgetFinishedRuns, forgetRun, pastRuns } from "./calibration/navigation.ts"
-import { Env, first, run } from "./Env.ts"
+import { isApprovedCalibrator } from "./calibrators.ts"
+import { Env, first, isAdmin, run } from "./Env.ts"
 
 interface ProfileRow {
   readonly first_name: string
@@ -92,6 +95,37 @@ const readNotifications = (userId: string) =>
       read: notice.read
     }))
   }))
+
+// The member's own saved session settings, or null until they save some.
+const readSessionDefaults = (userId: string) =>
+  Effect.map(
+    first<{ precision: number; item_count: number; reveal: string; blind: number; animate: number; baseline: number }>(
+      "SELECT precision, item_count, reveal, blind, animate, baseline FROM session_defaults WHERE user_id = ?",
+      userId
+    ),
+    (row): SessionDefaults | null =>
+      row === null
+        ? null
+        : {
+          precision: row.precision,
+          length: row.item_count,
+          reveal: row.reveal === "each" ? "each" : "end",
+          blind: row.blind === 1,
+          animate: row.animate === 1,
+          withBaseline: row.baseline === 1
+        }
+  )
+
+// What the session setup needs of the member: their saved settings, and
+// only their own approval and admin status.
+const readCalibrationSetup = (user: { readonly id: string; readonly email: string }) =>
+  Effect.gen(function*() {
+    return {
+      defaults: yield* readSessionDefaults(user.id),
+      approvedCalibrator: yield* isApprovedCalibrator(user.id),
+      admin: isAdmin(yield* Env, user.email)
+    }
+  })
 
 export const AccountHandlers = HttpApiBuilder.group(
   Api,
@@ -218,6 +252,30 @@ export const AccountHandlers = HttpApiBuilder.group(
           const user = yield* CurrentUser
           yield* markNoticesRead(user.id)
           return yield* readNotifications(user.id)
+        }).pipe(provide))
+      .handle("calibrationSetup", () => Effect.flatMap(CurrentUser, readCalibrationSetup).pipe(provide))
+      .handle("saveSessionDefaults", ({ payload }) =>
+        Effect.gen(function*() {
+          if (!(yield* fromOwnOrigin)) return yield* new Forbidden({ message: "Changes must come from the Simply Curious site." })
+          const user = yield* CurrentUser
+          const problem = sessionDefaultsProblem(payload)
+          if (problem !== null) return yield* new InvalidSessionDefaults({ message: problem })
+          yield* run(
+            `INSERT INTO session_defaults (user_id, precision, item_count, reveal, blind, animate, baseline, updated_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+             ON CONFLICT(user_id) DO UPDATE SET precision = excluded.precision, item_count = excluded.item_count,
+               reveal = excluded.reveal, blind = excluded.blind, animate = excluded.animate, baseline = excluded.baseline,
+               updated_at = excluded.updated_at`,
+            user.id,
+            payload.precision,
+            payload.length,
+            payload.reveal,
+            payload.blind ? 1 : 0,
+            payload.animate ? 1 : 0,
+            payload.withBaseline ? 1 : 0,
+            new Date().toISOString()
+          )
+          return yield* readCalibrationSetup(user)
         }).pipe(provide))
       .handle("signOutEverywhere", () =>
         Effect.gen(function*() {

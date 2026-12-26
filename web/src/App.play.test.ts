@@ -7,6 +7,7 @@ import { Locator, TestHost } from "effect/ui/testing"
 import { ServerHttpClient } from "#testing/ServerHttpClient"
 import { App, NOTICE_DELAY_MS } from "./App.ts"
 import { AppRoute } from "./routes.ts"
+import taxonomy from "./server/catalog/seed/taxonomy.json" with { type: "json" }
 
 // The whole app over the Worker handlers in memory, starting at `url`, with
 // the history kept so the test can read the URL afterwards.
@@ -72,6 +73,50 @@ describe("App archive", () => {
       yield* play.expect(HtmlLocator.role("link", { name: "Awe" })).toHaveAttribute("href", "/archive/page/eb87fb92-b21c-46a8-910c-0171e7edd66a")
       assert.strictEqual(history.entries().at(-1), "/archive/inner-world?q=awe")
       assert.strictEqual(play.root.head().title, "“awe” in Inner World · Simply Curious")
+    }).pipe(Effect.provide(layer))
+  })
+})
+
+describe("App archive entry points", () => {
+  // Matt (2026-12-18): tapping a category on Home has to take you there.
+  it.effect("follows each of Home's category cards to its category page, then on to a subcategory", () => {
+    const { history, layer } = start("/")
+    return Effect.gen(function*() {
+      const play = yield* HtmlPlay.make(App, Router.props(AppRoute))
+      const panel = Locator.className("category-panel")
+      const router = yield* Router.Router
+      for (const category of taxonomy) {
+        const href = `/archive/${category.slug}`
+        yield* play.expect(HtmlLocator.role("link", { name: category.name }).pipe(Locator.inside(panel)))
+          .toHaveAttribute("href", href)
+      }
+      for (const category of taxonomy) {
+        const href = `/archive/${category.slug}`
+        // The browser Router follows a link's click; in memory the test follows it.
+        yield* router.navigate(href)
+        yield* play.expect(HtmlLocator.role("heading", { name: category.name, level: 1 })).toExist()
+        assert.strictEqual(history.entries().at(-1), href)
+        const sub = category.subcategories[0]!
+        yield* play.expect(
+          HtmlLocator.role("link", { name: sub.label }).pipe(Locator.inside(HtmlLocator.role("navigation", { name: "Subcategories" })))
+        ).toHaveAttribute("href", `${href}/${sub.slug}`)
+      }
+      const people = taxonomy.find((c) => c.slug === "people")!
+      const first = people.subcategories[0]!
+      yield* router.navigate(`/archive/people/${first.slug}`)
+      yield* play.expect(HtmlLocator.role("heading", { name: first.label, level: 1 })).toExist()
+    }).pipe(Effect.provide(layer))
+  })
+
+  it.effect("links every card on /archive to its category page", () => {
+    const { layer } = start("/archive")
+    return Effect.gen(function*() {
+      const play = yield* HtmlPlay.make(App, Router.props(AppRoute))
+      const grid = HtmlLocator.role("list", { name: "Categories" })
+      for (const category of taxonomy) {
+        yield* play.expect(HtmlLocator.role("link", { name: category.name }).pipe(Locator.inside(grid)))
+          .toHaveAttribute("href", `/archive/${category.slug}`)
+      }
     }).pipe(Effect.provide(layer))
   })
 })

@@ -1,17 +1,27 @@
 // Cloudflare Worker entry. /api/* goes to the Effect HttpApi; everything else
 // is a static asset (the UI), with single-page fallback set in wrangler.jsonc.
+// A page gets its link preview written into it on the way (shareMeta.ts).
 import { adminEmails, appOrigin } from "./Env.ts"
 import { makeHandler } from "./routes.ts"
-import { emailSender, MAIL_DOMAIN, mailFrom, mailReplyTo } from "./signInEmail.ts"
+import { servePage } from "./shareMeta.ts"
+import { pickMailer } from "./signInEmail.ts"
 
 interface Bindings {
   readonly DB: D1Database
   readonly ASSETS: Fetcher
-  // Optional until iamsimplycurious.com is set up for Email Sending: the
-  // `send_email` binding plus the sender address, which must be on that
-  // domain. Without both (or with MAIL_FROM elsewhere) nothing is emailed
-  // and sign-in says it isn't available yet.
+  // Which sender mails sign-in links: "brevo" or "cloudflare" (a plain
+  // var). Unset means "cloudflare", the behaviour before Brevo was added.
+  // Only the named provider is used; there's no fallback (`pickMailer`).
+  readonly MAIL_PROVIDER?: string
+  // Secret, for MAIL_PROVIDER=brevo: the Brevo API key (see
+  // wrangler.jsonc). Never a var; never logged or returned.
+  readonly BREVO_API_KEY?: string
+  // For MAIL_PROVIDER=cloudflare: the `send_email` binding, optional until
+  // iamsimplycurious.com is onboarded to Email Sending.
   readonly EMAIL?: SendEmail
+  // The sender address, which must be on iamsimplycurious.com, for either
+  // provider. Without the chosen provider's pieces (or with MAIL_FROM
+  // elsewhere) nothing is emailed and sign-in says it isn't available yet.
   readonly MAIL_FROM?: string
   // Optional: where replies to the sign-in email go (a plain ASCII
   // address, any domain). Unset, there's no Reply-To and replies go to
@@ -33,21 +43,7 @@ interface Bindings {
   readonly ADMIN_EMAILS?: string
 }
 
-const mailer = ({ EMAIL, MAIL_FROM, MAIL_REPLY_TO }: Bindings) => {
-  if (EMAIL === undefined) return null
-  const from = mailFrom(MAIL_FROM)
-  if (from === null) {
-    console.error(`Sign-in email is off: MAIL_FROM must be an address on ${MAIL_DOMAIN}.`)
-    return null
-  }
-  // A bad MAIL_REPLY_TO doesn't stop sign-in: the email goes without a
-  // Reply-To, and the log says why.
-  const replyTo = mailReplyTo(MAIL_REPLY_TO)
-  if (replyTo === null && MAIL_REPLY_TO !== undefined && MAIL_REPLY_TO.trim() !== "") {
-    console.error("Sign-in email has no Reply-To: MAIL_REPLY_TO must be one plain ASCII address.")
-  }
-  return emailSender(EMAIL, from, replyTo)
-}
+const mailer = (env: Bindings) => pickMailer(env, (line) => console.error(line))
 
 // ADMIN_EMAILS as addresses. An entry that isn't one plain address (a
 // display name, a semicolon list, a typo) is dropped, and the log says how
@@ -77,7 +73,7 @@ let current: ReturnType<typeof makeHandler> | undefined
 
 export default {
   fetch(request: Request, env: Bindings): Promise<Response> {
-    if (!new URL(request.url).pathname.startsWith("/api/")) return env.ASSETS.fetch(request)
+    if (!new URL(request.url).pathname.startsWith("/api/")) return servePage(request, env.ASSETS, env.DB)
     current ??= makeHandler({
       db: env.DB,
       mail: mailer(env),

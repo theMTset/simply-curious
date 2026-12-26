@@ -1,8 +1,8 @@
 import { Context, Effect, Layer, Random } from "effect"
 import { Base64 } from "effect/encoding"
 import { envelopePng, SEAL_BYTES } from "#domain/envelope"
-import { answer, FIRST_THRESHOLD, nextThreshold, type Range, startRange } from "#domain/narrowing"
-import { type AnswerResult, type Reading, ReadingError, type SessionReveal, type SessionSettings } from "#domain/Reading"
+import { answer, firstProbe, isLevel, nextProbe, type Range, settle, startRange } from "#domain/narrowing"
+import { type AnswerResult, INVALID_LEVEL, type Reading, ReadingError, type SessionReveal, type SessionSettings } from "#domain/Reading"
 import { demoDeck } from "./demoDeck.ts"
 import { ReadingsClient } from "./ReadingsClient.ts"
 
@@ -17,6 +17,9 @@ const reasonFor = (error: unknown): string => {
     case "NothingToCalibrate":
     case "InvalidPrecision":
     case "TooManyReadings":
+    case "SignInToCalibrate":
+    case "InvalidLevel":
+    case "NotACalibrator":
       return tagged.message ?? "The reading couldn't continue."
     default:
       return "The reading couldn't reach the server. Check your connection, then start again."
@@ -29,6 +32,8 @@ const toReadingError = Effect.mapError((error: unknown) => new ReadingError({ re
 // item the server picks. `image` gives a URL for the current step's
 // picture, the sealed envelope (`statement` gives the step's words instead,
 // in not-blind practice only); `answer` records Strong or Weak for it.
+// `enter` finishes it with a number the tester found on their own ("Enter
+// a number"), as its last answer would.
 // `endSession` ends the session and reveals its finished readings: in a
 // session revealed at the end, that's the first the tester sees of them.
 export class Readings extends Context.Service<Readings, {
@@ -38,6 +43,7 @@ export class Readings extends Context.Service<Readings, {
   // Not-blind practice only: the step's statement, shown openly.
   statement(args: { readonly id: string; readonly step: number }): Effect.Effect<string, ReadingError>
   answer(args: { readonly id: string; readonly step: number; readonly strong: boolean }): Effect.Effect<AnswerResult, ReadingError>
+  enter(args: { readonly id: string; readonly step: number; readonly level: number }): Effect.Effect<AnswerResult, ReadingError>
   endSession(args: { readonly session: string }): Effect.Effect<ReadonlyArray<Reading>, ReadingError>
 }>()("readings/Readings") {
   // Real sessions, read on the Worker: blind, and saved to a signed-in
@@ -58,6 +64,7 @@ export class Readings extends Context.Service<Readings, {
           client.readings.statement({ params: { id }, query: { step } }).pipe(Effect.map(({ words }) => words), toReadingError),
         answer: ({ id, step, strong }) =>
           client.readings.answer({ params: { id }, payload: { step, strong } }).pipe(toReadingError),
+        enter: ({ id, level, step }) => client.readings.enter({ params: { id }, payload: { step, level } }).pipe(toReadingError),
         endSession: ({ session }) =>
           client.readings.endSession({ params: { id: session } }).pipe(Effect.map(({ readings }) => readings), toReadingError)
       })
@@ -90,6 +97,14 @@ export class Readings extends Context.Service<Readings, {
         return state === undefined || state.done || state.answered !== step ? Effect.fail(gone) : Effect.succeed(state)
       })
 
+    const finish = (state: State, result: { lo: number; hi: number; answered: number; byHand?: boolean }): AnswerResult => {
+      state.done = true
+      const reading: Reading = { thing: state.thing, reference: null, ...result }
+      const session = sessions.get(state.session)
+      session?.finished.push(reading)
+      return session?.reveal === "end" ? { _tag: "Sealed" } : { _tag: "Finished", reading }
+    }
+
     return Readings.of({
       openSession: ({ precision, reveal }) =>
         Effect.gen(function*() {
@@ -109,7 +124,7 @@ export class Readings extends Context.Service<Readings, {
             thing: demoDeck.items[index]!,
             precision,
             range: startRange,
-            threshold: FIRST_THRESHOLD,
+            threshold: firstProbe(precision),
             above: yield* Random.nextBoolean,
             answered: 0,
             done: false
@@ -124,18 +139,19 @@ export class Readings extends Context.Service<Readings, {
           const state = yield* find(id, step)
           state.range = answer(state.range, state, strong)
           state.answered++
-          const next = nextThreshold(state.range, state.precision)
+          const next = nextProbe({ range: state.range, precision: state.precision, answered: state.answered })
           if (next !== null) {
             state.threshold = next
             state.above = yield* Random.nextBoolean
             return { _tag: "Next", step: state.answered } as const
           }
-          state.done = true
-          const { lo, hi } = state.range
-          const reading = { thing: state.thing, reference: null, lo, hi, answered: state.answered }
-          const session = sessions.get(state.session)
-          session?.finished.push(reading)
-          return session?.reveal === "end" ? { _tag: "Sealed" } as const : { _tag: "Finished", reading } as const
+          return finish(state, { ...settle(state.range), answered: state.answered })
+        }),
+      enter: ({ id, level, step }) =>
+        Effect.gen(function*() {
+          if (!isLevel(level)) return yield* new ReadingError({ reason: INVALID_LEVEL })
+          const state = yield* find(id, step)
+          return finish(state, { lo: level, hi: level, answered: state.answered, byHand: true })
         }),
       endSession: ({ session }) =>
         Effect.suspend(() => {

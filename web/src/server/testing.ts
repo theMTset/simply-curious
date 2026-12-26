@@ -1,7 +1,9 @@
 import { readdirSync, readFileSync } from "node:fs"
 import { DatabaseSync } from "node:sqlite"
 import { readDecks, seedSql } from "../../scripts/seed-statements.mjs"
+import { SESSION_COOKIE } from "#domain/Auth"
 import type { Env } from "./Env.ts"
+import { randomHex, sha256 } from "./tokens.ts"
 
 // Each call waits a macrotask, as a real D1 round trip would, so concurrent
 // requests interleave between queries the way they can in production.
@@ -71,6 +73,7 @@ export const makeTestDb = (options?: { readonly statements?: boolean; readonly s
 export interface SentMail { to: string; subject: string; text: string; html: string }
 
 export interface TestEnvOptions {
+  readonly contributionDemo?: boolean
   // true: a working sender that records each message in `sent`; "fails":
   // one whose every send rejects, echoing the recipient, as a service might.
   readonly mail?: boolean | "fails"
@@ -111,7 +114,7 @@ export const makeTestEnv = (options?: TestEnvOptions): { env: Env["Service"]; se
     }
   }
   const admins = options?.admins ?? []
-  return { env: { db, mail, origin, testLinks, envelopeKey, memberKey, admins, readAsset }, sent, db }
+  return { env: { contributionDemo: options?.contributionDemo === true, db, mail, origin, testLinks, envelopeKey, memberKey, admins, readAsset }, sent, db }
 }
 
 // The Worker handlers over a test D1, with helpers for JSON calls from the
@@ -143,5 +146,19 @@ export const makeTestApi = async (options?: TestEnvOptions) => {
     }
     return verified.headers.get("set-cookie")!.split(";")[0]!
   }
-  return { ...t, call, send, signIn, dispose: h.dispose }
+  // A signed-in member made straight in D1, for tests that need many
+  // (signing in through the API is limited per address). The same as
+  // `signIn` otherwise: an ordinary account, no role or approval.
+  const quickMember = async (email: string): Promise<string> => {
+    const id = randomHex(16)
+    const token = randomHex(32)
+    await t.db.prepare("INSERT INTO users (id, email, created_at) VALUES (?, ?, ?)").bind(id, email.trim().toLowerCase(), new Date().toISOString()).run()
+    await t.db.prepare("INSERT INTO sessions (id_hash, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)")
+      .bind(await sha256(token), id, new Date().toISOString(), new Date(Date.now() + 86400_000).toISOString()).run()
+    if (options?.memberPool === false) {
+      await t.db.prepare("INSERT INTO profiles (user_id, in_pool, keep_navigation_runs, updated_at) VALUES (?, 0, 1, '')").bind(id).run()
+    }
+    return `${SESSION_COOKIE}=${token}`
+  }
+  return { ...t, call, send, signIn, quickMember, dispose: h.dispose }
 }

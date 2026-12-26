@@ -6,18 +6,25 @@ import { afterAll, describe, expect, it } from "vitest"
 import { readDecks } from "../../../scripts/seed-statements.mjs"
 import { makeTestApi } from "../testing.ts"
 import { OFFICIAL, official } from "./engine.ts"
+import { COUNTING_RULE, COUNTING_RULES, type CountingRule, countsSql, countsUnder } from "./rules.ts"
 
 type Answer = { _tag: "Next"; step: number } | { _tag: "Finished" | "Sealed" }
 
 // Topics only: signed-in testers leave the members' pool (members.test.ts).
-const api = await makeTestApi({ statements: true, memberPool: false })
+// Keep topic-specific draws deterministic when the migrations seed Opinion articles.
+const api = await makeTestApi({ statements: true, memberPool: false, seed: "UPDATE opinion_articles SET calibrate = 0;" })
 afterAll(() => api.dispose())
 
 const things = (readDecks() as ReadonlyArray<{ items: ReadonlyArray<{ thing: string }> }>).flatMap((d) => d.items.map((i) => i.thing))
 
 let ip = 0
 const fresh = () => ({ "cf-connecting-ip": `198.51.100.${ip++ % 250}-${ip}` })
-const withCookie = (cookie?: string) => (cookie === undefined ? {} : { cookie })
+// Real calibration needs sign-in (Matt, 2026-12-18): the helpers act as a
+// signed-in tester unless given another cookie, or ANON for a signed-out
+// visitor. Practice is open to both.
+const ANON = ""
+const tester = await api.signIn("tester@practice.example")
+const withCookie = (cookie: string = tester) => (cookie === ANON ? {} : { cookie })
 const open = (settings: Record<string, unknown>, cookie?: string) =>
   api.send("POST", "/api/calibration-sessions", settings, { ...fresh(), ...withCookie(cookie) })
 const base = { mode: "calibration", precision: 100, itemCount: 2, reveal: "each" }
@@ -140,21 +147,61 @@ describe("a failed baseline or a no on permission", () => {
 })
 
 describe("what counts as official", () => {
-  it("agrees in SQL and in code: real, with no failed baseline and no no on permission, NULL tags counting as clear", async () => {
+  it("agrees in SQL and in code: real and signed in, with no failed baseline and no no on permission, NULL tags counting as clear, guided or typed by an approved calibrator", async () => {
     const tags = [null, 0, 1]
-    for (const practice of [0, 1]) {
-      for (const baseline_failed of tags) {
-        for (const permission_no of tags) {
-          const row = await api.db.prepare(
-            `SELECT ${OFFICIAL} AS ok FROM (SELECT ? AS practice, ? AS baseline_failed, ? AS permission_no) r`
-          ).bind(practice, baseline_failed, permission_no).first<{ ok: number }>()
-          const expected = practice === 0 && baseline_failed !== 1 && permission_no !== 1
-          expect({ practice, baseline_failed, permission_no, sql: row!.ok === 1 })
-            .toEqual({ practice, baseline_failed, permission_no, sql: expected })
-          expect(official({ practice, baseline_failed, permission_no })).toBe(expected)
+    for (const user_id of [null, "u1"]) {
+      for (const practice of [0, 1]) {
+        for (const baseline_failed of tags) {
+          for (const permission_no of tags) {
+            for (const entry of ["guided", "hand"]) {
+              for (const calibrator of [0, 1]) {
+                const row = await api.db.prepare(
+                  `SELECT ${OFFICIAL} AS ok FROM (SELECT ? AS user_id, ? AS practice, ? AS baseline_failed, ? AS permission_no,
+                     ? AS entry, ? AS calibrator) r`
+                ).bind(user_id, practice, baseline_failed, permission_no, entry, calibrator).first<{ ok: number }>()
+                // The default rule (Matt, 2026-12-18): guided readings count,
+                // typed-in ones only from an approved calibrator.
+                const expected = user_id !== null && practice === 0 && baseline_failed !== 1 && permission_no !== 1 &&
+                  (entry === "guided" || calibrator === 1)
+                const reading = { user_id, practice, baseline_failed, permission_no, entry, calibrator }
+                expect({ ...reading, sql: row!.ok === 1 }).toEqual({ ...reading, sql: expected })
+                expect(official(reading)).toBe(expected)
+              }
+            }
+          }
         }
       }
     }
+  })
+
+  it("has one counting setting, its default Matt's rule, and each choice agrees in SQL and in code", async () => {
+    expect(COUNTING_RULE).toBe("guided-and-approved-by-hand")
+    const expected: Record<CountingRule, (entry: string, calibrator: number) => boolean> = {
+      "guided-and-approved-by-hand": (entry, calibrator) => entry === "guided" || calibrator === 1,
+      "guided-only": (entry) => entry === "guided",
+      "approved-only": (_, calibrator) => calibrator === 1
+    }
+    for (const rule of COUNTING_RULES) {
+      for (const entry of ["guided", "hand"]) {
+        for (const calibrator of [0, 1]) {
+          const row = await api.db.prepare(`SELECT ${countsSql(rule)} AS ok FROM (SELECT ? AS entry, ? AS calibrator) r`)
+            .bind(entry, calibrator).first<{ ok: number }>()
+          expect({ rule, entry, calibrator, sql: row!.ok === 1 }).toEqual({ rule, entry, calibrator, sql: expected[rule](entry, calibrator) })
+          expect(countsUnder(rule, { entry, calibrator })).toBe(expected[rule](entry, calibrator))
+        }
+      }
+    }
+  })
+
+  it("never counts an anonymous real reading, even one made before sign-in was required", async () => {
+    // Plant an anonymous real session and reading, as older local data has.
+    const id = await start(await openId({ kind: "real" }))
+    const { item_ref } = (await row(id))!
+    await api.db.prepare("UPDATE readings SET user_id = NULL, signed_in = 0 WHERE id = ?").bind(id).run()
+    const before = await countOf("topic", item_ref)
+    // Anyone may answer an ownerless reading; it finishes, but counts nowhere.
+    await finish(id, ANON)
+    expect(await countOf("topic", item_ref)).toBe(before)
   })
 })
 
@@ -162,18 +209,22 @@ describe("signed in or not", () => {
   it("records whether the tester was signed in, on every reading of every kind of session", async () => {
     const ada = await api.signIn("ada@practice.example")
     for (const settings of [{ kind: "practice", blind: true }, { kind: "practice", blind: false }, { kind: "real" }]) {
-      for (const cookie of [ada, undefined]) {
+      // A real session needs sign-in; practice is open to both.
+      for (const cookie of settings.kind === "real" ? [ada] : [ada, ANON]) {
         const session = await openId(settings, cookie)
         const stored = await api.db.prepare("SELECT signed_in, user_id FROM calibration_sessions WHERE id = ?").bind(session)
           .first<{ signed_in: number; user_id: string | null }>()
-        expect(stored!.signed_in).toBe(cookie === undefined ? 0 : 1)
-        expect(stored!.user_id === null).toBe(cookie === undefined)
+        expect(stored!.signed_in).toBe(cookie === ANON ? 0 : 1)
+        expect(stored!.user_id === null).toBe(cookie === ANON)
         for (let i = 0; i < 2; i++) {
           const id = await start(session, cookie)
-          expect((await row(id))!.signed_in).toBe(cookie === undefined ? 0 : 1)
+          expect((await row(id))!.signed_in).toBe(cookie === ANON ? 0 : 1)
           await finish(id, cookie)
         }
       }
     }
+    const refused = await open({ ...base, kind: "real" }, ANON)
+    expect(refused.status).toBe(401)
+    expect(await refused.json()).toMatchObject({ _tag: "SignInToCalibrate" })
   })
 })

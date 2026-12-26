@@ -12,9 +12,9 @@ describe("BlindTest", () => {
   it.effect("runs a reading step by step, then reveals it", () =>
     Effect.gen(function*() {
       const s = yield* Story.make(BlindTestNoDeps, {})
-      s.send(BlindTestMessage.ClickedPrecision({ precision: 25 }))
+      s.send(BlindTestMessage.ClickedPrecision({ precision: 1 }))
         .send(BlindTestMessage.ClickedBegin())
-      assert.deepStrictEqual(s.pending[0]!.command.args, { attempt: 1, precision: 25 })
+      assert.deepStrictEqual(s.pending[0]!.command.args, { attempt: 1, precision: 1 })
       s.resolve(StartReading, BlindTestMessage.SucceededStartReading({ attempt: 1, readingId: "r1" }))
         .resolve(HtmlCommand.Focus, focused)
         .resolve(HtmlCommand.Focus, focused)
@@ -96,13 +96,13 @@ describe("BlindTest", () => {
         .resolve(HtmlCommand.Focus, focused)
         .keepPending(StartReading)
       s.send(BlindTestMessage.ClickedStop()).resolve(HtmlCommand.Focus, focused)
-      s.send(BlindTestMessage.ClickedPrecision({ precision: 25 }))
+      s.send(BlindTestMessage.ClickedPrecision({ precision: 1 }))
         .send(BlindTestMessage.ClickedBegin())
         .resolve(HtmlCommand.Focus, focused)
         .keepPending(StartReading)
       assert.deepStrictEqual(s.pending.map((p) => p.command.args), [
         { attempt: 1, precision: 100 },
-        { attempt: 2, precision: 25 }
+        { attempt: 2, precision: 1 }
       ])
       // The first start (Within 100) lands first: it is not this reading.
       s.resolve(StartReading, BlindTestMessage.SucceededStartReading({ attempt: 1, readingId: "old" }))

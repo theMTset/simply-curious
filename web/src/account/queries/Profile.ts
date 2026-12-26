@@ -150,3 +150,26 @@ export class DeleteNavigationRun extends UiHttpApi.CommandService<DeleteNavigati
   endpoint: "deleteNavigationRun",
   invalidates: () => [PastNavigationRunsTag]
 }) {}
+
+export const CalibrationSetupTag = Query.Tag("calibrationSetup")
+
+// What the session setup needs of the signed-in member: their saved
+// default settings, and whether they themselves may type a number (an
+// approved calibrator) or are a site admin. Nothing about anyone else.
+export class CalibrationSetup extends UiHttpApi.QueryService<CalibrationSetup>()("account/CalibrationSetup", {
+  api: AccountApi,
+  client: AccountClient,
+  group: "account",
+  endpoint: "calibrationSetup",
+  staleTime: "1 minute",
+  tags: [CalibrationSetupTag, SessionTag]
+}) {}
+
+// Saves the member's own default session settings.
+export class SaveSessionDefaults extends UiHttpApi.CommandService<SaveSessionDefaults>()("account/SaveSessionDefaults", {
+  api: AccountApi,
+  client: AccountClient,
+  group: "account",
+  endpoint: "saveSessionDefaults",
+  invalidates: () => [CalibrationSetupTag]
+}) {}

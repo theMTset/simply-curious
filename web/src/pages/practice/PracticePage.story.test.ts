@@ -6,6 +6,9 @@ import { Story } from "effect/ui/testing"
 import { baselineItems } from "#domain/practice"
 import { isMemberReading, type Reading } from "#domain/Reading"
 import { RefreshReadings } from "#readings/queries/MyReadings"
+import { SaveSessionDefaults } from "#account/queries/Profile"
+import { EXACT } from "#domain/narrowing"
+import { type SessionDefaults, SITE_SESSION_DEFAULTS } from "#domain/sessionDefaults"
 import { EndSession, OpenSession, PracticeMessage, PracticePageNoDeps } from "./PracticePage.ts"
 
 const focused = { found: true }
@@ -14,7 +17,36 @@ const wrong = baselineItems.map((item, i) => (i === 0 ? (item.expected === "stro
 const reading = (thing: string): Reading => ({ thing, reference: "200", lo: 175, hi: 225, answered: 5 })
 const thingOf = (r: Reading) => (isMemberReading(r) ? "a member" : r.thing)
 
+const saved: SessionDefaults = { precision: 100, length: 5, reveal: "each", blind: false, animate: false, withBaseline: false }
+
 describe("PracticePage", () => {
+  it.effect("starts at exact, takes the member's saved defaults until they change the setup, and saves the setup as their default", () =>
+    Effect.gen(function*() {
+      const s = yield* Story.make(PracticePageNoDeps, { kind: "practice" })
+      // Exact by default (Matt, 2026-12-18), with the site's other settings.
+      assert.deepInclude(s.model, SITE_SESSION_DEFAULTS)
+      assert.strictEqual(s.model.precision, EXACT)
+      // The member's saved defaults arrive and apply.
+      s.send(PracticeMessage.LoadedDefaults({ defaults: saved }))
+      assert.deepInclude(s.model, saved)
+      // Once the tester changes something, a late arrival doesn't undo it.
+      s.send(PracticeMessage.ClickedPrecision({ precision: 10 }))
+        .send(PracticeMessage.LoadedDefaults({ defaults: { ...saved, length: 1 } }))
+      assert.deepInclude(s.model, { precision: 10, length: 5 })
+      // Saving sends the setup as it stands, once.
+      s.send(PracticeMessage.ClickedSaveDefaults())
+        .keepPending(SaveSessionDefaults)
+        .send(PracticeMessage.ClickedSaveDefaults())
+        .expectExact(SaveSessionDefaults)
+      assert.deepStrictEqual(s.pending[0]!.command.args, { payload: { ...saved, precision: 10 } })
+      assert.strictEqual(s.model.defaultsStatus, "saving")
+      s.resolve(SaveSessionDefaults, { defaults: null, approvedCalibrator: false, admin: false })
+      assert.strictEqual(s.model.defaultsStatus, "saved")
+      // A new change means the shown setup is no longer the saved one.
+      s.send(PracticeMessage.ClickedLength({ length: 3 }))
+      assert.strictEqual(s.model.defaultsStatus, "idle")
+    }))
+
   it.effect("runs a session: baseline, permission, readings, then the reveal", () =>
     Effect.gen(function*() {
       const s = yield* Story.make(PracticePageNoDeps, { kind: "practice" })
@@ -39,7 +71,7 @@ describe("PracticePage", () => {
       assert.strictEqual(s.model.permission, "weak")
       assert.deepStrictEqual(s.pending[0]!.command.args, {
         session: 1,
-        settings: { kind: "practice", mode: "calibration", precision: 50, itemCount: 3, reveal: "end", blind: true, baseline: "passed", permission: "weak" }
+        settings: { kind: "practice", mode: "calibration", precision: 1, itemCount: 3, reveal: "end", blind: true, baseline: "passed", permission: "weak" }
       })
       s.resolve(OpenSession, PracticeMessage.SucceededOpenSession({ session: 1, id: "s1" }))
       assert.deepStrictEqual(s.model.phase, { _tag: "Reading", index: 0 })
@@ -91,7 +123,7 @@ describe("PracticePage", () => {
       assert.isFalse(s.model.animate)
       assert.deepStrictEqual(s.pending[0]!.command.args, {
         session: 1,
-        settings: { kind: "practice", mode: "calibration", precision: 50, itemCount: 1, reveal: "each", blind: true, baseline: "skipped", permission: "strong" }
+        settings: { kind: "practice", mode: "calibration", precision: 1, itemCount: 1, reveal: "each", blind: true, baseline: "skipped", permission: "strong" }
       })
       s.resolve(OpenSession, PracticeMessage.SucceededOpenSession({ session: 1, id: "s1" }))
         .send(PracticeMessage.FinishedReading({ index: 0, reading: reading("one") }))
@@ -119,7 +151,7 @@ describe("PracticePage", () => {
         settings: {
           kind: "real",
           mode: "calibration",
-          precision: 50,
+          precision: 1,
           itemCount: 1,
           reveal: "end",
           blind: true,
@@ -144,7 +176,7 @@ describe("PracticePage", () => {
       // A real session is always blind.
       s.send(PracticeMessage.ClickedBlind({ blind: false }))
       assert.isTrue(s.model.blind)
-      s.send(PracticeMessage.ClickedPrecision({ precision: 25 }))
+      s.send(PracticeMessage.ClickedPrecision({ precision: 100 }))
         .send(PracticeMessage.ClickedLength({ length: 1 }))
         .send(PracticeMessage.ToggledBaseline())
         .send(PracticeMessage.ClickedBegin())
@@ -153,7 +185,7 @@ describe("PracticePage", () => {
       // A session names no deck or item: the server picks from the catalog.
       assert.deepStrictEqual(s.pending[0]!.command.args, {
         session: 1,
-        settings: { kind: "real", mode: "calibration", precision: 25, itemCount: 1, reveal: "end", blind: true, baseline: "skipped", permission: "strong" }
+        settings: { kind: "real", mode: "calibration", precision: 100, itemCount: 1, reveal: "end", blind: true, baseline: "skipped", permission: "strong" }
       })
       s.resolve(OpenSession, PracticeMessage.FailedOpenSession({ session: 1, reason: "Offline" }))
         .resolve(HtmlCommand.Focus, focused)
@@ -217,7 +249,7 @@ describe("PracticePage", () => {
         .send(PracticeMessage.ClickedPermissionAnswer({ response: "strong" }))
       assert.deepStrictEqual(s.pending[0]!.command.args, {
         session: 1,
-        settings: { kind: "practice", mode: "calibration", precision: 50, itemCount: 1, reveal: "end", blind: true, baseline: "skipped", permission: "strong" }
+        settings: { kind: "practice", mode: "calibration", precision: 1, itemCount: 1, reveal: "end", blind: true, baseline: "skipped", permission: "strong" }
       })
       s.resolve(OpenSession, PracticeMessage.SucceededOpenSession({ session: 1, id: "s1" }))
     }))
@@ -238,7 +270,7 @@ describe("PracticePage", () => {
         settings: {
           kind: "real",
           mode: "calibration",
-          precision: 50,
+          precision: 1,
           itemCount: 1,
           reveal: "end",
           blind: true,
@@ -265,7 +297,7 @@ describe("PracticePage", () => {
         settings: {
           kind: "practice",
           mode: "calibration",
-          precision: 50,
+          precision: 1,
           itemCount: 1,
           reveal: "end",
           blind: false,

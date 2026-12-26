@@ -3,11 +3,14 @@ import {
   chooseSides,
   choosePreset,
   describeRings,
+  faceCount,
+  faceCountText,
   faces,
   gcd,
   initialRings,
   isPresetChosen,
   isSideChosen,
+  presets,
   readout,
   type Rings,
   setTwist,
@@ -25,6 +28,25 @@ describe("faces", () => {
     expect(faces(ring(4, 2))).toBe(2)
     expect(faces(ring(6, 0))).toBe(6)
     expect(faces(ring(6, 6))).toBe(6)
+  })
+})
+
+describe("the face count shown full screen", () => {
+  it("is one plain count: faces, pieces once cut, and one face for the circle", () => {
+    expect(faceCountText(ring(4, 3))).toBe("1 face")
+    expect(faceCountText(ring(6, 2))).toBe("2 faces")
+    expect(faceCountText(ring(6, 4, true))).toBe("2 pieces")
+    expect(faceCountText(ring(3, 1, true))).toBe("1 piece")
+    expect(faceCount(chooseSides(initialRings, "∞"))).toEqual({ count: 1, word: "face" })
+  })
+
+  it("starts as the ring most like the logo: four sides, three quarter-turns", () => {
+    expect(initialRings).toMatchObject({ sides: 4, steps: 3, circle: false, cut: false })
+  })
+
+  it("names the circle's presets in words, with the angles for screen readers", () => {
+    expect(presets.map((p) => p.label)).toEqual(["Limit", "None", "Quarter", "Third", "Half", "Golden"])
+    for (const p of presets) expect(p.label).not.toMatch(/\d|°/)
   })
 })
 
@@ -104,13 +126,13 @@ describe("story and description", () => {
 
   it("describes what the drawing shows", () => {
     expect(describeRings(ring(2, 1))).toBe(
-      "A flat strip, twisted 180° before its ends join: its faces merge into 1 face. A pink line runs along one face."
+      "A flat strip, twisted 180° before its ends join: its faces merge into 1 face. A gold line runs along one face."
     )
     expect(describeRings(ring(4, 2, true))).toBe(
       "A ring with a 4-sided cross-section, twisted 180° before its ends join, cut from its center to each face: it comes apart into 2 pieces."
     )
     expect(describeRings(choosePreset(chooseSides(initialRings, "∞"), 120))).toBe(
-      "A round ring, twisted 120° before its ends join. A pink line runs around its surface: it closes after 3 laps."
+      "A round ring, twisted 120° before its ends join. A gold line runs around its surface: it closes after 3 laps."
     )
   })
 })

@@ -38,7 +38,7 @@ layer(TestHost.layer(), { buildPerTest: true })("BlindTest with the demo deck", 
   it.effect("shows the same envelope picture at every step", () =>
     Effect.gen(function*() {
       const play = yield* HtmlPlay.make(BlindTest, {})
-      yield* play.click(HtmlLocator.role("button", { name: "Within 25" }))
+      yield* play.click(HtmlLocator.role("button", { name: "Exact" }))
       yield* play.click("Begin a blind reading")
       const sources = new Set<string>()
       for (let step = 0; step < 3; step++) {

@@ -46,6 +46,8 @@ describe("ArchivePage", () => {
         .expect(Locator.text("2 topics · 2 subcategories")).toExist()
         .expect(Locator.text("1 topic · 1 subcategory")).toExist()
         .expect(HtmlLocator.role("searchbox", { name: "Find a topic in the archive" })).toHaveValue("")
+        // Each category card leads with its line icon, decorative.
+        .expect(Locator.and(Locator.className("category-icon"), Locator.attr("aria-hidden", "true"))).toHaveCount(2)
     }))
 
   it.effect("shows a category's subcategories and its topics, marking the ones with articles", () =>

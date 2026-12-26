@@ -2,7 +2,10 @@
 // keep working. Returns null when the hash is not an old route.
 const aliases: Record<string, string> = {
   "home": "/",
-  "iching": "/i-ching",
+  "iching": "/archive/featured/i-ching",
+  "i-ching": "/archive/featured/i-ching",
+  "mobius": "/archive/featured/mobius",
+  "conversations": "/talk-with-matt",
   "dashboard/admin": "/dashboard"
 }
 

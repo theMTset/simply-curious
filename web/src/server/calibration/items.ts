@@ -14,9 +14,10 @@ import { findTopic, topics } from "../catalog/catalog.ts"
 import { all, type Env, first } from "../Env.ts"
 import { descriptionsNeedingReadings, revealDescription, wordDescription } from "./descriptions.ts"
 import { MEMBER_REVEALED, wordMember } from "./members.ts"
+import { revealEdit, revealOpinion, wordEdit, wordOpinion } from "./opinions.ts"
 import { revealProposal, wordProposal } from "./proposals.ts"
 
-export type ItemKind = "practice" | "topic" | "description" | "member" | "proposal"
+export type ItemKind = "practice" | "topic" | "description" | "member" | "proposal" | "opinion" | "opinion_edit"
 
 // An item as a reading holds it. `ref` is the statement id for a practice
 // item and the catalog id for a topic. `statementId` is set for practice
@@ -86,7 +87,11 @@ export const itemKinds: Record<ItemKind, ItemKindSpec> = {
   },
   // A thread proposal: "“{statement}” calibrates above 200. (proposal
   // <id>)". Revealed by its statement only once it has opened.
-  proposal: { word: wordProposal, reveal: revealProposal }
+  proposal: { word: wordProposal, reveal: revealProposal },
+  // An opinion article its author chose to calibrate, and a proposed edit
+  // of one (opinions.ts).
+  opinion: { word: wordOpinion, reveal: revealOpinion },
+  opinion_edit: { word: wordEdit, reveal: revealEdit }
 }
 
 // Kinds whose readings stay with their thread: never in item_stats (so

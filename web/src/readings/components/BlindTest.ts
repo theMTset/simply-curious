@@ -3,10 +3,11 @@
 // The tester answers Strong or Weak; the words arrive only once the reading
 // is finished, coming out of the envelope (an animation the tester can turn
 // off, and reduced motion skips).
+import { VoiceAnswers } from "../VoiceAnswers.ts"
 import { Effect, Layer, Schema } from "effect"
 import { Command, Component, UiSchema } from "effect/ui"
 import { Html, HtmlCommand } from "effect/ui/html"
-import { PRECISIONS } from "#domain/narrowing"
+import { DEFAULT_PRECISION, PRECISIONS, precisionLabel, rangeWords } from "#domain/narrowing"
 import { AnswerResult, isMemberReading, LevelReading } from "#domain/Reading"
 import { Readings } from "../services/Readings.ts"
 import { ENVELOPE_ALT, EnvelopeReveal } from "./EnvelopeReveal.ts"
@@ -120,7 +121,7 @@ export const BlindTestNoDeps = Html.component({
   model: BlindTestModel,
   message: BlindTestMessage
 }).make({
-  init: () => ({ precision: 50, animate: true, attempt: 0, phase: BlindTestPhase.Setup(), log: [] }),
+  init: () => ({ precision: DEFAULT_PRECISION, animate: true, attempt: 0, phase: BlindTestPhase.Setup(), log: [] }),
   update: ($, message) => {
     const start = () => {
       const attempt = $.model.attempt + 1
@@ -243,7 +244,7 @@ const SetupView = (h: H, model: BlindTestModel) =>
           .class(p === model.precision ? "pill is-on" : "pill")
           .attr("aria-pressed", p === model.precision ? "true" : "false")
           .on("click", BlindTestMessage.ClickedPrecision({ precision: p }))
-          .children(`Within ${p}`)
+          .children(precisionLabel(p))
       )
     ),
     h.label.class("practice-check").children(
@@ -272,6 +273,7 @@ const TestingView = (h: H, t: { readonly readingId: string; readonly step: numbe
         })
     ),
     h.p.class("tester-note").children("Hold this envelope and what it holds in your awareness, and test. Then record what you felt."),
+    !waiting && VoiceAnswers(h, t.step, BlindTestMessage.ClickedStrong(), BlindTestMessage.ClickedWeak()),
     h.div.class("answer-row").children(
       h.button.class("answer strong").attr("aria-disabled", waiting ? "true" : "false")
         .on("click", BlindTestMessage.ClickedStrong()).children("Strong"),
@@ -288,7 +290,7 @@ const RevealedView = (h: H, r: LevelReading, animate: boolean) =>
     h.p.class("tester-label").children("Now the envelope opens. You tested:"),
     EnvelopeReveal(h, { thing: r.thing, animate }),
     h.p.class("reveal-ref").children(r.reference === null ? "No reference level for this one." : `Hawkins' published level: ${r.reference}`),
-    h.p.class("result").children("Your blind reading: ", h.strong(`above ${r.lo}, up to ${r.hi}`), ` · ${r.answered} statements`),
+    h.p.class("result").children("Your blind reading: ", h.strong(rangeWords(r)), ` · ${r.answered} statements`),
     h.div.class("answer-row").children(
       h.button.class("button").on("click", BlindTestMessage.ClickedTestAnother()).children("Test another"),
       h.button.class("link-button").on("click", BlindTestMessage.ClickedChangePrecision()).children("Change precision")
@@ -302,7 +304,7 @@ const LogView = (h: H, log: ReadonlyArray<LevelReading>) =>
       log.map((r, i) =>
         h.li.key(String(i)).children(
           h.strong(r.thing),
-          ` · above ${r.lo}, up to ${r.hi}${r.reference === null ? "" : ` · Hawkins: ${r.reference}`}`
+          ` · ${rangeWords(r)}${r.reference === null ? "" : ` · Hawkins: ${r.reference}`}`
         )
       )
     )

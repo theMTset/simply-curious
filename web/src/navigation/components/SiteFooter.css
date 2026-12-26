@@ -1,0 +1,43 @@
+/* The site footer: navigation/components/SiteFooter.ts. */
+.site-footer { margin-top: var(--space-9); border-top: 1px solid var(--border); color: var(--text-secondary); }
+.site-footer-inner {
+  max-width: calc(var(--width-wide) + 2 * var(--gutter)); margin: 0 auto; padding: var(--space-8) var(--gutter) var(--space-7);
+  display: grid; gap: var(--space-6);
+  grid-template-columns: 1fr;
+}
+/* The large ring mark, centred, with the wordmark under it. */
+.footer-brand { display: flex; justify-content: center; }
+.footer-brand-link {
+  display: inline-flex; flex-direction: column; align-items: center; gap: var(--space-3);
+  color: var(--text-primary); text-decoration: none; border-radius: var(--radius-md); padding: var(--space-2) var(--space-4);
+}
+.footer-brand-mark {
+  width: 4.5rem; height: 4.5rem; flex: none; background-color: var(--mark-color);
+  -webkit-mask: url(/logo/sc-logo-mark-thick.svg) center / contain no-repeat; mask: url(/logo/sc-logo-mark-thick.svg) center / contain no-repeat;
+}
+.footer-brand-word { font: 500 var(--text-xl)/1 var(--font-display); letter-spacing: .01em; white-space: nowrap; }
+.footer-brand-link:hover { text-decoration: none; }
+.footer-brand-link:hover .footer-brand-word { color: var(--mark-color); }
+.footer-nav { display: grid; gap: var(--space-6) var(--space-5); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.footer-label {
+  margin: 0 0 var(--space-2); color: var(--text-primary);
+  font-size: var(--text-xs); font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+}
+.footer-list { list-style: none; margin: 0; padding: 0; }
+.footer-link {
+  display: inline-flex; align-items: center; min-height: 2.75rem;
+  color: var(--text-secondary); font-size: var(--text-sm); text-decoration: none;
+}
+a.footer-link:hover { color: var(--text-primary); text-decoration: underline; text-underline-offset: .2em; }
+.footer-link.is-soon { font-style: italic; }
+.footer-link .nav-panel-blurb { display: none; }
+.footer-note { margin: 0; max-width: var(--width-reading); font-size: var(--text-sm); line-height: 1.6; }
+.footer-year { margin: 0; font-size: var(--text-xs); }
+
+@media (min-width: 640px) {
+  .footer-brand-mark { width: 5.5rem; height: 5.5rem; }
+  .footer-nav { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 1041px) {
+  .footer-nav { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}

@@ -61,6 +61,9 @@ export class SessionAuth extends HttpApiMiddleware.Service<SessionAuth, { provid
 export const MeInfo = Schema.Struct({ email: Schema.NullOr(Schema.String), readings: Schema.Int })
 export type MeInfo = typeof MeInfo.Type
 
+export const SignInStatus = Schema.Struct({ available: Schema.Boolean })
+export type SignInStatus = typeof SignInStatus.Type
+
 export const AuthGroup = HttpApiGroup.make("auth").add(
   HttpApiEndpoint.post("requestLink", "/auth/request", {
     payload: Schema.Struct({ email: Schema.String }),
@@ -80,6 +83,9 @@ export const AuthGroup = HttpApiGroup.make("auth").add(
     success: HttpApiSchema.NoContent
   }),
   HttpApiEndpoint.get("me", "/auth/me", { success: MeInfo }),
+  // Whether email sign-in works here, so the menu can say it opens soon
+  // instead of offering a form that can only fail. Public, and nothing else.
+  HttpApiEndpoint.get("status", "/auth/status", { success: SignInStatus }),
   // No session middleware: signing out with an expired or deleted session
   // must still clear the cookie.
   HttpApiEndpoint.post("signOut", "/auth/signout", {

@@ -22,7 +22,7 @@ export const humanDesignInventory = [
 ] as const
 
 export const constituentSystems = [
-  { name: "I Ching", href: "/i-ching" },
+  { name: "I Ching", href: "/archive/featured/i-ching" },
   { name: "Astrology", href: "/archive/featured/astrology" },
   { name: "Kabbalah", href: "/archive/featured/kabbalah" },
   { name: "Chakra System", href: "/archive/featured/chakra-system" }

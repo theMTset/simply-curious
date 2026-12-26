@@ -68,8 +68,18 @@ export const fromOwnOrigin = Effect.gen(function*() {
 
 const confirmPage = (token: string) =>
   `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><title>Sign in · Simply Curious</title>
-<style>body{margin:0;min-height:100vh;display:grid;place-items:center;font:17px/1.6 system-ui,sans-serif;background:#fbf9f4;color:#1f1b2e}@media(prefers-color-scheme:dark){body{background:#12101f;color:#ece8f7}}main{text-align:center;padding:24px}button{background:#8a6a1f;color:#fff;border:0;border-radius:999px;padding:14px 30px;font:600 1rem system-ui;cursor:pointer}@media(prefers-color-scheme:dark){button{background:#e0b957;color:#12101f}}</style></head>
+<style>@font-face{font-family:Spectral;font-weight:400;font-display:swap;src:url(/fonts/spectral-latin-400-normal.woff2) format("woff2")}@font-face{font-family:Spectral;font-weight:600;font-display:swap;src:url(/fonts/spectral-latin-600-normal.woff2) format("woff2")}body{margin:0;min-height:100vh;display:grid;place-items:center;font:17px/1.6 Spectral,serif;background:#f4f1ec;color:#1f1d1a}@media not all and (prefers-color-scheme:light){body{background:#0f1115;color:#ebe7df}}main{text-align:center;padding:24px}button{background:#2d4a3e;color:#fff;border:0;border-radius:999px;padding:14px 30px;font:600 1rem Spectral,serif;cursor:pointer}button:focus-visible{outline:2px solid #2d4a3e;outline-offset:2px}@media not all and (prefers-color-scheme:light){button{background:#c9a84c;color:#0f1115}button:focus-visible{outline-color:#5bc4a0}}</style></head>
 <body><main><p>Sign in to Simply Curious?</p><form method="post" action="/api/auth/verify"><input type="hidden" name="token" value="${token}"><button>Sign in</button></form></main></body></html>`
+
+// Whether a link request can succeed: a configured origin, and a mailer or,
+// in local development only, test links (`testLinksAllowed`).
+export const signInAvailable = (env: Env["Service"], requestUrl: string | null): boolean =>
+  env.origin !== null && (env.mail !== null || testLinksAllowed(env, requestUrl))
+
+// The request's own URL (absolute under Workers), not one rebuilt from the
+// Host header.
+const ownUrl = Effect.map(HttpServerRequest.HttpServerRequest, (request) =>
+  URL.canParse(request.originalUrl) ? request.originalUrl : null)
 
 export const AuthHandlers = HttpApiBuilder.group(
   Api,
@@ -95,7 +105,7 @@ export const AuthHandlers = HttpApiBuilder.group(
           // APP_ORIGIN and a request that arrived on localhost).
           const origin = env.origin
           const testMode = env.mail === null
-          if (origin === null || (testMode && !testLinksAllowed(env, requestUrl))) {
+          if (origin === null || !signInAvailable(env, requestUrl)) {
             return yield* new SignInUnavailable({ message: "Email sign-in isn't available yet." })
           }
           const email = payload.email.trim().toLowerCase()
@@ -234,6 +244,10 @@ export const AuthHandlers = HttpApiBuilder.group(
             user.id
           )
           return { email: user.email, readings: row?.n ?? 0 }
+        }).pipe(provide))
+      .handle("status", () =>
+        Effect.gen(function*() {
+          return { available: signInAvailable(yield* Env, yield* ownUrl) }
         }).pipe(provide))
       .handle("signOut", () =>
         Effect.gen(function*() {

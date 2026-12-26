@@ -1,0 +1,10 @@
+/* The Human Design Discovery Engine coming soon page, on the site's tokens. */
+.discovery { overflow-wrap: anywhere; }
+.discovery p, .discovery li { line-height: 1.7; }
+.discovery-kinds { margin: var(--space-4) 0; padding-left: var(--space-5); }
+.discovery-kinds li + li { margin-top: var(--space-2); }
+.discovery-help {
+  margin-top: var(--space-6); padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--border); border-left: 4px solid var(--gold); border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+}

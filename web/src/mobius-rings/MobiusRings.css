@@ -1,51 +1,237 @@
-/* The Twisted Polygon Rings, from
-   reference/blind-test-landing/public/mobius.html (deleted in phase 6; see git history): a geometry plate on a deep sea ground, sky and white ink, a signal pink trace. The
-   plate keeps its own colors in both themes. On a small screen the options
-   fold away under a toggle. */
-.mobius { --m-bg: #0a2540; --m-ink: #ffffff; --m-sky: #8fd3ff; --m-pink: #ff5c8a; --m-line: rgba(143, 211, 255, .22); --m-soft: rgba(255, 255, 255, .7);
-  margin: 2rem 0; background: var(--m-bg); color: var(--m-ink); border-radius: 1rem; overflow: hidden; font: 16px/1.55 "Hanken Grotesk", system-ui, sans-serif; color-scheme: dark; }
+/* The Twisted Polygon Rings (MobiusRings.ts). Tokens only. Inline, on a page,
+   the ring is display only, in a frame whose size is fixed before anything
+   loads (no layout shift), with "Tap here" in its middle; the whole frame is
+   one button. Full screen, it takes the opening animation's transition
+   language (StarAnimation.css): one curve, --dur-fade for the fade,
+   --dur-crossfade with reduced motion, controls that come in once the
+   camera has moved. */
+.mobius { margin: var(--space-6) 0; }
 .mobius *, .mobius *::before, .mobius *::after { box-sizing: border-box; min-width: 0; }
 .mobius p { margin: 0; }
 
-/* The canvas takes touch gestures (three.js sets that). On a phone the stage
-   is kept shorter, so there is page to swipe around it. */
-.mobius-stage { position: relative; height: min(62vh, 640px); min-height: 340px; }
-.mobius-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; outline: none; }
-.mobius-stage canvas:focus-visible { outline: 2px solid var(--m-pink); outline-offset: -4px; }
-.mobius-read { position: absolute; left: max(4%, 16px); top: 10px; pointer-events: none; }
-.mobius-big { font-size: clamp(32px, 7vw, 52px); font-weight: 600; line-height: 1.05; color: var(--m-sky); }
-.mobius-sub { font-size: 14px; color: var(--m-soft); font-variant-numeric: tabular-nums; }
-.mobius-hint { position: absolute; right: max(4%, 16px); top: 14px; max-width: 18rem; font-size: 13px; color: var(--m-soft); pointer-events: none; text-align: right; }
-.mobius-loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--m-soft); pointer-events: none; }
-.mobius-fallback { position: absolute; inset: 0; display: grid; place-items: center; padding: 6rem 1.5rem 3rem; color: var(--m-soft); text-align: center; }
-.mobius-cap { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); width: min(92%, 560px); background: rgba(10, 37, 64, .82); border: 1px solid var(--m-line); border-radius: 12px; padding: 10px 14px; font-size: 15px; text-align: center; pointer-events: none; opacity: 0; transition: opacity .4s; }
-.mobius-cap.on { opacity: 1; }
-@media (max-width: 600px) { .mobius-hint { top: auto; bottom: 6px; right: 12px; } .mobius-cap { bottom: 64px; } }
-
-.mobius-controls { max-width: 720px; margin: 0 auto; padding: 18px max(4%, 16px) 32px; }
-.mobius-options { display: grid; gap: 18px; }
-.mobius .mobius-toggle { display: none; width: 100%; justify-content: space-between; align-items: center; gap: 10px; background: none; border: 0; border-radius: 0; min-height: 56px; padding: 0; font-weight: 600; text-align: left; }
-.mobius .mobius-toggle:hover { background: none; }
-.mobius-toggle-label { display: flex; gap: 6px; align-items: center; color: var(--m-sky); font-weight: 400; }
-.mobius-chev { color: var(--m-sky); }
-.mobius-controls.open .mobius-chev { transform: rotate(180deg); }
-@media (prefers-reduced-motion: no-preference) { .mobius-chev { transition: transform .25s; } }
-@media (max-width: 700px) {
-  .mobius-stage { height: min(60vh, 460px); min-height: 300px; }
-  .mobius-controls { padding: 0 16px 10px; border-top: 1px solid var(--m-line); background: #0d2d4d; }
-  .mobius .mobius-toggle { display: flex; }
-  .mobius-options { display: none; padding: 6px 2px 14px; }
-  .mobius-controls.open .mobius-options { display: grid; }
+/* ---- Inline: display only ---- */
+.mobius-stage {
+  position: relative; overflow: hidden;
+  width: 100%; aspect-ratio: 4 / 3; max-height: calc(var(--stable-lvh, 100lvh) * .7); min-height: 280px;
+  border: 1px solid var(--border); border-radius: var(--radius-md);
+  background: radial-gradient(ellipse at 50% 45%, var(--bg-surface) 0%, var(--bg-elevated) 100%);
 }
-.mobius .mobius-label { font-size: 14px; color: var(--m-soft); margin-bottom: 6px; display: flex; justify-content: space-between; gap: 8px; }
-.mobius-label b { color: var(--m-ink); font-weight: 600; white-space: nowrap; }
-.mobius-row { display: flex; flex-wrap: wrap; gap: 6px; }
-.mobius button { font: inherit; font-size: 16px; min-height: 44px; min-width: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--m-line); background: rgba(143, 211, 255, .08); color: var(--m-ink); cursor: pointer; }
-.mobius button:hover { background: rgba(143, 211, 255, .16); }
-.mobius button[aria-pressed="true"] { background: var(--m-sky); color: #0a2540; border-color: var(--m-sky); font-weight: 600; }
-.mobius button:focus-visible, .mobius input:focus-visible, .mobius select:focus-visible { outline: 2px solid var(--m-pink); outline-offset: 2px; }
-.mobius button.go { background: var(--m-pink); border-color: var(--m-pink); color: #fff; font-weight: 600; }
-.mobius input[type="range"] { width: 100%; height: 44px; accent-color: var(--m-pink); }
-.mobius select { width: 100%; min-height: 44px; font: inherit; font-size: 16px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--m-line); background: #0e2f50; color: var(--m-ink); margin-top: 6px; }
-.mobius-note { font-size: 15px; color: var(--m-soft); max-width: 62ch; }
-@media (prefers-reduced-motion: reduce) { .mobius *, .mobius *::before, .mobius *::after { animation: none !important; transition: none !important; } }
+@media (max-width: 600px) { .mobius-stage { aspect-ratio: 1; } }
+.mobius-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; outline: none; }
+/* Inline the page scrolls straight past the ring. */
+.mobius-stage .mobius-canvas { touch-action: auto; pointer-events: none; }
+.mobius-fallback { position: absolute; inset: 0; display: grid; place-items: center; padding: var(--space-7) var(--space-5); color: var(--text-secondary); text-align: center; }
+
+/* "Tap here", small and quiet in the ring's middle (Matt, 2026-12-18). */
+.mobius-tap { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+.mobius-tap span {
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--bg-surface) 72%, transparent);
+  color: var(--text-secondary); font-size: var(--text-xs); letter-spacing: .08em; text-transform: uppercase;
+  box-shadow: var(--shadow-sm);
+}
+.mobius-open {
+  position: absolute; inset: 0; width: 100%; height: 100%; padding: 0;
+  border: 0; border-radius: 0; background: transparent; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.mobius-open:hover { background: transparent; }
+.mobius-open:focus-visible { outline: 2px solid var(--focus); outline-offset: -6px; border-radius: var(--radius-md); }
+.mobius-stage:has(.mobius-open:hover) .mobius-tap span { color: var(--text-primary); border-color: var(--gold); }
+
+/* ---- Full screen ---- */
+.mobius-full {
+  position: fixed; inset: 0; z-index: 60;
+  display: flex; flex-direction: column;
+  background: var(--bg); color: var(--text-primary);
+  animation: mobius-in var(--dur-fade) var(--ease) both;
+  font: 400 var(--text-base)/var(--leading-body) var(--font-body);
+}
+.mobius-full[data-closing] { opacity: 0; pointer-events: none; transition: opacity var(--dur-fade) var(--ease); }
+@keyframes mobius-in { from { opacity: 0; } to { opacity: 1; } }
+.mobius-full-stage { position: relative; flex: 1; min-height: 0; }
+.mobius-full-stage .mobius-canvas { touch-action: none; cursor: grab; }
+.mobius-full-stage .mobius-canvas:active { cursor: grabbing; }
+.mobius-full-stage .mobius-canvas:focus-visible { outline: 2px solid var(--focus); outline-offset: -4px; }
+
+/* While it's open the page behind is hidden and doesn't scroll, so focus
+   and screen readers stay with the ring. (Closing, the page shows again
+   under the fade.) */
+html:has(.mobius-full:not([data-closing])) { overflow: hidden; }
+html:has(.mobius-full:not([data-closing])) body { visibility: hidden; }
+.mobius-full { visibility: visible; }
+
+/* The count of faces in the ring's middle: "3 faces", then the word fades
+   and the number settles there, large, light and see-through, never in the
+   way of a drag. It fills the same box as the canvas (also on phones, below),
+   and the ring is drawn at that box's centre, so the number sits on it. */
+.mobius-full-stage .mobius-count {
+  position: absolute; inset: 0; margin: 0; display: grid; place-items: center; pointer-events: none;
+  font: 300 clamp(4.5rem, 16vmin, 9rem)/1 var(--font-display); font-variant-numeric: lining-nums;
+  color: var(--text-primary);
+}
+/* The number and its word sit in one line, centred together; as the word
+   fades it also narrows to nothing, so the number slides into the middle. */
+.mobius-count-num { display: inline-flex; align-items: baseline; opacity: .4; text-shadow: 0 0 .25em var(--bg); }
+.mobius-count-word {
+  display: inline-block; overflow: hidden; white-space: nowrap;
+  max-width: 0; padding-left: 0; opacity: 0;
+  /* Readable while the number is still small (scaled to .45): never under
+     about 15px on screen. */
+  font-size: max(.3em, 2.1rem); font-weight: 500; letter-spacing: .04em;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mobius-count-num { animation: mobius-count-settle 2.4s var(--ease) both; }
+  .mobius-count-word { animation: mobius-count-word 2.4s var(--ease) both; }
+  .mobius-full:not([data-closing]) .mobius-count-num { animation-delay: calc(var(--dur-dolly) * .4); }
+  .mobius-full:not([data-closing]) .mobius-count-word { animation-delay: calc(var(--dur-dolly) * .4); }
+  @keyframes mobius-count-settle {
+    0% { opacity: 0; transform: scale(.45); }
+    12%, 50% { opacity: .95; transform: scale(.45); }
+    100% { opacity: .4; transform: none; }
+  }
+  @keyframes mobius-count-word {
+    0% { opacity: 0; max-width: 8em; padding-left: .3em; }
+    12%, 45% { opacity: 1; max-width: 8em; padding-left: .3em; }
+    70% { opacity: 0; }
+    100% { opacity: 0; max-width: 0; padding-left: 0; }
+  }
+}
+
+/* The round buttons: the star animation's. */
+.mobius-button {
+  display: grid; place-items: center; flex: none;
+  width: 2.75rem; height: 2.75rem; padding: 0;
+  border: 0; border-radius: 50%; background: transparent;
+  color: var(--text-secondary); cursor: pointer;
+}
+.mobius-button:hover { color: var(--text-primary); background: color-mix(in srgb, var(--gold) 14%, transparent); }
+.mobius-button:active { background: color-mix(in srgb, var(--gold) 24%, transparent); }
+.mobius-button[aria-pressed="true"] { color: var(--gold-text); background: color-mix(in srgb, var(--gold) 16%, transparent); }
+.mobius-close { position: absolute; top: calc(var(--visible-top, 0px) + max(var(--space-4), env(safe-area-inset-top))); right: max(var(--gutter), env(safe-area-inset-right)); }
+/* The browser's full screen, beside the close button, when it's on offer. */
+.mobius-expand { position: absolute; top: calc(var(--visible-top, 0px) + max(var(--space-4), env(safe-area-inset-top))); right: calc(max(var(--gutter), env(safe-area-inset-right)) + 2.75rem + var(--space-1)); }
+
+/* The gestures card: small and quiet, low on the screen, off the ring's middle. */
+.mobius-help {
+  position: absolute; left: 50%; bottom: var(--space-4); transform: translateX(-50%);
+  display: flex; align-items: flex-start; gap: var(--space-2);
+  width: min(22rem, calc(100% - 2 * var(--gutter)));
+  padding: var(--space-3) var(--space-2) var(--space-3) var(--space-4);
+  border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--bg-surface) 88%, transparent);
+  box-shadow: var(--shadow-sm);
+  font-size: var(--text-sm); color: var(--text-secondary);
+}
+.mobius-help ul { flex: 1; margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-1); align-self: center; }
+.mobius-help-mouse { display: none !important; }
+@media (hover: hover) and (pointer: fine) {
+  .mobius-help-touch { display: none !important; }
+  .mobius-help-mouse { display: grid !important; }
+}
+.mobius-help-close { width: 2.75rem; height: 2.75rem; }
+
+/* The bar: the star animation's controls, grown to hold every choice. */
+.mobius-bar {
+  display: grid; gap: var(--space-1);
+  /* Wide enough that a desktop shows every number of sides at once. */
+  width: min(45rem, calc(100% - 2 * var(--gutter)));
+  margin: 0 auto max(var(--space-4), env(safe-area-inset-bottom));
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+  border-radius: var(--radius-lg, 1.25rem);
+  background: color-mix(in srgb, var(--bg-surface) 78%, transparent);
+  box-shadow: var(--shadow-sm);
+}
+.mobius-bar-row { display: flex; align-items: center; gap: var(--space-2); }
+.mobius-bar-label { flex: none; width: 3.25rem; color: var(--text-secondary); font-size: var(--text-sm); }
+.mobius-bar-label small { display: block; font-size: var(--text-xs); letter-spacing: .04em; white-space: nowrap; }
+.mobius-side-choices { display: flex; align-items: center; gap: var(--space-1); flex: 1; }
+.mobius-sides-frame { display: flex; align-items: center; flex: 1; }
+.mobius-sides { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; flex: 1; padding: 2px; }
+.mobius-sides::-webkit-scrollbar { display: none; }
+/* While the numbers don't all fit: an arrow at each end (dim at the end with
+   no more), and the numbers fading out where there are more. */
+.mobius-more {
+  display: none; place-items: center; flex: none;
+  width: 1.75rem; height: 2.75rem; padding: 0;
+  border: 0; border-radius: var(--radius-pill); background: transparent;
+  color: var(--gold-text); cursor: pointer; opacity: .25; pointer-events: none;
+}
+.mobius-more:hover { background: color-mix(in srgb, var(--gold) 14%, transparent); }
+.mobius-sides-frame[data-scrolls] .mobius-more { display: grid; }
+.mobius-sides-frame[data-more-back] .is-back, .mobius-sides-frame[data-more-on] .is-on { opacity: 1; pointer-events: auto; }
+.mobius-sides-frame[data-more-back] .mobius-sides { mask-image: linear-gradient(to right, transparent, #000 1.25rem); }
+.mobius-sides-frame[data-more-on] .mobius-sides { mask-image: linear-gradient(to left, transparent, #000 1.25rem); }
+.mobius-sides-frame[data-more-back][data-more-on] .mobius-sides { mask-image: linear-gradient(to right, transparent, #000 1.25rem, #000 calc(100% - 1.25rem), transparent); }
+/* ∞ stands apart from the numbers. */
+.mobius-side-choices > .mobius-chip { border-color: color-mix(in srgb, var(--gold) 60%, transparent); font-size: var(--text-lg); }
+.mobius-chip {
+  flex: none; min-width: 2.75rem; height: 2.75rem; padding: 0 var(--space-2);
+  border: 1px solid transparent; border-radius: var(--radius-pill); background: transparent;
+  color: var(--text-primary); font: 400 var(--text-base)/1 var(--font-body); cursor: pointer;
+}
+.mobius-chip:hover { background: color-mix(in srgb, var(--gold) 14%, transparent); }
+.mobius-chip[aria-pressed="true"] { background: var(--mark-color); color: var(--on-mark); font-weight: 600; }
+.mobius-presets { flex-wrap: wrap; padding-left: calc(3.25rem + var(--space-2)); gap: 2px; }
+.mobius-twist { flex: 1; height: 2.75rem; accent-color: var(--gold); cursor: pointer; background: transparent; }
+.mobius-actions { justify-content: center; gap: var(--space-1); }
+.mobius-split {
+  min-height: 2.75rem; min-width: 7rem; padding: 0 var(--space-5); margin-right: auto;
+  border: 1px solid var(--mark-color); border-radius: var(--radius-pill);
+  background: var(--mark-color); color: var(--on-mark); font: 600 var(--text-base)/1 var(--font-body); cursor: pointer;
+}
+.mobius-split:hover { background: color-mix(in srgb, var(--mark-color) 86%, var(--text-primary)); }
+.mobius-split[aria-pressed="true"] { background: transparent; color: var(--text-primary); }
+/* The circle's empty split place: the bar keeps its size and layout. */
+.mobius-split-space { flex: none; min-height: 2.75rem; min-width: 7rem; margin-right: auto; }
+@media (max-width: 420px) {
+  .mobius-bar { padding: var(--space-1) var(--space-2); }
+  .mobius-bar-label { width: 2.75rem; font-size: var(--text-xs); }
+  .mobius-presets { padding-left: 0; }
+  /* "Sides 2–12" on its own line, so the numbers get the whole row. */
+  .mobius-sides-row { flex-wrap: wrap; row-gap: 0; }
+  .mobius-sides-row .mobius-bar-label { width: 100%; padding-top: var(--space-1); }
+  .mobius-sides-row .mobius-bar-label small { display: inline; margin-left: var(--space-2); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mobius-full:not([data-closing]) .mobius-bar, .mobius-full:not([data-closing]) .mobius-close, .mobius-expand, .mobius-help {
+    animation: mobius-in var(--dur-slow) var(--ease) calc(var(--dur-dolly) * .6) both;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mobius-full { animation-duration: var(--dur-crossfade); animation-timing-function: linear; }
+  .mobius-full[data-closing] { transition: opacity var(--dur-crossfade) linear; }
+}
+
+@media (pointer: coarse) {
+  /* The stage's height plus whatever the toolbar takes: the large viewport,
+     less the bar below the stage (100dvh - 100%). Held, it doesn't change as
+     the toolbar slides (dvh and the stage change together). The count takes
+     the same box, so it stays on the ring's centre with the toolbar shown or
+     hidden, and in the browser's full screen. */
+  .mobius-full-stage .mobius-canvas, .mobius-full-stage .mobius-count {
+    height: calc(var(--stable-lvh, 100lvh) - (100dvh - 100%)); bottom: auto;
+  }
+  /* In the browser's full screen there's no toolbar, and the screen is
+     taller than the held height (the status and navigation bars go too, less
+     than a resize): the same box, centred in the stage, so the ring and its
+     count sit in the stage's middle without the canvas being resized. */
+  .mobius-full:fullscreen .mobius-full-stage :is(.mobius-canvas, .mobius-count) { top: 0; bottom: 0; margin: auto 0; }
+  .mobius-full-stage { overflow: clip; }
+}
+
+/* In the browser's own full screen on a phone, Android can draw its status
+   bar (battery, signal) over the top of the page, and the safe-area inset
+   stays 0 without viewport-fit=cover (Matt, 2026-12-24, Brave on Android:
+   it covered the X). There the top buttons sit below the tallest status
+   bar (about 48px), or the inset if the browser reports a larger one. */
+@media (pointer: coarse) {
+  .mobius-full:fullscreen :is(.mobius-close, .mobius-expand) {
+    top: calc(var(--visible-top, 0px) + max(3.25rem, env(safe-area-inset-top) + var(--space-2)));
+  }
+}

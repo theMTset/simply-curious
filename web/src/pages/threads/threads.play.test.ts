@@ -204,7 +204,7 @@ describe("Threads in the app", () => {
       const has = (locator: Locator.Locator) => () => play.root.query(locator) !== undefined
       yield* waitFor(has(HtmlLocator.role("button", { name: "Ask to join" })))
       assert.isUndefined(play.root.query(Locator.text("Our private notes.")))
-      yield* play.expect(Locator.text("This conversation is shared among its members.", {})).toExist()
+      yield* play.expect(Locator.text("Only members can read this post and its replies.")).toExist()
       yield* play.click(HtmlLocator.role("button", { name: "Ask to join" }))
       yield* waitFor(has(Locator.text("Your request to join is with the conversation's moderators.")))
 

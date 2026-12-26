@@ -82,8 +82,8 @@ export const revealDescription = (ref: string) =>
   }))
 
 // Each description's official readings whose item has been revealed, as the
-// midpoint of each finished range, for the descriptions given. A signed-in
-// member counts once per description (their first reading), so no one
+// midpoint of each finished range, for the descriptions given. Official
+// readings are all signed in (rules.ts). A member counts once per description (their first reading), so no one
 // member can make up a description's readings alone, and not at all while
 // they wrote one of the topic's open descriptions (current or proposed):
 // they have a stake in which one wins.
@@ -91,26 +91,24 @@ const revealedMidpoints = (ids: ReadonlyArray<string>) =>
   Effect.gen(function*() {
     const out = new Map<string, Array<number>>()
     if (ids.length === 0) return out
-    const rows = yield* all<{ ref: string; lo: number; hi: number; user_id: string | null }>(
+    const rows = yield* all<{ ref: string; lo: number; hi: number; user_id: string }>(
       `SELECT r.item_ref AS ref, r.lo AS lo, r.hi AS hi, r.user_id AS user_id
        FROM readings r LEFT JOIN calibration_sessions cs ON cs.id = r.session_id
          JOIN descriptions d ON d.id = r.item_ref
        WHERE r.item_kind = 'description' AND r.done = 1 AND ${OFFICIAL} AND ${REVEALED_NOW}
          AND r.item_ref IN (SELECT value FROM json_each(?))
-         AND (r.user_id IS NULL OR NOT EXISTS (
+         AND NOT EXISTS (
            SELECT 1 FROM descriptions a
            WHERE a.topic_id = d.topic_id AND a.status IN ('current', 'proposed') AND a.author_user_id = r.user_id
-         ))
+         )
        ORDER BY r.finished_at, r.rowid`,
       JSON.stringify(ids)
     )
     const counted = new Set<string>()
     for (const row of rows) {
-      if (row.user_id !== null) {
-        const key = JSON.stringify([row.ref, row.user_id])
-        if (counted.has(key)) continue
-        counted.add(key)
-      }
+      const key = JSON.stringify([row.ref, row.user_id])
+      if (counted.has(key)) continue
+      counted.add(key)
       out.set(row.ref, [...(out.get(row.ref) ?? []), (row.lo + row.hi) / 2])
     }
     return out

@@ -1,0 +1,175 @@
+/* The Möbius featured page: an article in a reading column, like the other
+   featured articles (Article.css's .article-body), with the rings' plate
+   across the wide width. Both themes come from the tokens. */
+.mobius-page { max-width: calc(var(--width-wide) + 2 * var(--gutter)); margin: 0 auto; padding: clamp(var(--space-5), 5vw, var(--space-8)) var(--gutter) var(--space-8); }
+.mobius-page h1 { margin: 0 0 var(--space-4); overflow-wrap: anywhere; }
+.mobius-article { font: 400 var(--text-md)/1.75 var(--font-body); overflow-wrap: anywhere; }
+.mobius-section > :not(.mobius) { max-width: var(--width-reading); }
+.mobius-section h2 { font-size: var(--text-xl); margin: var(--space-7) 0 var(--space-4); }
+.mobius-section:first-child h2 { margin-top: var(--space-5); }
+.mobius-section p { margin: var(--space-4) 0; }
+.mobius-section ol, .mobius-section ul { margin: var(--space-4) 0; padding-left: 1.5em; }
+.mobius-section li { margin-block: var(--space-2); }
+.mobius-section li::marker { color: var(--gold); }
+.mobius-section strong { font-weight: 600; }
+.mobius-section a { color: var(--text-primary); text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: .2em; }
+.mobius-section a:hover { color: var(--mark-color); }
+.mobius-how-to { color: var(--text-secondary); font-size: var(--text-base); }
+@media (max-width: 40rem) { .mobius-article { font-size: var(--text-base); } }
+/* Listen: two native players, the prose column's full width. */
+.mobius-section .mobius-songs { list-style: none; padding: 0; display: grid; gap: var(--space-4); }
+.mobius-section .mobius-song { margin: 0; padding: var(--space-4); background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-md); }
+.mobius-song-title { margin: 0 0 var(--space-3); font-size: var(--text-lg); font-weight: 600; }
+.mobius-song audio { display: block; width: 100%; color-scheme: light; }
+:root[data-theme="dark"] .mobius-song audio { color-scheme: dark; }
+@media not all and (prefers-color-scheme: light) { :root:not([data-theme="light"]) .mobius-song audio { color-scheme: dark; } }
+/* Make one yourself: the making-of animation (MobiusStripAnimation.ts).
+   The resting state below is the last frame (the loop, its tape and marks,
+   scissors at the start of the cut): it is what reduced motion shows.
+   Motion is added only with no-preference. One 16s loop: the cut (0 to
+   22.75%), the strip lifting and resting whole (to 37.5%), its half twist
+   along its whole length (to 51.25%), the loop and tape (53.75 to 65%), the
+   cut along its centre (71.25 to 88.75%). The sheet's scissors follow the
+   strip's outline, x 50 to 350, y 98 to 142. */
+.mobius-section .mobius-make { max-width: min(100%, 420px); margin: var(--space-5) auto; }
+.mobius-make-art { display: block; width: 100%; height: auto; color: var(--text-primary); overflow: visible; }
+.mobius-make-caption { margin-top: var(--space-2); text-align: center; color: var(--text-secondary); font-size: var(--text-base); font-style: italic; }
+.mobius-make-paper { fill: var(--bg-surface); stroke: var(--border); stroke-width: 1; }
+.mobius-make-outline { fill: none; stroke: var(--text-secondary); stroke-width: 1.2; stroke-dasharray: 5 4; }
+.mobius-make-cut { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+.mobius-make-cut-loop { stroke-dashoffset: .7; }
+.mobius-make-turn { fill: none; stroke: var(--gold); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
+/* The paper's marks, as on the printed templates: a dashed line of − down
+   the centre of one face, + (the same dashes, crossed) on the other. */
+.mobius-make-mark { fill: none; stroke: var(--text-secondary); stroke-width: 1.8; stroke-linecap: round; }
+/* The cut-out strip, in pieces that meet exactly (mobiusStrip's
+   twistSegments). Each face carries a hairline of its own colour, so no
+   anti-aliased seam shows between pieces; edges keep their width however
+   far the paper turns. */
+.mobius-make-twist-face { fill: var(--bg-surface); stroke: var(--bg-surface); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.mobius-make-twist-edge { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.mobius-make-twist-cross { opacity: 0; }
+/* Faces are fill only and overlap their neighbours (stripQuads), so no
+   seam shows between them. Shades run from the paper to --make-shade,
+   which the dark theme lifts so the twist still reads. */
+.mobius-make { --make-shade: var(--border); }
+:root[data-theme="dark"] .mobius-make { --make-shade: color-mix(in srgb, var(--border-strong) 45%, var(--bg-surface)); }
+@media not all and (prefers-color-scheme: light) { :root:not([data-theme="light"]) .mobius-make { --make-shade: color-mix(in srgb, var(--border-strong) 45%, var(--bg-surface)); } }
+.mobius-make-face.s0 { fill: var(--bg-surface); }
+.mobius-make-face.s1 { fill: color-mix(in srgb, var(--make-shade) 25%, var(--bg-surface)); }
+.mobius-make-face.s2 { fill: color-mix(in srgb, var(--make-shade) 50%, var(--bg-surface)); }
+.mobius-make-face.s3 { fill: color-mix(in srgb, var(--make-shade) 75%, var(--bg-surface)); }
+.mobius-make-face.s4 { fill: var(--make-shade); }
+.mobius-make-edge { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+.mobius-make-tape { fill: color-mix(in srgb, var(--gold) 30%, transparent); stroke: color-mix(in srgb, var(--gold) 70%, transparent); stroke-width: 1; }
+.mobius-make-blade { fill: currentColor; stroke: currentColor; stroke-width: .6; stroke-linejoin: round; }
+.mobius-make-shank { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+.mobius-make-handle { fill: var(--bg-surface); stroke: var(--gold); stroke-width: 2; }
+.mobius-make-sheet, .mobius-make-flat, .mobius-make-scissors-sheet { opacity: 0; }
+.mobius-make-follow { transform: var(--from); }
+@media (prefers-reduced-motion: no-preference) {
+  .mobius-make-sheet { animation: mobius-make-sheet 16s linear infinite; }
+  .mobius-make-cut-sheet { animation: mobius-make-cut-sheet 16s linear infinite; }
+  .mobius-make-scissors-sheet { animation: mobius-make-scissors-sheet 16s linear infinite; }
+  .mobius-make-flat { animation: mobius-make-flat 16s linear infinite; }
+  .mobius-make-lift { animation: mobius-make-lift 16s var(--ease) infinite; }
+  .mobius-make-turn { animation: mobius-make-turn 16s linear infinite; }
+  .mobius-make-twist-face.mobius-make-twist-a { animation: mobius-make-twist-a 16s linear infinite, mobius-make-twist-shade 16s linear infinite; }
+  .mobius-make-twist-face.mobius-make-twist-b { animation: mobius-make-twist-b 16s linear infinite, mobius-make-twist-shade 16s linear infinite; }
+  .mobius-make-twist-edge.mobius-make-twist-a { animation: mobius-make-twist-a 16s linear infinite; }
+  .mobius-make-twist-edge.mobius-make-twist-b { animation: mobius-make-twist-b 16s linear infinite; }
+  .mobius-make-twist-cross { animation: mobius-make-twist-cross 16s linear infinite; }
+  .mobius-make-loop { transform-box: fill-box; transform-origin: center; animation: mobius-make-loop 16s var(--ease) infinite; }
+  .mobius-make-tape { animation: mobius-make-tape 16s linear infinite; }
+  .mobius-make-cut-loop { animation: mobius-make-cut-loop 16s linear infinite; }
+  .mobius-make-follow { animation: mobius-make-follow 16s linear infinite; }
+  .mobius-make-blade-a { animation: mobius-make-snip-a .35s ease-in-out infinite alternate; }
+  .mobius-make-blade-b { animation: mobius-make-snip-b .35s ease-in-out infinite alternate; }
+}
+/* Paused off screen, in a hidden tab and while the rings are full screen
+   (the page behind is only visibility: hidden), all at once so the loop
+   stays in step; a layer rests while it can't be seen (stripPlayback.ts). */
+.mobius-make[data-paused] *, .mobius-make [data-resting], .mobius-make [data-resting] *, html:has(.mobius-full:not([data-closing])) .mobius-make * { animation-play-state: paused !important; }
+@keyframes mobius-make-sheet { 0% { opacity: 0; } 2.625%, 22.75% { opacity: 1; } 27.125%, 100% { opacity: 0; } }
+@keyframes mobius-make-cut-sheet { 0%, 3.5% { stroke-dashoffset: 1; } 22.75%, 100% { stroke-dashoffset: 0; } }
+@keyframes mobius-make-scissors-sheet {
+  0% { opacity: 0; transform: translate(50px, 98px); }
+  2.625%, 3.5% { opacity: 1; transform: translate(50px, 98px); }
+  11.9% { transform: translate(350px, 98px); }
+  12.075% { transform: translate(350px, 98px) rotate(90deg); }
+  13.125% { transform: translate(350px, 142px) rotate(90deg); }
+  13.3% { transform: translate(350px, 142px) rotate(180deg); }
+  21.525% { transform: translate(50px, 142px) rotate(180deg); }
+  21.7% { transform: translate(50px, 142px) rotate(270deg); }
+  22.75% { opacity: 1; transform: translate(50px, 98px) rotate(270deg); }
+  25.375%, 100% { opacity: 0; transform: translate(50px, 98px) rotate(270deg); }
+}
+@keyframes mobius-make-flat { 0%, 22.7% { opacity: 0; } 22.75%, 53.75% { opacity: 1; } 57.5%, 100% { opacity: 0; } }
+@keyframes mobius-make-lift { 0%, 24.5% { transform: translateY(0); } 29.75%, 100% { transform: translateY(-8px); } }
+@keyframes mobius-make-turn { 0%, 37% { opacity: 0; } 39%, 49% { opacity: 1; } 52%, 100% { opacity: 0; } }
+@keyframes mobius-make-twist-a {
+  0%, 37.5% { transform: skewY(var(--k0)) scaleY(var(--s0)); }
+  38.875% { transform: skewY(var(--k1)) scaleY(var(--s1)); }
+  40.25% { transform: skewY(var(--k2)) scaleY(var(--s2)); }
+  41.625% { transform: skewY(var(--k3)) scaleY(var(--s3)); }
+  43% { transform: skewY(var(--k4)) scaleY(var(--s4)); }
+  44.375% { transform: skewY(var(--k5)) scaleY(var(--s5)); }
+  45.75% { transform: skewY(var(--k6)) scaleY(var(--s6)); }
+  47.125% { transform: skewY(var(--k7)) scaleY(var(--s7)); }
+  48.5% { transform: skewY(var(--k8)) scaleY(var(--s8)); }
+  49.875% { transform: skewY(var(--k9)) scaleY(var(--s9)); }
+  51.25%, 100% { transform: skewY(var(--k10)) scaleY(var(--s10)); }
+}
+@keyframes mobius-make-twist-b {
+  0%, 37.5% { transform: skewY(calc(-1 * var(--k0))) scaleY(var(--t0)); }
+  38.875% { transform: skewY(calc(-1 * var(--k1))) scaleY(var(--t1)); }
+  40.25% { transform: skewY(calc(-1 * var(--k2))) scaleY(var(--t2)); }
+  41.625% { transform: skewY(calc(-1 * var(--k3))) scaleY(var(--t3)); }
+  43% { transform: skewY(calc(-1 * var(--k4))) scaleY(var(--t4)); }
+  44.375% { transform: skewY(calc(-1 * var(--k5))) scaleY(var(--t5)); }
+  45.75% { transform: skewY(calc(-1 * var(--k6))) scaleY(var(--t6)); }
+  47.125% { transform: skewY(calc(-1 * var(--k7))) scaleY(var(--t7)); }
+  48.5% { transform: skewY(calc(-1 * var(--k8))) scaleY(var(--t8)); }
+  49.875% { transform: skewY(calc(-1 * var(--k9))) scaleY(var(--t9)); }
+  51.25%, 100% { transform: skewY(calc(-1 * var(--k10))) scaleY(var(--t10)); }
+}
+@keyframes mobius-make-twist-shade {
+  0%, 37.5% { fill: color-mix(in srgb, var(--make-shade) var(--f0), var(--bg-surface)); stroke: color-mix(in srgb, var(--make-shade) var(--f0), var(--bg-surface)); }
+  38.875% { fill: color-mix(in srgb, var(--make-shade) var(--f1), var(--bg-surface)); stroke: color-mix(in srgb, var(--make-shade) var(--f1), var(--bg-surface)); }
+  40.25% { fill: color-mix(in srgb, var(--make-shade) var(--f2), var(--bg-surface)); stroke: color-mix(in srgb, var(--make-shade) var(--f2), var(--bg-surface)); }
+  41.625% { fill: color-mix(in srgb, var(--make-shade) var(--f3), var(--bg-surface)); stroke: color-mix(in srgb, var(--make-shade) var(--f3), var(--bg-surface)); }
+  43% { fill: color-mix(in srgb, var(--make-shade) var(--f4), var(--bg-surface)); stroke: color-mix(in srgb, var(--make-shade) var(--f4), var(--bg-surface)); }
+  44.375% { fill: color-mix(in srgb, var(--make-shade) var(--f5), var(--bg-surface)); stroke: color-mix(in srgb, var(--make-shade) var(--f5), var(--bg-surface)); }
+  45.75% { fill: color-mix(in srgb, var(--make-shade) var(--f6), var(--bg-surface)); stroke: color-mix(in srgb, var(--make-shade) var(--f6), var(--bg-surface)); }
+  47.125% { fill: color-mix(in srgb, var(--make-shade) var(--f7), var(--bg-surface)); stroke: color-mix(in srgb, var(--make-shade) var(--f7), var(--bg-surface)); }
+  48.5% { fill: color-mix(in srgb, var(--make-shade) var(--f8), var(--bg-surface)); stroke: color-mix(in srgb, var(--make-shade) var(--f8), var(--bg-surface)); }
+  49.875% { fill: color-mix(in srgb, var(--make-shade) var(--f9), var(--bg-surface)); stroke: color-mix(in srgb, var(--make-shade) var(--f9), var(--bg-surface)); }
+  51.25%, 100% { fill: color-mix(in srgb, var(--make-shade) var(--f10), var(--bg-surface)); stroke: color-mix(in srgb, var(--make-shade) var(--f10), var(--bg-surface)); }
+}
+@keyframes mobius-make-twist-cross {
+  0%, 37.5% { transform: scaleY(var(--c0)); opacity: clamp(0, calc(-6 * var(--c0)), 1); }
+  38.875% { transform: scaleY(var(--c1)); opacity: clamp(0, calc(-6 * var(--c1)), 1); }
+  40.25% { transform: scaleY(var(--c2)); opacity: clamp(0, calc(-6 * var(--c2)), 1); }
+  41.625% { transform: scaleY(var(--c3)); opacity: clamp(0, calc(-6 * var(--c3)), 1); }
+  43% { transform: scaleY(var(--c4)); opacity: clamp(0, calc(-6 * var(--c4)), 1); }
+  44.375% { transform: scaleY(var(--c5)); opacity: clamp(0, calc(-6 * var(--c5)), 1); }
+  45.75% { transform: scaleY(var(--c6)); opacity: clamp(0, calc(-6 * var(--c6)), 1); }
+  47.125% { transform: scaleY(var(--c7)); opacity: clamp(0, calc(-6 * var(--c7)), 1); }
+  48.5% { transform: scaleY(var(--c8)); opacity: clamp(0, calc(-6 * var(--c8)), 1); }
+  49.875% { transform: scaleY(var(--c9)); opacity: clamp(0, calc(-6 * var(--c9)), 1); }
+  51.25%, 100% { transform: scaleY(var(--c10)); opacity: clamp(0, calc(-6 * var(--c10)), 1); }
+}
+@keyframes mobius-make-loop { 0%, 53.75% { opacity: 0; transform: scale(.92); } 58.75%, 93.75% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1); } }
+@keyframes mobius-make-tape { 0%, 60% { opacity: 0; } 65%, 100% { opacity: 1; } }
+@keyframes mobius-make-cut-loop { 0%, 73.75% { stroke-dashoffset: 1; } 88.75%, 100% { stroke-dashoffset: 0; } }
+@keyframes mobius-make-follow { 0%, 71.25% { opacity: 0; transform: var(--from); } 72.5%, 73.75% { opacity: 1; transform: var(--from); } 88.75%, 100% { opacity: 1; transform: var(--to); } }
+@keyframes mobius-make-snip-a { from { transform: rotate(0deg); } to { transform: rotate(-9deg); } }
+@keyframes mobius-make-snip-b { from { transform: rotate(0deg); } to { transform: rotate(9deg); } }
+/* Print your own: a card per template, a small preview beside its title
+   and its two PDFs; two cards a row where the column allows. */
+.mobius-section .mobius-print { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: var(--space-4); }
+.mobius-section .mobius-print-card { margin: 0; padding: var(--space-4); background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-md); display: grid; grid-template-columns: 6.5rem 1fr; grid-template-rows: auto 1fr; column-gap: var(--space-4); row-gap: var(--space-2); align-items: start; }
+.mobius-print-title { grid-column: 2; grid-row: 1; margin: 0; font-size: var(--text-lg); font-weight: 600; }
+.mobius-print-preview { grid-column: 1; grid-row: 1 / span 2; display: block; width: 100%; height: auto; aspect-ratio: 480 / 621; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.mobius-section .mobius-downloads { grid-column: 2; grid-row: 2; list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); font-size: var(--text-base); line-height: 1.4; }
+.mobius-section .mobius-downloads li { margin: 0; }

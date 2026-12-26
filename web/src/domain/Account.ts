@@ -1,6 +1,7 @@
 import { Schema } from "effect"
 import { HttpApi, HttpApiEndpoint, HttpApiGroup } from "effect/http-api"
 import { Forbidden, SessionAuth } from "./Auth.ts"
+import { SessionDefaults } from "./sessionDefaults.ts"
 
 // What a member tells the community about themselves. Every field may be
 // empty; a username, once set, is unique.
@@ -120,6 +121,25 @@ export type Notifications = typeof Notifications.Type
 // How many notices the member sees, newest first.
 export const NOTIFICATIONS_LIMIT = 20
 
+// What the session setup needs to know of the signed-in member (Matt,
+// 2026-12-18): their saved default settings, if any, and whether they may
+// type a number ("Enter a number", for approved calibrators only). It is
+// about the member alone: no one learns from it whether anyone else is
+// approved. `admin` says whether they're a site admin, so Settings can link
+// the admin page; it names no one.
+export const CalibrationSetup = Schema.Struct({
+  defaults: Schema.NullOr(SessionDefaults),
+  approvedCalibrator: Schema.Boolean,
+  admin: Schema.Boolean
+})
+export type CalibrationSetup = typeof CalibrationSetup.Type
+
+export class InvalidSessionDefaults extends Schema.TaggedError<InvalidSessionDefaults>()(
+  "InvalidSessionDefaults",
+  { message: Schema.String },
+  { httpApiStatus: 400 }
+) {}
+
 // The signed-in member's own account. Every endpoint needs a session.
 export const AccountGroup = HttpApiGroup.make("account").add(
   HttpApiEndpoint.get("profile", "/account/profile", { success: Profile }),
@@ -167,6 +187,14 @@ export const AccountGroup = HttpApiGroup.make("account").add(
   HttpApiEndpoint.post("readNotifications", "/account/notifications/read", {
     success: Notifications,
     error: Forbidden
+  }),
+  HttpApiEndpoint.get("calibrationSetup", "/account/calibration-setup", { success: CalibrationSetup }),
+  // Saves the member's own default session settings, used for every new
+  // session they set up.
+  HttpApiEndpoint.put("saveSessionDefaults", "/account/session-defaults", {
+    payload: SessionDefaults,
+    success: CalibrationSetup,
+    error: [InvalidSessionDefaults, Forbidden]
   }),
   // Ends every session of this member, on every device, this one included.
   HttpApiEndpoint.post("signOutEverywhere", "/account/signout-all", {

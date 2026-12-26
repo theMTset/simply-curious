@@ -10,7 +10,7 @@ import { DashboardPageNoDeps, LEVEL_ROSE, LEVEL_ROSE_NOTE } from "./DashboardPag
 
 const profile = { firstName: "", username: "", location: "", bio: "" }
 const signedIn = SessionState.SignedIn({ email: "di@example.com", readings: 2 })
-const tags = { precision: 50, finishedAt: "2026-12-05T10:00:00.000Z", blind: true, baselineFailed: false, permissionNo: false }
+const tags = { precision: 50, finishedAt: "2026-12-05T10:00:00.000Z", blind: true, baselineFailed: false, permissionNo: false, byHand: false }
 const readings = {
   real: {
     readings: [

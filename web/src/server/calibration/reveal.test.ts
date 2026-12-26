@@ -11,7 +11,10 @@ afterAll(() => api.dispose())
 
 let ip = 0
 const fresh = () => ({ "cf-connecting-ip": `203.0.113.${ip++ % 250}-${ip}` })
-const withCookie = (cookie?: string) => (cookie === undefined ? {} : { cookie })
+// Real calibration needs sign-in (Matt, 2026-12-18): the helpers act as a
+// signed-in tester unless given another cookie.
+const tester = await api.signIn("tester@reveal.example")
+const withCookie = (cookie: string = tester) => ({ cookie })
 const settings = (reveal: string, itemCount = 2) => ({ kind: "real", mode: "calibration", precision: 100, itemCount, reveal })
 
 const open = async (reveal: string, itemCount = 2, cookie?: string) =>
@@ -86,7 +89,7 @@ describe("revealed at the end", () => {
     const first = JSON.parse((await start(session)).text).id as string
     await finish(first)
     const underWay = JSON.parse((await start(session)).text).id as string
-    expect((await api.call(`/api/readings/${underWay}/image?step=0`)).status).toBe(200)
+    expect((await api.call(`/api/readings/${underWay}/image?step=0`, { headers: withCookie() })).status).toBe(200)
 
     const ended = await end(session)
     expect(ended.status).toBe(200)
@@ -96,8 +99,8 @@ describe("revealed at the end", () => {
     expect(row!.ended_at).not.toBeNull()
     expect(row!.reading_id).toBeNull()
     // The reading under way shows and takes nothing more, and nothing new starts.
-    expect((await api.call(`/api/readings/${underWay}/image?step=0`)).status).toBe(404)
-    expect((await api.send("POST", `/api/readings/${underWay}/answer`, { step: 0, strong: true })).status).toBe(404)
+    expect((await api.call(`/api/readings/${underWay}/image?step=0`, { headers: withCookie() })).status).toBe(404)
+    expect((await api.send("POST", `/api/readings/${underWay}/answer`, { step: 0, strong: true }, withCookie())).status).toBe(404)
     expect((await start(session)).status).toBe(404)
   })
 
@@ -133,7 +136,7 @@ describe("revealed at the end", () => {
     const bo = await api.signIn("bo2@reveal.example")
     const session = await open("end", 1, ada)
     expect((await end(session, bo)).status).toBe(404)
-    expect((await end(session)).status).toBe(404)
+    expect((await api.send("POST", `/api/calibration-sessions/${session}/end`, {}, {})).status).toBe(404)
     expect((await end("not-a-session")).status).toBe(404)
     expect((await end(session, ada, { origin: "https://evil.example" })).status).toBe(403)
     const row = await api.db.prepare("SELECT ended_at FROM calibration_sessions WHERE id = ?").bind(session).first<{ ended_at: string | null }>()

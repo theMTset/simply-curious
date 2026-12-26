@@ -14,34 +14,47 @@
   "assets": {
     "directory": "dist",
     "binding": "ASSETS",
-    // Only /api/* runs the Worker; pages and files come straight from assets.
-    "run_worker_first": ["/api/*"],
+    // The Worker answers /api/* and adds each page's link preview
+    // (src/server/shareMeta.ts); the big folders of files skip it.
+    "run_worker_first": ["/*", "!/assets/*", "!/fonts/*", "!/article-data/*", "!/audio/*", "!/downloads/*", "!/share/*", "!/opinion/*"],
     // Unknown paths get index.html, so /archive and /i-ching load the app.
     "not_found_handling": "single-page-application"
   },
   "d1_databases": [
     {
       "binding": "DB",
-      // A new database in the Simplycuriouspod account, separate from the
-      // live site's sc-platform-db. Matt creates it with
-      //   npx wrangler d1 create simply-curious-web --binding DB --update-config
-      // which writes its id here over the placeholder (see HANDOFF.md,
-      // remote steps). Local development and tests don't need the real id;
-      // a deploy with the placeholder can't bind any database.
+      // The site's own database in the Simplycuriouspod account, separate
+      // from the live site's sc-platform-db. Created on 2026-12-14 and built
+      // with schema.sql, migrations 0001-0014 (recorded in d1_migrations, so
+      // `wrangler d1 migrations apply simply-curious-web --remote` applies
+      // only newer ones) and the statements seed.
       "database_name": "simply-curious-web",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "03334384-14f5-4ed1-9a61-e7ebc84bd9da",
       // Column changes to existing tables. Locally, after db/schema.sql:
       // npx wrangler d1 migrations apply simply-curious-web --local
       "migrations_dir": "db/migrations"
     }
   ]
-  // Sign-in needs APP_ORIGIN (the site's public origin, used in emailed links)
-  // and, to send real emails, a send_email binding named EMAIL and MAIL_FROM.
-  // REAL SIGN-IN EMAIL IS BLOCKED until iamsimplycurious.com (in this
-  // account) is onboarded to Email Sending: leave these commented out until
-  // then. Matt's checklist is in web/AGENTS.md, "Sign-in email".
+  // Sign-in needs APP_ORIGIN (the site's public origin, used in emailed
+  // links), MAIL_FROM, and the sender MAIL_PROVIDER names (a plain var):
+  //   "brevo"      Brevo's transactional email API, with the BREVO_API_KEY
+  //                secret (below). Use this now.
+  //   "cloudflare" the send_email binding EMAIL; needs iamsimplycurious.com
+  //                onboarded to Email Sending (Workers Paid). Unset means
+  //                this, as before Brevo was added.
+  // Only the named sender is used, never the other as a fallback; while it
+  // is missing a piece, sign-in says "opens soon". Leave these commented out
+  // until Matt has done his steps in web/AGENTS.md, "Sign-in email".
   // "send_email": [{ "name": "EMAIL" }],
-  // "vars": { "APP_ORIGIN": "https://…", "MAIL_FROM": "hello@iamsimplycurious.com" }
+  // "vars": { "APP_ORIGIN": "https://…", "MAIL_PROVIDER": "brevo", "MAIL_FROM": "hello@iamsimplycurious.com" }
+  //
+  // BREVO_API_KEY (a secret, for Matt to set; never a var, never commit a
+  // value): the Brevo API key for MAIL_PROVIDER=brevo. From web/ on the Mac:
+  //   npx wrangler secret put BREVO_API_KEY
+  // and paste the key at the prompt. It is sent only to api.brevo.com and is
+  // never logged or returned. After switching to cloudflare, delete it:
+  //   npx wrangler secret delete BREVO_API_KEY
+  //
   // MAIL_FROM must be a plain address on iamsimplycurious.com (no display
   // name; the Worker adds "Simply Curious"). Anything else turns email off
   // and logs why. MAIL_REPLY_TO (optional; Matt sets it, no address is
@@ -52,12 +65,14 @@
   // Unset, there's no Reply-To and replies go to MAIL_FROM; set but not one
   // plain address, the email goes without a Reply-To and the Worker logs
   // why.
-  // Until both are set, sign-in answers "Email sign-in isn't available yet"
-  // (503) and stores nothing; it never returns a link outside development.
+  // Until APP_ORIGIN, MAIL_FROM and the chosen sender's pieces are set,
+  // sign-in answers "Email sign-in isn't available yet" (503) and stores
+  // nothing; it never returns a link outside development. When
+  // uncommenting "vars", add a comma after the "d1_databases" array.
   //
   // Local development without email: put these in web/.dev.vars (gitignored).
   // Links are then returned in the response, only when APP_ORIGIN and the
-  // request are both on localhost, and never while EMAIL is bound.
+  // request are both on localhost, and never while a sender is configured.
   //   APP_ORIGIN=http://localhost:5173
   //   AUTH_TEST_LINKS=1
   //

@@ -9,6 +9,7 @@
 // can't steer toward an article it knows: the page never learns what a
 // column holds, only its envelope. Loaded on demand (see App).
 import "./Navigate.css"
+import { VoiceAnswers } from "#readings/VoiceAnswers"
 import { Effect, Layer, Schema } from "effect"
 import { Base64 } from "effect/encoding"
 import { Command, Component, Head, UiSchema } from "effect/ui"
@@ -347,6 +348,7 @@ const TestingView = (h: Html.H<NavigateMessage>, issue: string, t: Extract<Navig
     ),
     h.p.class("navigate-statement").children(NAVIGATION_STATEMENT),
     h.p.class("tester-note").children("Test the statement, then record what you felt: Strong for column A, Weak for column B."),
+    !waiting && VoiceAnswers(h, t.step, NavigateMessage.ClickedStrong(), NavigateMessage.ClickedWeak()),
     h.div.class("answer-row").children(
       h.button.class("answer strong").attr("aria-disabled", waiting ? "true" : "false")
         .on("click", NavigateMessage.ClickedStrong()).children("Strong"),

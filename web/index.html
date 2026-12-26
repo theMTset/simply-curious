@@ -4,10 +4,21 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500&family=Inter:wght@400;600&display=swap" rel="stylesheet" />
+    <!-- Self-hosted fonts (src/fonts.css): the body and heading faces load first. -->
+    <link rel="preload" href="/fonts/spectral-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/cormorant-garamond-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin />
     <title>Simply Curious</title>
+    <!-- Link previews. These are the site's defaults; the Worker swaps in each
+         page's own between the two comments (src/server/shareMeta.ts). -->
+    <!-- share -->
+    <meta name="description" content="A community that uses blind muscle testing to explore what's true, build this site, and make decisions together." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Simply Curious" />
+    <meta property="og:title" content="Simply Curious: Life is an Experiment. Let's test it." />
+    <meta property="og:description" content="A community that uses blind muscle testing to explore what's true, build this site, and make decisions together." />
+    <meta property="og:image" content="https://iamsimplycurious.com/share/simply-curious.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- /share -->
     <script>
       // Apply the saved theme before first paint so there is no flash.
       try {

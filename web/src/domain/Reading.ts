@@ -7,9 +7,12 @@ export const LevelReading = Schema.Struct({
   thing: Schema.String,
   // The published level to compare with, if the deck has one.
   reference: Schema.NullOr(Schema.String),
+  // Exact (one number) when lo === hi.
   lo: Schema.Int,
   hi: Schema.Int,
-  answered: Schema.Int
+  answered: Schema.Int,
+  // Typed in by hand ("Enter a number") rather than narrowed step by step.
+  byHand: Schema.optionalKey(Schema.Boolean)
 })
 export type LevelReading = typeof LevelReading.Type
 
@@ -55,7 +58,8 @@ const savedFields = {
   finishedAt: Schema.String,
   blind: Schema.Boolean,
   baselineFailed: Schema.Boolean,
-  permissionNo: Schema.Boolean
+  permissionNo: Schema.Boolean,
+  byHand: Schema.Boolean
 }
 export const SavedLevelReading = Schema.Struct({ ...LevelReading.fields, ...savedFields })
 export type SavedLevelReading = typeof SavedLevelReading.Type
@@ -102,11 +106,44 @@ export class InvalidPrecision extends Schema.TaggedError<InvalidPrecision>()(
   { httpApiStatus: 400 }
 ) {}
 
+// A number entered by hand that isn't a whole number from 0 to 1000. It
+// says nothing of the item or the reading: the same for every reading.
+export class InvalidLevel extends Schema.TaggedError<InvalidLevel>()(
+  "InvalidLevel",
+  { message: Schema.String },
+  { httpApiStatus: 400 }
+) {}
+
+export const INVALID_LEVEL = "Enter a whole number from 0 to 1000."
+
+// Typing a number is only for approved calibrators (Matt, 2026-12-18): a
+// site admin approves them. Anyone else is refused with this, the same for
+// every reading, before the reading is looked at, so it says nothing of
+// the item.
+export class NotACalibrator extends Schema.TaggedError<NotACalibrator>()(
+  "NotACalibrator",
+  { message: Schema.String },
+  { httpApiStatus: 403 }
+) {}
+
+export const NOT_A_CALIBRATOR = "Entering a number is for approved calibrators. Answer Strong or Weak instead."
+
 export class TooManyReadings extends Schema.TaggedError<TooManyReadings>()(
   "TooManyReadings",
   { message: Schema.String },
   { httpApiStatus: 429 }
 ) {}
+
+// A real (not practice) session needs a signed-in tester (Matt,
+// 2026-12-18): sign-in is required to calibrate, though no approval is
+// needed. Practice and the home page's demo stay open to everyone.
+export class SignInToCalibrate extends Schema.TaggedError<SignInToCalibrate>()(
+  "SignInToCalibrate",
+  { message: Schema.String },
+  { httpApiStatus: 401 }
+) {}
+
+export const SIGN_IN_TO_CALIBRATE = "Sign in to calibrate. It's free, and no approval is needed."
 
 export class InvalidSessionSettings extends Schema.TaggedError<InvalidSessionSettings>()(
   "InvalidSessionSettings",
@@ -190,7 +227,7 @@ export const ReadingsGroup = HttpApiGroup.make("readings").add(
   HttpApiEndpoint.post("openSession", "/calibration-sessions", {
     payload: SessionSettings,
     success: Schema.Struct({ id: Schema.String }),
-    error: [NothingToCalibrate, InvalidPrecision, InvalidSessionSettings, TooManyReadings, Forbidden]
+    error: [NothingToCalibrate, InvalidPrecision, InvalidSessionSettings, SignInToCalibrate, TooManyReadings, Forbidden]
   }),
   // The session's next reading, on an item the server picks. Starting again
   // before it's finished reads the same item afresh and retires the old
@@ -220,6 +257,19 @@ export const ReadingsGroup = HttpApiGroup.make("readings").add(
     payload: Schema.Struct({ step: Schema.Int, strong: Schema.Boolean }),
     success: AnswerResult,
     error: [ReadingUnavailable, Forbidden]
+  }),
+  // "Enter a number" (Matt, 2026-12-18): for an approved calibrator (an
+  // experienced muscle tester a site admin approved; anyone else gets
+  // NotACalibrator, the same for every reading). At any step, the number they found finishes the reading,
+  // exactly as its last Strong or Weak would: the item is revealed only
+  // now (or, in a session revealed at the end, only when it ends). The
+  // number is checked against the whole scale only, never the range so
+  // far, so a refusal can't hint at where the item is.
+  HttpApiEndpoint.post("enter", "/readings/:id/enter", {
+    params: { id: Schema.String },
+    payload: Schema.Struct({ step: Schema.Int, level: Schema.Number }),
+    success: AnswerResult,
+    error: [ReadingUnavailable, InvalidLevel, NotACalibrator, Forbidden]
   }),
   // Ends the session (it closes by itself once its items are all read) and
   // reveals its finished readings, in the order they were read. Any

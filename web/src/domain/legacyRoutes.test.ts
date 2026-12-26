@@ -4,12 +4,14 @@ import { legacyHashToPath } from "./legacyRoutes.ts"
 describe("legacyHashToPath", () => {
   it("maps hash routes to paths", () => {
     expect(legacyHashToPath("#/archive")).toBe("/archive")
-    expect(legacyHashToPath("#/iching")).toBe("/i-ching")
+    expect(legacyHashToPath("#/iching")).toBe("/archive/featured/i-ching")
     expect(legacyHashToPath("#/home")).toBe("/")
     expect(legacyHashToPath("#/")).toBe("/")
     expect(legacyHashToPath("#/dashboard/admin")).toBe("/dashboard")
     expect(legacyHashToPath("#/common-ground/")).toBe("/common-ground")
-    for (const page of ["practice", "sessions", "navigate", "custom", "threads", "events", "editor", "dashboard", "settings", "conversations"]) {
+    expect(legacyHashToPath("#/conversations")).toBe("/talk-with-matt")
+    expect(legacyHashToPath("#/mobius")).toBe("/archive/featured/mobius")
+    for (const page of ["practice", "sessions", "navigate", "custom", "threads", "events", "editor", "dashboard", "settings"]) {
       expect(legacyHashToPath(`#/${page}`)).toBe(`/${page}`)
     }
   })

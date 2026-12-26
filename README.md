@@ -15,10 +15,6 @@ the port; git history keeps them.
 
 - [`web/AGENTS.md`](web/AGENTS.md): conventions, the blindness rule and every
   feature area. Read it before changing code.
-- [`PORT-PLAN.md`](PORT-PLAN.md): the decisions and phases of the Effect UI
-  port.
-- [`HANDOFF.md`](HANDOFF.md): where the work stands, open questions, and the
-  remote steps (database, secrets, deploy) that only Matt runs.
 
 ## Develop
 

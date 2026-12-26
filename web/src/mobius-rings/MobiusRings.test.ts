@@ -1,6 +1,6 @@
 import { assert, describe, it } from "@effect/vitest"
 import { Deferred, Effect, Fiber, Queue, Stream } from "effect"
-import { type RingsModule, type RingsStatus, runRings } from "./MobiusRings.ts"
+import { type RingsModule, type RingsReport, type RingsStatus, runRings } from "./MobiusRings.ts"
 import type { RingsHost, RingsState } from "./ringsScene.ts"
 
 const state: RingsState = {
@@ -12,17 +12,24 @@ const state: RingsState = {
   cut: false,
   autoRotate: true,
   reduceMotion: false,
-  resetView: 0
+  resetView: 0,
+  interactive: false,
+  paused: false
 }
 const canvas = new EventTarget() as unknown as HTMLCanvasElement
 
-// A scene that records what the mount asks of it.
+const tagOf = (r: RingsReport): RingsStatus | "DoubleTap" => r._tag === "Status" ? r.status : "DoubleTap"
+
+// A scene that records what the mount asks of it, and keeps its report
+// callback so a test can double-tap.
 const fakeScene = (start: "starts" | "throws") => {
   const log: Array<string> = []
+  const taps: { report: () => void } = { report: () => {} }
   const module: RingsModule = {
     browserHost: {} as RingsHost,
-    startRings: (_, initial) => {
+    startRings: (_, initial, _host, report) => {
       if (start === "throws") throw new Error("Error creating WebGL context.")
+      taps.report = () => report("DoubleTap")
       log.push(`start n=${initial.n}`)
       return {
         update: (next) => log.push(`update n=${next.n}`),
@@ -30,7 +37,7 @@ const fakeScene = (start: "starts" | "throws") => {
       }
     }
   }
-  return { log, load: () => Promise.resolve(module) }
+  return { log, taps, load: () => Promise.resolve(module) }
 }
 
 // Runs the mount body until it reports, then lets `after` act while it
@@ -38,9 +45,9 @@ const fakeScene = (start: "starts" | "throws") => {
 const run = (load: () => Promise<RingsModule>, after: (changes: Queue.Queue<RingsState>) => Effect.Effect<void> = () => Effect.void) =>
   Effect.gen(function*() {
     const changes = yield* Queue.unbounded<RingsState>()
-    const reports = yield* Queue.unbounded<RingsStatus>()
+    const reports = yield* Queue.unbounded<RingsStatus | "DoubleTap">()
     const fiber = yield* runRings(load)(canvas, state, Stream.fromQueue(changes)).pipe(
-      Stream.runForEach((status) => Queue.offer(reports, status)),
+      Stream.runForEach((r) => Queue.offer(reports, tagOf(r))),
       Effect.forkChild
     )
     const first = yield* Queue.take(reports)
@@ -72,9 +79,9 @@ describe("RenderRings", () => {
         return scene.load()
       }
       const near = yield* Deferred.make<void>()
-      const reports = yield* Queue.unbounded<RingsStatus>()
+      const reports = yield* Queue.unbounded<RingsStatus | "DoubleTap">()
       const fiber = yield* runRings(load, () => Deferred.await(near))(canvas, state, Stream.make({ ...state, n: 7 })).pipe(
-        Stream.runForEach((status) => Queue.offer(reports, status)),
+        Stream.runForEach((r) => Queue.offer(reports, tagOf(r))),
         Effect.forkChild
       )
       yield* Effect.yieldNow
@@ -90,9 +97,9 @@ describe("RenderRings", () => {
   it.effect("reports a WebGL context lost while drawing, but not the one it lets go", () =>
     Effect.gen(function*() {
       const scene = fakeScene("starts")
-      const reports: Array<RingsStatus> = []
+      const reports: Array<RingsStatus | "DoubleTap"> = []
       const fiber = yield* runRings(scene.load)(canvas, state, Stream.never).pipe(
-        Stream.runForEach((status) => Effect.sync(() => reports.push(status))),
+        Stream.runForEach((r) => Effect.sync(() => reports.push(tagOf(r)))),
         Effect.forkChild
       )
       yield* Effect.yieldNow
@@ -101,9 +108,13 @@ describe("RenderRings", () => {
       canvas.dispatchEvent(new Event("webglcontextlost"))
       yield* Effect.yieldNow
       assert.deepStrictEqual(reports, ["Running", "NoWebGL"])
+      // A double tap on the ring comes through too.
+      scene.taps.report()
+      yield* Effect.yieldNow
+      assert.deepStrictEqual(reports, ["Running", "NoWebGL", "DoubleTap"])
       yield* Fiber.interrupt(fiber)
       canvas.dispatchEvent(new Event("webglcontextlost"))
-      assert.deepStrictEqual(reports, ["Running", "NoWebGL"])
+      assert.deepStrictEqual(reports, ["Running", "NoWebGL", "DoubleTap"])
     }))
 
   it.effect("reports a browser without WebGL", () =>

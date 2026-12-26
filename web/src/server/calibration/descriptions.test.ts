@@ -17,7 +17,8 @@ import { median, settle } from "./descriptions.ts"
 import { DEV_ENVELOPE_KEY, unseal } from "./envelope.ts"
 
 // Topics only: signed-in testers leave the members' pool (members.test.ts).
-const api = await makeTestApi({ statements: true, memberPool: false })
+// Keep topic-specific draws deterministic when the migrations seed Opinion articles.
+const api = await makeTestApi({ statements: true, memberPool: false, seed: "UPDATE opinion_articles SET calibrate = 0;" })
 afterAll(() => api.dispose())
 
 const withArticle = topics.filter((t) => hasArticle(t.id))
@@ -58,20 +59,52 @@ const newUser = () => api.signIn(`proposer${users++}@example.com`)
 const plant = async (
   ref: string,
   mids: ReadonlyArray<number>,
-  options: { kind?: string; baselineFailed?: number; reveal?: string; ended?: boolean; practice?: number; userId?: string } = {}
+  options: {
+    kind?: string
+    baselineFailed?: number
+    reveal?: string
+    ended?: boolean
+    practice?: number
+    userId?: string
+    anonymous?: boolean
+    // A number typed in, and whether its tester was an approved calibrator.
+    entry?: "guided" | "hand"
+    calibrator?: number
+  } = {}
 ) => {
   for (const mid of mids) {
     const n = serial++
+    // Each planted reading is by its own signed-in member unless `userId`
+    // names one (only signed-in readings are official).
+    const userId = options.anonymous === true ? null : options.userId ?? `planted-${n}`
+    if (userId !== null && options.userId === undefined) {
+      await api.db.prepare("INSERT INTO users (id, email, created_at) VALUES (?, ?, '2026-12-01')").bind(userId, `${userId}@example.com`).run()
+      // Out of the members' pool, so sessions here draw only topics.
+      await api.db.prepare("INSERT INTO profiles (user_id, in_pool, keep_navigation_runs, updated_at) VALUES (?, 0, 1, '')").bind(userId).run()
+    }
     await api.db.prepare(
       `INSERT INTO calibration_sessions (id, user_id, signed_in, kind, mode, precision, item_count, blind, reveal,
          envelope_version, created_at, ended_at)
-       VALUES (?, NULL, 0, ?, 'calibration', 50, 1, 1, ?, 'A', '2026-12-01T00:00:00Z', ?)`
-    ).bind(`ds${n}`, options.practice === 1 ? "practice" : "real", options.reveal ?? "each", options.ended === false ? null : "2026-12-01T01:00:00Z").run()
+       VALUES (?, ?, ?, ?, 'calibration', 50, 1, 1, ?, 'A', '2026-12-01T00:00:00Z', ?)`
+    ).bind(`ds${n}`, userId, userId === null ? 0 : 1, options.practice === 1 ? "practice" : "real", options.reveal ?? "each", options.ended === false ? null : "2026-12-01T01:00:00Z").run()
     await api.db.prepare(
       `INSERT INTO readings (id, user_id, precision, lo, hi, threshold, above, answered, done, created_at, finished_at,
-         session_id, item_kind, item_ref, signed_in, practice, envelope_version, blind, baseline_failed, permission_no)
-       VALUES (?, ?, 50, ?, ?, 200, 1, 4, 1, '2026-12-01T00:00:00Z', '2026-12-01T00:30:00Z', ?, ?, ?, ?, ?, 'A', 1, ?, NULL)`
-    ).bind(`dr${n}`, options.userId ?? null, mid - 25, mid + 25, `ds${n}`, options.kind ?? "description", ref, options.userId === undefined ? 0 : 1, options.practice ?? 0, options.baselineFailed ?? null).run()
+         session_id, item_kind, item_ref, signed_in, practice, envelope_version, blind, baseline_failed, permission_no, entry, calibrator)
+       VALUES (?, ?, 50, ?, ?, 200, 1, 4, 1, '2026-12-01T00:00:00Z', '2026-12-01T00:30:00Z', ?, ?, ?, ?, ?, 'A', 1, ?, NULL, ?, ?)`
+    ).bind(
+      `dr${n}`,
+      userId,
+      mid - 25,
+      mid + 25,
+      `ds${n}`,
+      options.kind ?? "description",
+      ref,
+      userId === null ? 0 : 1,
+      options.practice ?? 0,
+      options.baselineFailed ?? null,
+      options.entry ?? "guided",
+      options.calibrator ?? 0
+    ).run()
   }
 }
 const settleNow = (topicId: string) => Effect.runPromise(settle(topicId).pipe(Effect.provideService(Env, api.env)))
@@ -84,8 +117,12 @@ const clean = async () => {
 }
 beforeEach(clean)
 
-// The item a new real session's first reading reads.
-const firstItem = async (cookie?: string, settings: Record<string, unknown> = {}) => {
+// The item a new real session's first reading reads. Real calibration
+// needs sign-in (Matt, 2026-12-18): with no cookie, a new member with no
+// readings yet opens it, and `cookie` says who.
+let drawers = 0
+const firstItem = async (given?: string, settings: Record<string, unknown> = {}) => {
+  const cookie = given ?? await api.quickMember(`drawer${drawers++}@example.com`)
   const opened = await api.send(
     "POST",
     "/api/calibration-sessions",
@@ -96,7 +133,7 @@ const firstItem = async (cookie?: string, settings: Record<string, unknown> = {}
   const started = await api.send("POST", `/api/calibration-sessions/${session}/readings`, {}, { ...fresh(), ...withCookie(cookie) })
   const { id } = await started.json() as { id: string }
   const reading = (await api.db.prepare("SELECT item_kind, item_ref FROM readings WHERE id = ?").bind(id).first<{ item_kind: string; item_ref: string }>())!
-  return { session, id, kind: reading.item_kind, ref: reading.item_ref }
+  return { session, id, kind: reading.item_kind, ref: reading.item_ref, cookie }
 }
 
 // Answers Strong at every step until the reading finishes.
@@ -204,17 +241,17 @@ describe("description priority in real sessions", () => {
     expect(seen).toEqual(wanted)
 
     // In one session: the two descriptions, then a topic.
-    const { session, id } = await firstItem(undefined, { itemCount: 3 })
+    const { session, id, cookie } = await firstItem(undefined, { itemCount: 3 })
     const kinds: Array<string> = []
     let reading = id
     for (let n = 0; n < 3; n++) {
       const r = (await api.db.prepare("SELECT item_kind, item_ref FROM readings WHERE id = ?").bind(reading).first<{ item_kind: string; item_ref: string }>())!
       kinds.push(r.item_kind === "description" ? r.item_ref : "topic")
       for (let step = 0; step < 12; step++) {
-        const result = await (await api.send("POST", `/api/readings/${reading}/answer`, { step, strong: true })).json() as { _tag: string }
+        const result = await (await api.send("POST", `/api/readings/${reading}/answer`, { step, strong: true }, { cookie })).json() as { _tag: string }
         if (result._tag !== "Next") break
       }
-      if (n < 2) reading = ((await (await api.send("POST", `/api/calibration-sessions/${session}/readings`, {}, fresh())).json()) as { id: string }).id
+      if (n < 2) reading = ((await (await api.send("POST", `/api/calibration-sessions/${session}/readings`, {}, { ...fresh(), cookie })).json()) as { id: string }).id
     }
     expect(new Set(kinds.slice(0, 2))).toEqual(wanted)
     expect(kinds[2]).toBe("topic")
@@ -286,6 +323,21 @@ describe("approving an edit", () => {
     expect((await mine(cookie, T3.id))[0]).toMatchObject({ state: "approved", readings: 5 })
   })
 
+  it("counts by the counting rule: guided readings, and numbers typed in only by approved calibrators", async () => {
+    const { cookie, cur, proposal } = await setup()
+    await plant(cur, [200, 225, 250, 275, 300])
+    await plant(proposal, [300, 325, 350, 375])
+    // Numbers typed in by testers who weren't approved calibrators (before
+    // the rule, say) don't count.
+    await plant(proposal, [100, 100, 100], { entry: "hand", calibrator: 0 })
+    expect(await settleNow(T3.id)).toBe(false)
+    expect((await mine(cookie, T3.id))[0]).toMatchObject({ state: "calibrating", readings: 4 })
+    // One typed in by an approved calibrator does.
+    await plant(proposal, [400], { entry: "hand", calibrator: 1 })
+    expect(await settleNow(T3.id)).toBe(true)
+    expect((await mine(cookie, T3.id))[0]).toMatchObject({ state: "approved", readings: 5 })
+  })
+
   it("waits for the current description's readings", async () => {
     const { cur, proposal } = await setup()
     await plant(cur, [100, 100, 100, 100])
@@ -344,6 +396,9 @@ describe("approving an edit", () => {
     await plant(proposal, [400, 400, 400, 400], {})
     await plant(proposal, [400], { baselineFailed: 1 })
     expect(await settleNow(T3.id)).toBe(false)
+    // Anonymous real readings (made before sign-in was required) never count.
+    await plant(proposal, [400, 400], { anonymous: true })
+    expect(await settleNow(T3.id)).toBe(false)
     await plant(proposal, [400], { reveal: "end", ended: false })
     expect(await settleNow(T3.id)).toBe(false)
     await api.db.prepare("UPDATE calibration_sessions SET ended_at = '2026-12-02' WHERE ended_at IS NULL AND reveal = 'end'").run()
@@ -354,10 +409,10 @@ describe("approving an edit", () => {
     const { cur, proposal } = await setup()
     await plant(cur, [100, 100, 100, 100, 100])
     await plant(proposal, [400, 400, 400, 400])
-    const { id, ref } = await firstItem()
+    const { id, ref, cookie } = await firstItem()
     expect(ref).toBe(proposal)
     for (let step = 0; step < 12; step++) {
-      const result = await (await api.send("POST", `/api/readings/${id}/answer`, { step, strong: true })).json() as { _tag: string }
+      const result = await (await api.send("POST", `/api/readings/${id}/answer`, { step, strong: true }, { cookie })).json() as { _tag: string }
       if (result._tag !== "Next") break
     }
     expect((await row(proposal))!.status).toBe("current")
@@ -367,10 +422,10 @@ describe("approving an edit", () => {
     const { cur, proposal } = await setup()
     await plant(cur, [100, 100, 100, 100, 100])
     await plant(proposal, [400, 400, 400, 400])
-    const { id, ref, session } = await firstItem(undefined, { reveal: "end", itemCount: 2 })
+    const { id, ref, session, cookie } = await firstItem(undefined, { reveal: "end", itemCount: 2 })
     expect(ref).toBe(proposal)
     for (let step = 0; step < 12; step++) {
-      const result = await (await api.send("POST", `/api/readings/${id}/answer`, { step, strong: true })).json() as { _tag: string }
+      const result = await (await api.send("POST", `/api/readings/${id}/answer`, { step, strong: true }, { cookie })).json() as { _tag: string }
       if (result._tag !== "Next") {
         expect(result._tag).toBe("Sealed")
         break
@@ -378,7 +433,7 @@ describe("approving an edit", () => {
     }
     expect((await row(proposal))!.status).toBe("proposed")
     expect(await current(T3.id)).toBeNull()
-    await api.send("POST", `/api/calibration-sessions/${session}/end`, {})
+    await api.send("POST", `/api/calibration-sessions/${session}/end`, {}, { cookie })
     expect((await row(proposal))!.status).toBe("current")
   })
 })
@@ -387,32 +442,32 @@ describe("blindness and separate stats", () => {
   it("keeps a description reading sealed: no title, text or id before the last answer, the same envelope", async () => {
     await proposeOk(await newUser(), T1.id, "A summary to keep sealed.")
     const cur = await currentId(T1.id)
-    const { id, ref, session } = await firstItem()
+    const { id, ref, session, cookie } = await firstItem()
     expect(ref).toBe(cur)
     // Read it in version B, so the envelope seals the words.
     await api.db.prepare("UPDATE readings SET envelope_version = 'B' WHERE id = ?").bind(id).run()
     const topicReading = await (async () => {
-      const other = await firstItem(undefined, { itemCount: 1 })
+      const other = await firstItem(cookie, { itemCount: 1 })
       return other
     })()
     const bodies: Array<string> = []
     let finished = ""
     for (let step = 0; step < 12; step++) {
-      const picture = new Uint8Array(await (await api.call(`/api/readings/${id}/image?step=${step}`)).arrayBuffer())
+      const picture = new Uint8Array(await (await api.call(`/api/readings/${id}/image?step=${step}`, { headers: { cookie } })).arrayBuffer())
       const words = await unseal(sealOf(picture)!, Uint8Array.from(atob(DEV_ENVELOPE_KEY), (c) => c.charCodeAt(0)), id, step)
-      expect(words).toMatch(new RegExp(`^“This description describes .+ well” calibrates (above|below) \\d+\\. \\(description ${cur}\\)$`))
+      expect(words).toMatch(new RegExp(`^“This description describes .+ well” calibrates (at or above|above|below) \\d+\\. \\(description ${cur}\\)$`))
       expect(words).toContain(T1.title)
-      const topicPicture = await (await api.call(`/api/readings/${topicReading.id}/image?step=0`)).arrayBuffer()
+      const topicPicture = await (await api.call(`/api/readings/${topicReading.id}/image?step=0`, { headers: { cookie } })).arrayBuffer()
       expect(picture.byteLength).toBe(topicPicture.byteLength)
       bodies.push(new TextDecoder().decode(picture))
-      const text = await (await api.send("POST", `/api/readings/${id}/answer`, { step, strong: true })).text()
+      const text = await (await api.send("POST", `/api/readings/${id}/answer`, { step, strong: true }, { cookie })).text()
       if (!text.includes('"Next"')) {
         finished = text
         break
       }
       bodies.push(text)
     }
-    bodies.push(JSON.stringify(await (await api.send("POST", "/api/calibration-sessions", { kind: "real", mode: "calibration", precision: 100, itemCount: 1, reveal: "each" }, fresh())).json()))
+    bodies.push(JSON.stringify(await (await api.send("POST", "/api/calibration-sessions", { kind: "real", mode: "calibration", precision: 100, itemCount: 1, reveal: "each" }, { ...fresh(), cookie })).json()))
     for (const body of bodies) {
       expect(body).not.toContain(T1.title)
       expect(body).not.toContain(cur)
@@ -426,9 +481,9 @@ describe("blindness and separate stats", () => {
   it("files description readings apart from the topic: not in its histogram or its item_stats", async () => {
     await proposeOk(await newUser(), T2.id, "Apart.")
     const cur = await currentId(T2.id)
-    const { id } = await firstItem()
+    const { id, cookie } = await firstItem()
     for (let step = 0; step < 12; step++) {
-      const result = await (await api.send("POST", `/api/readings/${id}/answer`, { step, strong: true })).json() as { _tag: string }
+      const result = await (await api.send("POST", `/api/readings/${id}/answer`, { step, strong: true }, { cookie })).json() as { _tag: string }
       if (result._tag !== "Next") break
     }
     const stats = await (await api.call(`/api/calibration-stats/topic/${T2.id}`)).json() as { official: { total: number } }

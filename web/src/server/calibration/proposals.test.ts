@@ -110,7 +110,8 @@ describe("thread proposals", () => {
   })
 
   it("only opens a thread session for a signed-in member of the thread, in a real session", async () => {
-    expect((await openSession(undefined, thread)).status).toBe(400)
+    // Signed out, no real session opens at all (Matt, 2026-12-18).
+    expect((await openSession(undefined, thread)).status).toBe(401)
     expect((await openSession("eve", thread)).status).toBe(400)
     expect((await openSession("ana", thread, "each", "practice")).status).toBe(400)
     expect((await openSession("ana", "nope")).status).toBe(400)

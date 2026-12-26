@@ -4,10 +4,12 @@
 // Two views:
 // - the split: how many readings finished above or below 200, from every
 //   reading at every resolution, as two horizontal bars;
-// - a resolution (within 100, 50 or 25): only readings made at that
-//   precision, one column per range they finished in, on the 0 to 1000 scale.
+// - a resolution (within 100, within 10 or exact; older readings within 50
+//   or 25 too): only readings made at that precision, one column per range
+//   they finished in, on the 0 to 1000 scale. An exact range (one number,
+//   lo === hi) draws as a narrow column centered on it.
 import type { Histogram, ResolutionStats } from "#domain/CalibrationStats"
-import { CEILING, FIRST_THRESHOLD } from "#domain/narrowing"
+import { CEILING, FIRST_CUT, FIRST_THRESHOLD, precisionPhrase } from "#domain/narrowing"
 
 export const plural = (n: number, one: string, many: string) => `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`
 
@@ -52,7 +54,9 @@ export const barPath = ({ x, y, width, height }: Bar, end: "top" | "right") => {
   },${y + height}H${x}Z`
 }
 
-export const rangeLabel = (lo: number, hi: number) => `${lo} to ${hi}`
+// "200 to 300", or the number itself when exact.
+// A range above 199 starts at 200 (the first statement's cut).
+export const rangeLabel = (lo: number, hi: number) => lo === hi ? `${lo}` : `${lo === FIRST_CUT ? FIRST_THRESHOLD : lo} to ${hi}`
 
 // How a tooltip lines up with its bar, from where the bar's middle sits
 // across the chart (0 to 100): centered, except near an edge, where it
@@ -92,12 +96,17 @@ export const baseline = COLUMNS.height - COLUMNS.bottom
 // Where a level on the 0 to 1000 scale sits across the chart.
 export const xOf = (level: number) => COLUMNS.left + (Math.min(Math.max(level, 0), CEILING) / CEILING) * plotWidth
 
+// How wide an exact reading's column is drawn, in px, centered on its number.
+export const EXACT_WIDTH = 3
+
 // One column per range, as wide as the range, with a 2px gap between
-// neighbors. Empty ranges draw nothing.
+// neighbors; an exact one (lo === hi) is EXACT_WIDTH wide, on its number.
+// Empty ranges draw nothing.
 export const columnBars = (resolution: ResolutionStats): ReadonlyArray<Bar> => {
   const { top } = countAxis(Math.max(0, ...resolution.bins.map((bin) => bin.count)))
   return resolution.bins.filter((bin) => bin.count > 0).map((bin) => {
-    const x = xOf(bin.lo) + 1
+    const exact = bin.lo === bin.hi
+    const x = exact ? xOf(bin.lo) - EXACT_WIDTH / 2 : xOf(bin.lo) + 1
     const height = (bin.count / top) * plotHeight
     return {
       key: `${bin.lo}-${bin.hi}`,
@@ -105,7 +114,7 @@ export const columnBars = (resolution: ResolutionStats): ReadonlyArray<Bar> => {
       count: bin.count,
       x,
       y: baseline - height,
-      width: Math.max(1, xOf(bin.hi) - 1 - x),
+      width: exact ? EXACT_WIDTH : Math.max(1, xOf(bin.hi) - 1 - x),
       height
     }
   })
@@ -128,7 +137,7 @@ export const splitCounting = (histogram: Histogram) =>
 // What a resolution's view counts, and what it leaves out.
 export const resolutionCounting = (histogram: Histogram, resolution: ResolutionStats) => {
   const left = histogram.total - resolution.total
-  const made = `made within ${resolution.precision}`
+  const made = `made ${precisionPhrase(resolution.precision)}`
   if (resolution.total === 0) return `Counts only readings ${made}.`
   return `Counts only the ${plural(resolution.total, "reading", "readings")} ${made}` +
     (left > 0 ? `, not the ${plural(left, "reading", "readings")} made at other resolutions.` : ".")
@@ -141,9 +150,9 @@ export const splitSummary = (histogram: Histogram) =>
     : `${plural(histogram.split.total, "reading", "readings")}: ${histogram.split.below} below ${histogram.split.threshold}, ${histogram.split.above} at ${histogram.split.threshold} and above.`
 
 export const resolutionSummary = (resolution: ResolutionStats) => {
-  if (resolution.total === 0) return `No readings made within ${resolution.precision} yet.`
+  if (resolution.total === 0) return `No readings made ${precisionPhrase(resolution.precision)} yet.`
   const most = resolution.bins.reduce((a, b) => (b.count > a.count ? b : a))
-  return `${plural(resolution.total, "reading", "readings")} made within ${resolution.precision}, in ${
+  return `${plural(resolution.total, "reading", "readings")} made ${precisionPhrase(resolution.precision)}, in ${
     plural(resolution.bins.filter((bin) => bin.count > 0).length, "range", "ranges")
   }; the most, ${most.count}, from ${rangeLabel(most.lo, most.hi)}.`
 }

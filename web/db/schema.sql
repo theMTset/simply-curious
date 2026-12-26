@@ -312,3 +312,72 @@ CREATE TABLE IF NOT EXISTS thread_proposals (
 );
 CREATE INDEX IF NOT EXISTS thread_proposals_thread ON thread_proposals(thread_id, created_at);
 CREATE INDEX IF NOT EXISTS thread_proposals_user ON thread_proposals(user_id, created_at);
+
+-- Calibrators a site admin approved (Matt, 2026-12-18): only they may type
+-- a number ("Enter a number"), and by default their by-hand readings count
+-- toward approvals (COUNTING_RULE, src/server/calibration/rules.ts). Set
+-- only by an admin; never sent to anyone else but the member, as their own
+-- yes or no. Also created by migration 0016, for databases built before it.
+CREATE TABLE IF NOT EXISTS approved_calibrators (
+  user_id TEXT PRIMARY KEY REFERENCES users(id),
+  approved_at TEXT NOT NULL,
+  approved_by TEXT
+);
+
+-- A member's own default session settings (Matt, 2026-12-18), used for
+-- every new session they set up. Also created by migration 0016.
+CREATE TABLE IF NOT EXISTS session_defaults (
+  user_id TEXT PRIMARY KEY REFERENCES users(id),
+  precision INTEGER NOT NULL,
+  item_count INTEGER NOT NULL,
+  reveal TEXT NOT NULL,
+  blind INTEGER NOT NULL,
+  animate INTEGER NOT NULL,
+  baseline INTEGER NOT NULL,
+  updated_at TEXT NOT NULL
+);
+
+-- The Opinion category: articles, proposed edits and comments. Also
+-- created by migration 0017, which explains each column.
+CREATE TABLE IF NOT EXISTS opinion_articles (
+  id TEXT PRIMARY KEY,
+  author_id TEXT REFERENCES users(id),
+  author_name TEXT,
+  subcategory TEXT NOT NULL,
+  title TEXT NOT NULL,
+  body TEXT,
+  catalog_article TEXT,
+  status TEXT NOT NULL,
+  calibrate INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  published_at TEXT,
+  removed_at TEXT
+);
+CREATE INDEX IF NOT EXISTS opinion_articles_listing ON opinion_articles(status, subcategory, published_at);
+CREATE INDEX IF NOT EXISTS opinion_articles_author ON opinion_articles(author_id, created_at);
+
+CREATE TABLE IF NOT EXISTS opinion_edits (
+  id TEXT PRIMARY KEY,
+  article_id TEXT NOT NULL REFERENCES opinion_articles(id),
+  user_id TEXT NOT NULL REFERENCES users(id),
+  title TEXT NOT NULL,
+  body TEXT NOT NULL,
+  base_updated_at TEXT NOT NULL,
+  status TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  decided_at TEXT
+);
+CREATE INDEX IF NOT EXISTS opinion_edits_article ON opinion_edits(article_id, status);
+CREATE INDEX IF NOT EXISTS opinion_edits_user ON opinion_edits(user_id, created_at);
+
+CREATE TABLE IF NOT EXISTS opinion_comments (
+  id TEXT PRIMARY KEY,
+  article_id TEXT NOT NULL REFERENCES opinion_articles(id),
+  user_id TEXT NOT NULL REFERENCES users(id),
+  body TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  removed_at TEXT
+);
+CREATE INDEX IF NOT EXISTS opinion_comments_article ON opinion_comments(article_id, created_at);
+CREATE INDEX IF NOT EXISTS opinion_comments_user ON opinion_comments(user_id, created_at);

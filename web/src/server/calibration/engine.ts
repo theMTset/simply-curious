@@ -7,7 +7,9 @@
 // Seams for later steps: the source a session draws from (`sourceFor`; a
 // real session draws from the less-calibrated pool of topics and, when
 // signed in, members: `realCandidates`), what counts as official (`official`,
-// `OFFICIAL`: real, with no failed baseline and no "no" on permission), the
+// `OFFICIAL`: real and signed in, with no failed baseline and no "no" on
+// permission, and counted by COUNTING_RULE: guided, or typed in by an
+// approved calibrator, in rules.ts), the
 // kinds of item
 // (items.ts: descriptions, read first while any need readings, since step
 // 8; thread proposals since step 10, read only in a session calibrating
@@ -29,21 +31,29 @@
 // step's statement is shown openly (`openStatement`). Real sessions are
 // always blind, and a blind reading's statement is never served in words.
 import { Effect } from "effect"
-import { answer, FIRST_THRESHOLD, nextThreshold, PRECISIONS, type Range, startRange } from "#domain/narrowing"
+import { answer, FIRST_CUT, firstProbe, isLevel, nextProbe, PRECISIONS, type Range, settle, startRange } from "#domain/narrowing"
 import {
   type AnswerResult,
+  INVALID_LEVEL,
+  InvalidLevel,
   InvalidPrecision,
   InvalidSessionSettings,
   MAX_SESSION_ITEMS,
+  NOT_A_CALIBRATOR,
+  NotACalibrator,
   type Reading,
   NothingToCalibrate,
   ReadingUnavailable,
   SessionUnavailable,
-  type SessionSettings
+  type SessionSettings,
+  SIGN_IN_TO_CALIBRATE,
+  SignInToCalibrate
 } from "#domain/Reading"
 import { all, Env, first, run } from "../Env.ts"
+import { isApprovedCalibrator } from "../calibrators.ts"
 import { randomHex } from "../tokens.ts"
 import { settleItems } from "./descriptions.ts"
+import { editCandidates, opinionCandidates } from "./opinions.ts"
 import { mayReadProposal, settleProposals, threadProposals } from "./proposals.ts"
 import { isMember } from "../threadMembers.ts"
 import { official } from "./rules.ts"
@@ -117,6 +127,10 @@ interface ReadingRow {
   readonly envelope_version: string | null
   // A running reading of a member: its range and threshold, sealed.
   readonly member_state: string | null
+  // 'guided' (Strong and Weak, step by step) or 'hand' (a number typed in).
+  readonly entry: string
+  // 1 when its tester was an approved calibrator when it finished.
+  readonly calibrator: number
 }
 
 const readingUnavailable = new ReadingUnavailable({ message: "This reading has ended. Start a new one." })
@@ -130,8 +144,14 @@ const now = () => new Date().toISOString()
 export const belongsTo = (owner: string | null, tester: Tester) => owner === null || owner === tester?.id
 
 // What a real session can read: catalog topics, and the members in the
-// pool (only in a signed-in session, and never the tester: members.ts).
-export const realCandidates = (tester: string | null) => [catalogTopics, memberCandidates(tester)]
+// pool (only in a signed-in session, and never the tester: members.ts),
+// and opinion articles and their proposed edits (opinions.ts).
+export const realCandidates = (tester: string | null) => [
+  catalogTopics,
+  memberCandidates(tester),
+  opinionCandidates(tester),
+  editCandidates(tester)
+]
 
 // Where a session's items come from, by its kind and mode. Practice always
 // reads the practice deck, whatever deck a stored session names, so no
@@ -148,12 +168,13 @@ const sourceFor = (session: Pick<SessionRow, "kind" | "mode" | "user_id" | "thre
 }
 
 // Opens a session. Its settings are checked here. A practice session reads
-// the practice deck, which must be big enough to offer; a real session
-// draws from the catalog. The tester never chooses a deck or a category.
+// the practice deck, which must be big enough to offer, and is open to
+// anyone; a real session needs a signed-in tester and draws from the
+// catalog. The tester never chooses a deck or a category.
 export const openSession = (settings: SessionSettings, tester: Tester) =>
   Effect.gen(function*() {
     if (!PRECISIONS.some((p) => p === settings.precision)) {
-      return yield* new InvalidPrecision({ message: `Choose a precision of ${PRECISIONS.join(", ")}.` })
+      return yield* new InvalidPrecision({ message: "Choose within 100, within 10 or exact." })
     }
     if (!Number.isInteger(settings.itemCount) || settings.itemCount < 1 || settings.itemCount > MAX_SESSION_ITEMS) {
       return yield* new InvalidSessionSettings({ message: `Choose from 1 to ${MAX_SESSION_ITEMS} items.` })
@@ -165,6 +186,11 @@ export const openSession = (settings: SessionSettings, tester: Tester) =>
     const blind = settings.blind !== false
     if (!blind && settings.kind !== "practice") {
       return yield* new InvalidSessionSettings({ message: "Real sessions are always blind." })
+    }
+    // Only a signed-in tester calibrates for real (Matt, 2026-12-18); no
+    // approval or role is needed. Practice stays open to everyone.
+    if (settings.kind === "real" && tester === null) {
+      return yield* new SignInToCalibrate({ message: SIGN_IN_TO_CALIBRATE })
     }
     // Only a signed-in member calibrates a thread's proposals, in a real
     // session.
@@ -221,6 +247,9 @@ export const startReading = (sessionId: string, tester: Tester) =>
     for (let attempt = 0; attempt < 3; attempt++) {
       const session = yield* first<SessionRow>("SELECT * FROM calibration_sessions WHERE id = ?", sessionId)
       if (session === null || session.ended_at !== null || !belongsTo(session.user_id, tester)) return yield* sessionUnavailable
+      // A real session opened anonymously before sign-in was required (local
+      // or dev data) reads no more: no new anonymous real reading is made.
+      if (session.kind === "real" && session.user_id === null) return yield* sessionUnavailable
       const finished = yield* all<{ item_kind: string; item_ref: string; statement_id: number | null }>(
         "SELECT item_kind, item_ref, statement_id FROM readings WHERE session_id = ? AND done = 1",
         session.id
@@ -247,7 +276,8 @@ export const startReading = (sessionId: string, tester: Tester) =>
         ? null
         : item.owner === undefined
         ? null
-        : yield* sealReadingState(id, { ...startState, owner: item.owner, filler: false })
+        // Its first threshold is the narrowing method's, like any reading's.
+        : yield* sealReadingState(id, { ...startState, threshold: firstProbe(session.precision), owner: item.owner, filler: false })
       if (item.kind === "member" && memberState === null) return yield* sessionUnavailable
       yield* run(
         `INSERT INTO readings (id, statement_id, user_id, precision, lo, hi, threshold, above, answered, done, created_at,
@@ -260,7 +290,7 @@ export const startReading = (sessionId: string, tester: Tester) =>
         session.precision,
         startRange.lo,
         startRange.hi,
-        FIRST_THRESHOLD,
+        firstProbe(session.precision),
         randomBit() ? 1 : 0,
         now(),
         session.id,
@@ -322,9 +352,12 @@ const openReading = (id: string, step: number, tester: Tester) =>
     return { ...reading, item_kind: reading.item_kind, ...state }
   })
 
+// A running reading, opened for its next step.
+type OpenReading = Effect.Success<ReturnType<typeof openReading>>
+
 // Where every reading starts, and all a reading of a member shows in its
 // plain columns.
-const startState = { lo: startRange.lo, hi: startRange.hi, threshold: FIRST_THRESHOLD }
+const startState = { lo: startRange.lo, hi: startRange.hi, threshold: FIRST_CUT }
 
 // The member a live reading of one is of, from its sealed state, so
 // starting it again reads the same member; nothing for other kinds.
@@ -388,7 +421,7 @@ export const answerStep = (readingId: string, step: number, strong: boolean, tes
       ? { lo: reading.lo, hi: reading.hi }
       : answer(reading, { threshold: reading.threshold, above: reading.above === 1 }, strong)
     const answered = reading.answered + 1
-    const narrowing = nextThreshold(range, reading.precision)
+    const narrowing = nextProbe({ range, precision: reading.precision, answered })
     // A member reading always takes the most steps its precision can need:
     // how many it took would otherwise tell the tester whether the member
     // is below 200 (a range 200 wide narrows in fewer steps than one 800
@@ -423,6 +456,47 @@ export const answerStep = (readingId: string, step: number, strong: boolean, tes
       if (claimed.meta.changes !== 1) return yield* readingUnavailable
       return { _tag: "Next", step: answered } satisfies AnswerResult
     }
+    return yield* finish(reading, settle(range), answered, "guided")
+  })
+
+// "Enter a number" (Matt, 2026-12-18): the tester found the level on their
+// own and types it in. It finishes the reading at this step exactly as the
+// last Strong or Weak would (`finish`): released, counted where official,
+// revealed now or at the session's end. The reading is kept as that one
+// number at precision 1 (exact), tagged 'hand'. The number is checked
+// against the whole scale only, never the range so far (a member's is
+// sealed), so a refusal says nothing of the item.
+//
+// Only approved calibrators may type a number (Matt, 2026-12-18: "random
+// visitors shouldn't be able to just start typing numbers in"), in
+// practice too. Anyone else is refused before the reading is looked at,
+// with the same `NotACalibrator` for every reading, id and step, so the
+// refusal says nothing of the item either.
+export const enterLevel = (readingId: string, step: number, level: number, tester: Tester) =>
+  Effect.gen(function*() {
+    if (!(yield* isApprovedCalibrator(tester?.id ?? null))) return yield* new NotACalibrator({ message: NOT_A_CALIBRATOR })
+    if (!isLevel(level)) return yield* new InvalidLevel({ message: INVALID_LEVEL })
+    const reading = yield* openReading(readingId, step, tester)
+    return yield* finish({ ...reading, precision: 1 }, { lo: level, hi: level }, reading.answered, "hand")
+  })
+
+// Finishes a reading with its settled range: the shared end of a guided
+// reading's last answer and of a number entered by hand. The update claims
+// the step it answers, so two finishes can't both count.
+const finish = (
+  reading: OpenReading,
+  range: Range,
+  answered: number,
+  entry: "guided" | "hand"
+) =>
+  Effect.gen(function*() {
+    const member = reading.item_kind === "member"
+    // Whether the tester is an approved calibrator now, kept on the reading
+    // (migration 0016) for the counting rule (rules.ts) and the histogram's
+    // "Approved calibrators" view. Every finish asks, whatever the item.
+    const calibrator = (yield* isApprovedCalibrator(reading.user_id)) ? 1 : 0
+    // The reading as the counting rule sees it once finished.
+    const counted = { ...reading, entry, calibrator }
     if (reading.session_id !== null) {
       const released = yield* run(
         "UPDATE calibration_sessions SET reading_id = NULL WHERE id = ? AND reading_id = ?",
@@ -437,14 +511,17 @@ export const answerStep = (readingId: string, step: number, strong: boolean, tes
     // in member_levels (below).
     const kept: Range & { readonly answered: number } = member ? { ...startRange, answered: 0 } : { ...range, answered }
     const claimed = yield* run(
-      `UPDATE readings SET lo = ?, hi = ?, answered = ?, done = 1, finished_at = ?, member_state = NULL,
-         threshold = CASE WHEN item_kind = 'member' THEN ? ELSE threshold END
+      `UPDATE readings SET lo = ?, hi = ?, answered = ?, done = 1, finished_at = ?, member_state = NULL, precision = ?, entry = ?,
+         calibrator = ?, threshold = CASE WHEN item_kind = 'member' THEN ? ELSE threshold END
        WHERE id = ? AND answered = ? AND done = 0`,
       kept.lo,
       kept.hi,
       kept.answered,
       finishedAt,
-      FIRST_THRESHOLD,
+      reading.precision,
+      entry,
+      calibrator,
+      FIRST_CUT,
       reading.id,
       reading.answered
     )
@@ -452,8 +529,8 @@ export const answerStep = (readingId: string, step: number, strong: boolean, tes
     // Only the answer that finished the reading gets here, so it's counted
     // once. A member's reading goes to their sealed band, never item_stats.
     if (member) {
-      if (official(reading)) yield* recordMemberReading(reading.item_ref, range.lo, range.hi)
-    } else if (official(reading) && !THREAD_SCOPED.has(reading.item_kind)) {
+      if (official(counted)) yield* recordMemberReading(reading.item_ref, range.lo, range.hi)
+    } else if (official(counted) && !THREAD_SCOPED.has(reading.item_kind)) {
       // A proposal's readings stay with its thread (step 10).
       yield* run(
         `INSERT INTO item_stats (item_kind, item_ref, reading_count, last_read_at) VALUES (?, ?, 1, ?)
@@ -475,19 +552,21 @@ export const answerStep = (readingId: string, step: number, strong: boolean, tes
     // A description's approval counts only revealed readings, so this
     // reading counts now unless its session reveals at the end and hasn't
     // ended; then endSession settles it.
-    if (reading.item_kind === "description" && official(reading)) yield* settleItems([reading.item_ref])
+    if (reading.item_kind === "description" && official(counted)) yield* settleItems([reading.item_ref])
     // Likewise a proposal's threshold: it may open now, before its reveal.
-    if (reading.item_kind === "proposal" && official(reading)) yield* settleProposals([reading.item_ref])
+    if (reading.item_kind === "proposal" && official(counted)) yield* settleProposals([reading.item_ref])
     if (reading.reveal === "end") return { _tag: "Sealed" } satisfies AnswerResult
     return {
       _tag: "Finished",
-      reading: yield* revealed({ ...reading, lo: range.lo, hi: range.hi, answered })
+      reading: yield* revealed({ ...reading, lo: range.lo, hi: range.hi, answered, entry })
     } satisfies AnswerResult
   })
 
 // A finished reading, named. A member is revealed only as a member: no
 // name, no level, no range, no id.
-const revealed = (reading: Pick<ReadingRow, "item_kind" | "item_ref" | "lo" | "hi" | "answered">): Effect.Effect<Reading, never, Env> =>
+const revealed = (
+  reading: Pick<ReadingRow, "item_kind" | "item_ref" | "lo" | "hi" | "answered" | "entry">
+): Effect.Effect<Reading, never, Env> =>
   reading.item_kind === "member"
     ? Effect.succeed({ _tag: "MemberReading" } as const)
     : revealItem(reading.item_kind, reading.item_ref).pipe(Effect.map((item) => ({
@@ -495,7 +574,8 @@ const revealed = (reading: Pick<ReadingRow, "item_kind" | "item_ref" | "lo" | "h
       reference: item?.reference ?? null,
       lo: reading.lo,
       hi: reading.hi,
-      answered: reading.answered
+      answered: reading.answered,
+      ...(reading.entry === "hand" ? { byHand: true } : {})
     })))
 
 // Ends the session, if it hasn't ended, and reveals its finished readings

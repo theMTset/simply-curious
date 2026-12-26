@@ -2,12 +2,16 @@ import { Effect } from "effect"
 import { HttpApiBuilder } from "effect/http-api"
 import { Api } from "#domain/Api"
 import { ArticleNotFound, InvalidCatalogQuery, TopicNotFound } from "#domain/Catalog"
+import { opinionCategory } from "#domain/Opinion"
 import { findArticle, hasArticle } from "./catalog/articles.ts"
 import { categories, counts, findTopic, relatedTopics, selectTopics, topics } from "./catalog/catalog.ts"
 import { parseCatalogQuery } from "./catalog/query.ts"
 
+// The catalog's categories (`counts` counts only these), then Opinion (members' own articles, in D1:
+// domain/Opinion.ts), which holds no catalog topics.
+const taxonomyCategories = [...categories, opinionCategory]
 const topicsByCategory: Record<string, number> = Object.fromEntries(
-  categories.map((category) => [category.slug, topics.filter((topic) => topic.category === category.slug).length])
+  taxonomyCategories.map((category) => [category.slug, topics.filter((topic) => topic.category === category.slug).length])
 )
 
 export const CatalogHandlers = HttpApiBuilder.group(
@@ -27,7 +31,7 @@ export const CatalogHandlers = HttpApiBuilder.group(
             nextOffset: offset + limit < matches.length ? offset + limit : null
           }
         }))
-      .handle("taxonomy", () => Effect.succeed({ categories, counts, topicsByCategory }))
+      .handle("taxonomy", () => Effect.succeed({ categories: taxonomyCategories, counts, topicsByCategory }))
       .handle("get", ({ params }) =>
         Effect.gen(function*() {
           const topic = findTopic(params.identity)

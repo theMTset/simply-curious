@@ -32,8 +32,11 @@ import {
   topicLabel
 } from "#domain/Threads"
 import { formatDay } from "#domain/dates"
+import { opinionOfAbout } from "#domain/Opinion"
+import { aboutHref } from "#opinion/aboutHref"
 import { AppRoute } from "#routes"
 import { Session } from "#session/components/Session"
+import { EXACT } from "#domain/narrowing"
 import { plural, rangeLabel, share } from "#stats/chart"
 import {
   AddMember,
@@ -56,6 +59,7 @@ const ReplyStatus = UiSchema.TaggedEnum({ Idle: {}, Sending: {}, Posted: {}, Fai
 const ActionStatus = UiSchema.TaggedEnum({ Idle: {}, Sending: {}, Done: { message: Schema.String }, Failed: { reason: Schema.String } })
 
 export const ThreadMessage = UiSchema.TaggedEnum({
+  ClickedReply: {},
   UpdatedReply: { body: Schema.String },
   SubmittedReplyForm: {},
   SucceededPostReply: { id: Schema.String },
@@ -155,6 +159,7 @@ export const ThreadPageNoDeps = Html.component({
     const sending = () => $.evolve({ action: ActionStatus.Sending(), removing: null, roleDraft: null })
     const ok = (message: string) => () => ThreadMessage.SucceededAction({ message })
     return ThreadMessage.match(message, {
+      ClickedReply: () => $.run(focusReplyBox),
       UpdatedReply: ({ body }) => $.evolve({ reply: body, status: ReplyStatus.Idle() }),
       SubmittedReplyForm: () => {
         if ($.model.status._tag === "Sending") return $.model
@@ -282,15 +287,19 @@ export const ThreadPageNoDeps = Html.component({
           h.article.class("threads-thread").attr("aria-labelledby", "thread-title").children(
             h.h1.id("thread-title").children(thread.title),
             h.p.class("threads-meta").children(
-              `${topicLabel(thread.topic)} · Started by `,
+              h.a.attr("href", AppRoute.Threads.href({ search: { topic: thread.topic, page: 1 } }))
+                .attr("aria-label", `More conversations in ${topicLabel(thread.topic)}`).children(topicLabel(thread.topic)),
+              " · Started by ",
               AuthorName(h, thread.author, thread.authorProfile),
               ` · ${formatDay(thread.createdAt)}`,
               thread.access === "members" && " · Members only"
             ),
             thread.about !== null && h.p.class("threads-about").children(
               "About ",
-              h.a.attr("href", AppRoute.ArchiveTopic.href({ params: { id: thread.about } })).children(thread.aboutTitle ?? "an archive topic"),
-              " in the archive."
+              h.a.attr("href", aboutHref(thread.about)).children(
+                thread.aboutTitle ?? (opinionOfAbout(thread.about) === null ? "an archive topic" : "an opinion article")
+              ),
+              opinionOfAbout(thread.about) === null ? " in the archive." : ", an opinion article."
             ),
             thread.similarTo !== null && h.p.class("threads-about").children(
               "Started as similar to ",
@@ -300,8 +309,12 @@ export const ThreadPageNoDeps = Html.component({
             viewer.canRead
               ? h.div.class("threads-body").children(paragraphs(thread.body).map((p, i) => h.p.key(String(i)).children(p)))
               : h.p.class("threads-invite").children(
-                "This conversation is shared among its members. Ask to join, or start a similar conversation of your own."
-              )
+                "Only members can read this post and its replies."
+              ),
+            canReply(detail, signedIn) && h.p.class("answer-row").children(
+              h.button.class("button").attr("type", "button").on("click", ThreadMessage.ClickedReply()).children("Reply"),
+              viewer.role === null && h.span.class("muted").children("You can reply without joining.")
+            )
           ),
           MembersView(h, model, detail, signedIn),
           viewer.canRead && ProposalsView(h, model, detail),
@@ -359,7 +372,7 @@ const MembersView = (h: H, model: ThreadModel, detail: Detail, signedIn: boolean
           ? "Your request to join is with the conversation's moderators."
           : viewer.request === "declined"
           ? "This conversation is staying with its current members. You're welcome to start a similar one of your own."
-          : "Members propose statements for each other to calibrate. Ask to join, or start a similar conversation of your own."
+          : "Ask the moderators to join. Members can propose statements and calibrate together."
       ),
       h.div.class("answer-row").children(
         viewer.request === null &&
@@ -487,7 +500,7 @@ const ProposalRow = (h: H, proposal: ProposalView) =>
     proposal.results !== null && Results(h, proposal.id, proposal.results)
   )
 
-// An opened proposal's readings: above or below 200, and the ranges they
+// An opened proposal's readings: 200 and above or below 200, and the ranges they
 // finished in at the finest precision anyone read it at.
 const Results = (h: H, id: string, results: Histogram) => {
   const finest = [...results.resolutions].reverse().find((r) => r.total > 0) ?? null
@@ -495,10 +508,15 @@ const Results = (h: H, id: string, results: Histogram) => {
   const { above, below, threshold, total } = results.split
   return h.div.class("threads-results").children(
     h.p.children(
-      `${plural(results.total, "reading", "readings")}: ${above} above ${threshold} (${share(above, total)}), ${below} below (${share(below, total)}).`
+      `${plural(results.total, "reading", "readings")}: ${above} at ${threshold} and above (${share(above, total)}), ${below} below (${share(below, total)}).`
     ),
-    finest !== null && h.table.class("threads-results-table").attr("aria-label", `Ranges within ${finest.precision}`).children(
-      h.caption.children(`Where readings within ${finest.precision} finished`),
+    finest !== null && h.table.class("threads-results-table").attr(
+      "aria-label",
+      finest.precision === EXACT ? "Exact readings" : `Ranges within ${finest.precision}`
+    ).children(
+      h.caption.children(
+        finest.precision === EXACT ? "Where exact readings landed" : `Where readings within ${finest.precision} finished`
+      ),
       h.thead(h.tr(h.th.attr("scope", "col").children("Range"), h.th.attr("scope", "col").children("Readings"))),
       h.tbody(
         finest.bins.map((bin) =>
@@ -515,8 +533,11 @@ const Results = (h: H, id: string, results: Histogram) => {
   )
 }
 
+const canReply = ({ thread, viewer }: Detail, signedIn: boolean) =>
+  signedIn && viewer.canRead && thread.state === "open" && (thread.access === "open" || viewer.role !== null)
+
 const RepliesView = (h: H, model: ThreadModel, detail: Detail, signedIn: boolean) => {
-  const { replies, thread, viewer } = detail
+  const { replies, thread } = detail
   const sending = model.status._tag === "Sending"
   return h.section.class("threads-replies").attr("aria-labelledby", "replies-title").children(
     h.h2.id("replies-title").children(replies.length === 0 ? "Replies" : `${replies.length} ${replies.length === 1 ? "reply" : "replies"}`),
@@ -536,8 +557,8 @@ const RepliesView = (h: H, model: ThreadModel, detail: Detail, signedIn: boolean
           : "This conversation has closed. Thank you to everyone who took part."
       )
       : !signedIn
-      ? h.p.class("threads-invite").children("Sign in to reply. Reading is open to everyone.")
-      : thread.access === "members" && viewer.role === null
+      ? h.p.class("threads-invite").children("Sign in to reply. You can participate in an open conversation without joining it.")
+      : !canReply(detail, signedIn)
       ? null
       : h.form.class("threads-composer").attr("aria-label", "Reply").on("submit", ThreadMessage.SubmittedReplyForm()).children(
         h.label.attr("for", "reply-body").children("Your reply"),

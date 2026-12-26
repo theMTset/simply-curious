@@ -7,10 +7,15 @@ import { ReadingRun, ReadingRunEvents } from "#readings/components/ReadingRun"
 import { Session, SessionState } from "#session/components/Session"
 import { RefreshReadings } from "#readings/queries/MyReadings"
 import { Component } from "effect/ui"
-import { EndSession, OpenSession, PracticeMessage, PracticePageNoDeps } from "./PracticePage.ts"
+import { SaveSessionDefaults } from "#account/queries/Profile"
+import { DEFAULTS_COPY, EndSession, OpenSession, OpenSignIn, PRECISION_NOTE, PracticeMessage, PracticePageNoDeps } from "./PracticePage.ts"
 
 const focused = { found: true }
 const heading = (name: string) => HtmlLocator.role("heading", { name })
+// Real calibration needs sign-in (Matt, 2026-12-18).
+const ada = SessionState.SignedIn({ email: "ada@example.com", readings: 0 })
+// A signed-in member who isn't an approved calibrator, with no saved defaults.
+const plainMember = { defaults: null, approvedCalibrator: false, admin: false }
 
 describe("PracticePage view", () => {
   it.effect("sets up a session, checks the baseline, and reveals the readings at the end", () =>
@@ -55,6 +60,7 @@ describe("PracticePage view", () => {
         .expect(Locator.text("Opening your session…")).toExist()
         .resolve(OpenSession, PracticeMessage.SucceededOpenSession({ session: 1, id: "s1" }))
         .shared(Session, SessionState.SignedIn({ email: "ada@example.com", readings: 0 }))
+        .loaded("setup", plainMember)
         // The reading finishes sealed; ending the session reveals it.
         .childEmit(ReadingRun, "1-0", ReadingRunEvents.Finished({ reading: null }))
         .resolve(HtmlCommand.Focus, focused)
@@ -116,7 +122,8 @@ describe("PracticePage view", () => {
   it.effect("offers a real calibration of catalog topics, and explains a session that couldn't open", () =>
     Effect.gen(function*() {
       const s = yield* HtmlScene.make(PracticePageNoDeps, { kind: "real" })
-      s.expect(HtmlLocator.role("heading", { name: "Calibration sessions", level: 1 })).toExist()
+      s.shared(Session, ada).loaded("setup", plainMember)
+        .expect(HtmlLocator.role("heading", { name: "Calibration sessions", level: 1 })).toExist()
         .expect(heading("Set up a calibration session")).toExist()
         // Always blind: no choice to see the statement.
         .expect(HtmlLocator.role("button", { name: "Not blind, statement shown" })).toBeAbsent()
@@ -135,13 +142,12 @@ describe("PracticePage view", () => {
   it.effect("goes on after a failed baseline in a real session, and says the readings stay out of the community data", () =>
     Effect.gen(function*() {
       const s = yield* HtmlScene.make(PracticePageNoDeps, { kind: "real" })
-      s.click(HtmlLocator.role("button", { name: "1" }))
+      s.shared(Session, ada).loaded("setup", plainMember)
+        .click(HtmlLocator.role("button", { name: "1" }))
         .click("Begin the session")
         .resolve(HtmlCommand.Focus, focused)
       for (let i = 0; i < 4; i++) s.click(HtmlLocator.role("button", { name: "Weak" })).resolve(HtmlCommand.Focus, focused)
-      s.expect(Locator.text("Your readings are marked and not added to the community data.")).toExist()
-        .shared(Session, SessionState.SignedIn({ email: "ada@example.com", readings: 0 }))
-        .expect(Locator.text("Your readings are kept on your dashboard, marked, and not added to the community data.")).toExist()
+      s.expect(Locator.text("Your readings are kept on your dashboard, marked, and not added to the community data.")).toExist()
         .click("Continue anyway").resolve(HtmlCommand.Focus, focused)
         .expect(heading("Permission")).toExist()
         .expect(Locator.text("If it tests Weak: your readings are kept on your dashboard")).toExist()
@@ -165,7 +171,8 @@ describe("PracticePage view", () => {
   it.effect("calls an unmarked real reading with no reference level the contribution", () =>
     Effect.gen(function*() {
       const s = yield* HtmlScene.make(PracticePageNoDeps, { kind: "real" })
-      s.click(HtmlLocator.role("button", { name: "1" }))
+      s.shared(Session, ada).loaded("setup", plainMember)
+        .click(HtmlLocator.role("button", { name: "1" }))
         .click(HtmlLocator.role("button", { name: "After each reading" }))
         .click(HtmlLocator.role("checkbox", { name: "Start with a baseline check" }))
         .click("Begin the session")
@@ -186,7 +193,8 @@ describe("PracticePage view", () => {
   it.effect("reveals a member only as a member: no name, no level, no range", () =>
     Effect.gen(function*() {
       const s = yield* HtmlScene.make(PracticePageNoDeps, { kind: "real" })
-      s.expect(Locator.text("A member is never named: you'll learn only that you calibrated a member.")).toExist()
+      s.shared(Session, ada).loaded("setup", plainMember)
+        .expect(Locator.text("A member is never named: you'll learn only that you calibrated a member.")).toExist()
         .click(HtmlLocator.role("button", { name: "2" }))
         .click(HtmlLocator.role("button", { name: "After each reading" }))
         .click(HtmlLocator.role("checkbox", { name: "Start with a baseline check" }))
@@ -227,5 +235,70 @@ describe("PracticePage view", () => {
         .resolve(EndSession, PracticeMessage.FailedEndSession({ session: 1, reason: "Offline" }))
         .resolve(HtmlCommand.Focus, focused)
         .expect(heading("Your readings are waiting")).toExist()
+    }))
+
+  it.effect("asks a signed-out visitor to sign in before calibrating, with practice one click away", () =>
+    Effect.gen(function*() {
+      const s = yield* HtmlScene.make(PracticePageNoDeps, { kind: "real" })
+      // Until it's known who is signed in, nothing to start.
+      s.expect(Locator.text("Checking whether you're signed in…")).toExist()
+        .expect(HtmlLocator.role("button", { name: "Begin the session" })).toBeAbsent()
+        .shared(Session, SessionState.SignedOut())
+        .expect(heading("Sign in to calibrate")).toExist()
+        .expect(Locator.text("No approval is needed")).toExist()
+        .expect(heading("Set up a calibration session")).toBeAbsent()
+        .expect(HtmlLocator.role("button", { name: "Begin the session" })).toBeAbsent()
+        .expect(HtmlLocator.role("link", { name: "start a practice session" })).toHaveAttribute("href", "/practice")
+        .loaded("signIn", { available: true })
+        .click(HtmlLocator.role("button", { name: "Sign in" }))
+        .expectExact(OpenSignIn.make({}))
+        .resolve(OpenSignIn, PracticeMessage.CompletedOpenSignIn())
+        // Signed in, the setup is there.
+        .shared(Session, ada)
+        .loaded("setup", plainMember)
+        .expect(heading("Set up a calibration session")).toExist()
+        .expect(heading("Sign in to calibrate")).toBeAbsent()
+    }))
+
+  it.effect("says plainly when sign-in isn't switched on yet, and offers no sign-in button", () =>
+    Effect.gen(function*() {
+      const s = yield* HtmlScene.make(PracticePageNoDeps, { kind: "real" })
+      s.shared(Session, SessionState.SignedOut())
+        .loaded("signIn", { available: false })
+        .expect(heading("Sign-in opens soon")).toExist()
+        .expect(Locator.text("Email sign-in isn't switched on yet")).toExist()
+        .expect(HtmlLocator.role("button", { name: "Sign in" })).toBeAbsent()
+        .expect(HtmlLocator.role("button", { name: "Begin the session" })).toBeAbsent()
+        .expect(HtmlLocator.role("link", { name: "start a practice session" })).toHaveAttribute("href", "/practice")
+    }))
+
+  it.effect("keeps practice open to signed-out visitors", () =>
+    Effect.gen(function*() {
+      const s = yield* HtmlScene.make(PracticePageNoDeps, { kind: "practice" })
+      s.shared(Session, SessionState.SignedOut())
+        .expect(heading("Set up a practice session")).toExist()
+        .expect(heading("Sign in to calibrate")).toBeAbsent()
+        .expect(HtmlLocator.role("button", { name: "Begin the session" })).toExist()
+    }))
+
+  it.effect("starts at exact, shows the session's steps, and offers a signed-in member to save the setup as their default", () =>
+    Effect.gen(function*() {
+      const s = yield* HtmlScene.make(PracticePageNoDeps, { kind: "practice" })
+      s.shared(Session, SessionState.SignedOut())
+        .expect(HtmlLocator.role("button", { name: "Exact" })).toHaveAttribute("aria-pressed", "true")
+        .expect(HtmlLocator.role("button", { name: "Within 100" })).toHaveAttribute("aria-pressed", "false")
+        .expect(Locator.text(PRECISION_NOTE)).toExist()
+        .expect(HtmlLocator.role("list", { name: "Steps of this session" })).toExist()
+        .expect(Locator.attr("aria-current", "step")).toHaveText("Set up")
+        // Signed out: nothing to save to.
+        .expect(HtmlLocator.role("button", { name: DEFAULTS_COPY.button })).toBeAbsent()
+        .shared(Session, ada)
+        .loaded("setup", { ...plainMember, defaults: { precision: 100, length: 5, reveal: "each", blind: true, animate: true, withBaseline: true } })
+        // The member's own default applies.
+        .expect(HtmlLocator.role("button", { name: "Within 100" })).toHaveAttribute("aria-pressed", "true")
+        .expect(HtmlLocator.role("button", { name: DEFAULTS_COPY.button })).toExist()
+        .click(HtmlLocator.role("button", { name: DEFAULTS_COPY.button }))
+        .resolve(SaveSessionDefaults, { defaults: null, approvedCalibrator: false, admin: false })
+        .expect(Locator.text(DEFAULTS_COPY.saved)).toExist()
     }))
 })

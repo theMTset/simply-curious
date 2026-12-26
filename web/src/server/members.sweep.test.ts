@@ -76,7 +76,7 @@ const readMember = async (who: Person, reveal: "each" | "end", finish: boolean) 
   const opened = await json("open", await api.send(
     "POST",
     "/api/calibration-sessions",
-    { kind: "real", mode: "calibration", precision: 25, itemCount: 1, reveal },
+    { kind: "real", mode: "calibration", precision: 10, itemCount: 1, reveal },
     { ...fresh(), cookie: who.cookie }
   )) as { id: string }
   sessions.push(opened.id)
@@ -87,7 +87,7 @@ const readMember = async (who: Person, reveal: "each" | "end", finish: boolean) 
   await api.db.prepare(
     `INSERT INTO readings (id, user_id, precision, lo, hi, threshold, above, answered, done, created_at, session_id, item_kind,
        item_ref, signed_in, practice, blind, member_state)
-     VALUES (?, ?, 25, 0, 1000, 200, 1, 0, 0, ?, ?, 'member', ?, 1, 0, 1, ?)`
+     VALUES (?, ?, 10, 0, 1000, 200, 1, 0, 0, ?, ?, 'member', ?, 1, 0, 1, ?)`
   ).bind(seed, who.id, new Date().toISOString(), opened.id, member.pseudonym, state).run()
   await api.db.prepare("UPDATE calibration_sessions SET reading_id = ? WHERE id = ?").bind(seed, opened.id).run()
   const { id } = await json("start", await api.send("POST", `/api/calibration-sessions/${opened.id}/readings`, {}, { ...fresh(), cookie: who.cookie })) as { id: string }
@@ -105,6 +105,9 @@ beforeAll(async () => {
   member = await person("member@sweep.example")
   tester = await person("tester@sweep.example")
   other = await person("other@sweep.example")
+  // The tester with the running reading is an approved calibrator, so a
+  // number entered by hand reaches it.
+  await api.db.prepare("INSERT INTO approved_calibrators (user_id, approved_at) VALUES (?, ?)").bind(other.id, "2026-12-19").run()
   await api.send("PUT", "/api/account/profile", { firstName: "Mira", username: "mira_m", location: "", bio: "" }, { cookie: member.cookie })
   // Both testers make their readings public: a member reading must still never be listed.
   for (const who of [tester, other]) await api.send("PUT", "/api/account/readings-visibility", { public: true }, { cookie: who.cookie })
@@ -172,7 +175,8 @@ const forbiddenText = async () => {
   ]
 }
 const FORBIDDEN_KEYS = new Set(["band", "bands", "band_enc", "bandEnc", "pseudonym", "member_state", "memberState", "memberLevel", "level"])
-const MEMBER_READING_KEYS = new Set(["_tag", "id", "precision", "finishedAt", "blind", "baselineFailed", "permissionNo"])
+// `byHand` is the tester's own choice of how to read, never anything of the member.
+const MEMBER_READING_KEYS = new Set(["_tag", "id", "precision", "finishedAt", "blind", "baselineFailed", "permissionNo", "byHand"])
 
 const walk = (value: unknown, visit: (object: Record<string, unknown>) => void) => {
   if (Array.isArray(value)) for (const item of value) walk(item, visit)
@@ -225,7 +229,7 @@ describe("no endpoint returns a member's level", () => {
     expect(seen.some((r) => r.body === JSON.stringify({ readings: [{ _tag: "MemberReading" }] }))).toBe(true)
   })
 
-  it("from any endpoint, to anyone, with any id that could name the member", { timeout: 120_000 }, async () => {
+  it("from any endpoint, to anyone, with any id that could name the member", { timeout: 400_000 }, async () => {
     const forbidden = await forbiddenText()
     let calls = 0
     // Signing out last, so every other call still has its session.
@@ -247,7 +251,7 @@ describe("no endpoint returns a member's level", () => {
   // band and once at the highest (and a running reading of them at two
   // different ranges), with randomness and the clock held still: every
   // response must be the same, byte for byte.
-  it("answers the same whatever the member's band or a running reading's range", { timeout: 120_000 }, async () => {
+  it("answers the same whatever the member's band or a running reading's range", { timeout: 400_000 }, async () => {
     const keys = (await Effect.runPromise(memberKeys(api.env)))!
     const running = memberReadings.at(-1)!
     const runningRow = (await api.db.prepare("SELECT answered, member_state FROM readings WHERE id = ?").bind(running).first<{
@@ -316,6 +320,7 @@ describe("no endpoint returns a member's level", () => {
       expect(reached).toContain("GET /api/account/notifications")
       expect(reached).toContain(`GET /api/readings/${running}/image`)
       expect(reached).toContain(`POST /api/readings/${running}/answer`)
+      expect(reached).toContain(`POST /api/readings/${running}/enter`)
       // And the thread endpoints, with the member's own thread.
       expect(reached).toContain(`GET /api/threads/${threadId}`)
       // And the member's own event.
@@ -343,11 +348,15 @@ const everyCall = (
     if (match === null) return [path]
     return ids.flatMap((id) => fill(path.replace(match[0], encodeURIComponent(id))))
   }
-  // The running reading is at step 2: its picture and both answers.
-  const queries = ["", "?step=0", "?step=2", "?step=1&audience=all&tagged=include&version=all"]
+  // The running reading is at step 2: its picture, both answers, and a
+  // number entered by hand (on the scale, and off it).
+  const queries = ["", "?step=0", "?step=2", "?step=1&calibrators=all&tagged=include&version=all"]
   // The last names the member and the thread's handles to the thread
   // endpoints (their schemas ignore the keys they don't read).
-  const payloads = [{}, { step: 0, strong: true }, { step: 2, strong: true }, { step: 2, strong: false }, { inPool: true }, { public: true }, {
+  const payloads = [{}, { step: 0, strong: true }, { step: 2, strong: true }, { step: 2, strong: false }, { step: 2, level: 150 }, {
+    step: 2,
+    level: 5000
+  }, { inPool: true }, { public: true }, {
     username: "mira_m",
     role: "admin",
     member: threadIds[2] ?? "",

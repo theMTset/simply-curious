@@ -332,7 +332,8 @@ describe("a navigation run over HTTP", () => {
 
   it("shares the hourly limit on starting sessions from one IP", async () => {
     const sameIp = { "cf-connecting-ip": "192.0.2.77" }
-    const settings = { kind: "real", mode: "calibration", precision: 100, itemCount: 1, reveal: "each" }
+    // Practice, which anyone may start signed out, counts the same.
+    const settings = { kind: "practice", mode: "calibration", precision: 100, itemCount: 1, reveal: "each" }
     for (let i = 0; i < SESSIONS_PER_IP_HOUR - 1; i++) {
       expect((await api.send("POST", "/api/calibration-sessions", settings, sameIp)).status).toBe(200)
     }

@@ -1,11 +1,13 @@
 // Settings: the signed-in member's profile and sessions. Loaded on demand.
 import "./Account.css"
+import { VoiceSetting } from "#readings/VoiceAnswers"
 import { Layer, Schema } from "effect"
 import { AsyncResult } from "effect/reactivity"
 import { Command, Component, Head, UiSchema } from "effect/ui"
 import { Html, HtmlCommand } from "effect/ui/html"
 import { PoolChoice, type PoolSaving } from "#account/components/PoolChoice"
 import {
+  CalibrationSetup,
   NavigationRunsChoice,
   Pool,
   Profile,
@@ -20,6 +22,8 @@ import {
 } from "#account/queries/Profile"
 import { AccountClient } from "#account/services/AccountClient"
 import { Profile as ProfileSchema, PROFILE_LIMITS, profileProblem, ProfileVisibility as VisibilitySchema } from "#domain/Account"
+import { precisionLabel } from "#domain/narrowing"
+import { type SessionDefaults, SITE_SESSION_DEFAULTS } from "#domain/sessionDefaults"
 import { AppRoute } from "#routes"
 import { Session } from "#session/components/Session"
 
@@ -126,6 +130,11 @@ export const SettingsPageNoDeps = Html.component({
     },
     readingsVisibility: {
       query: ReadingsVisibility,
+      args: ({ reads }) => reads.session._tag === "SignedIn" ? {} : undefined,
+      dropPrevious: true
+    },
+    setup: {
+      query: CalibrationSetup,
       args: ({ reads }) => reads.session._tag === "SignedIn" ? {} : undefined,
       dropPrevious: true
     },
@@ -286,6 +295,16 @@ export const SettingsPageNoDeps = Html.component({
   view: (h, model) => {
     const session = h.reads.session
     const title = h.h1.ref(Title).attr("tabindex", "-1").children("Settings")
+    const voice = h.section.class("account-card").onMount(VoiceSetting()).children(
+      h.h2("Voice answers"),
+      h.p("During a reading your microphone listens for yes, no, strong or weak. You have three seconds to undo an answer."),
+      h.p("We use on-device recognition when available. Otherwise your browser may send audio to Google in Chrome, Apple in Safari or Microsoft in Edge. Simply Curious never records or uploads your audio."),
+      h.label.class("account-check").children(
+        h.input.attr("type", "checkbox").attr("disabled", ""),
+        "Use voice answers on this device"
+      ),
+      h.p.attr("role", "status")
+    )
     if (session._tag !== "SignedIn") {
       return h.section.class("page account-page").children(
         title,
@@ -295,7 +314,8 @@ export const SettingsPageNoDeps = Html.component({
             h.h2("Sign in to see your settings"),
             h.p("Choose Sign in at the top of the page and we'll email you a link. No password needed."),
             h.p("You can practice without an account, too: ", h.a.attr("href", AppRoute.Practice.href()).children("start a practice session"), ".")
-          )
+          ),
+        voice
       )
     }
     const saving = model.status._tag === "Saving"
@@ -371,6 +391,7 @@ export const SettingsPageNoDeps = Html.component({
           }
         })
       ),
+      voice,
       h.section.class("account-card").attr("aria-labelledby", "readings-title").children(
         h.h2.id("readings-title").children("Your readings"),
         h.p(
@@ -449,6 +470,34 @@ export const SettingsPageNoDeps = Html.component({
           }
         })
       ),
+      h.section.class("account-card").attr("aria-labelledby", "sessions-title").children(
+        h.h2.id("sessions-title").children("Calibration sessions"),
+        AsyncResult.match(h.queries.setup, {
+          onInitial: () => h.p.class("muted").attr("role", "status").children("Loading your session settings…"),
+          onFailure: () => h.p.attr("role", "alert").children("Your session settings couldn't be loaded. Reload the page to try again."),
+          onSuccess: ({ value }) =>
+            h.div.children(
+              h.p(
+                value.defaults === null
+                  ? `New sessions start with the site's settings: ${defaultsSummary(SITE_SESSION_DEFAULTS)}.`
+                  : `Your own default for new sessions: ${defaultsSummary(value.defaults)}.`
+              ),
+              h.p.class("account-hint").children(
+                "To change it, set up a ",
+                h.a.attr("href", AppRoute.Sessions.href()).children("calibration session"),
+                " or ",
+                h.a.attr("href", AppRoute.Practice.href()).children("practice session"),
+                " and choose \"Save as my default\"."
+              ),
+              value.approvedCalibrator && h.p.children(APPROVED_CALIBRATOR_NOTE),
+              value.admin && h.p.children(
+                "Site admin: ",
+                h.a.attr("href", AppRoute.AdminCalibrators.href()).children("approve calibrators"),
+                "."
+              )
+            )
+        })
+      ),
       h.section.class("account-card").attr("aria-labelledby", "signin-title").children(
         h.h2.id("signin-title").children("Sign-in"),
         h.p("You sign in as ", h.strong(session.email), " with a link we email you."),
@@ -459,6 +508,19 @@ export const SettingsPageNoDeps = Html.component({
     )
   }
 })
+
+export const APPROVED_CALIBRATOR_NOTE =
+  "You're an approved calibrator: in a reading, you can type the number you found instead of answering Strong or Weak, and it counts like a guided reading."
+
+// A member's session settings in words: "exact, 3 readings, revealed at the
+// end, with a baseline check".
+export const defaultsSummary = (d: SessionDefaults): string =>
+  [
+    precisionLabel(d.precision).toLowerCase(),
+    `${d.length} ${d.length === 1 ? "reading" : "readings"}`,
+    d.reveal === "end" ? "revealed at the end" : "revealed after each reading",
+    d.withBaseline ? "with a baseline check" : "without a baseline check"
+  ].join(", ")
 
 const savingOf = (status: typeof SaveStatus.Type): PoolSaving =>
   status._tag === "Saving" ? "saving" : status._tag === "Saved" ? "saved" : status._tag === "Failed" ? { failed: status.reason } : "idle"
@@ -472,6 +534,7 @@ export const SettingsPage = SettingsPageNoDeps.pipe(
       SaveReadingsVisibility.layer,
       Pool.layer,
       SavePool.layer,
+      CalibrationSetup.layer,
       ProfileVisibility.layer,
       SaveProfileVisibility.layer,
       NavigationRunsChoice.layer,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import type { SavedReading } from "#domain/Reading"
-import { dashboardStats, readingNotes } from "./DashboardPage.ts"
+import { dashboardStats, rangeCell, readingNotes } from "./DashboardPage.ts"
 
 const saved = (id: string, over: Partial<SavedReading> = {}): SavedReading => ({
   id,
@@ -14,6 +14,7 @@ const saved = (id: string, over: Partial<SavedReading> = {}): SavedReading => ({
   blind: true,
   baselineFailed: false,
   permissionNo: false,
+  byHand: false,
   ...over
 })
 
@@ -39,5 +40,16 @@ describe("readingNotes", () => {
   it("names a failed baseline and a no on permission", () => {
     expect(readingNotes(saved("a"))).toBe("")
     expect(readingNotes(saved("a", { baselineFailed: true, permissionNo: true }))).toBe("Baseline didn't match · Permission tested Weak")
+  })
+
+  it("says a reading was entered by hand", () => {
+    expect(readingNotes(saved("a", { byHand: true, lo: 437, hi: 437, precision: 1 }))).toBe("Entered by hand")
+  })
+})
+
+describe("rangeCell", () => {
+  it("shows a range, and an exact reading as its number", () => {
+    expect(rangeCell({ lo: 300, hi: 350 })).toBe("300–350")
+    expect(rangeCell({ lo: 437, hi: 437 })).toBe("437")
   })
 })

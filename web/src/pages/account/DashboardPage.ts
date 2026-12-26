@@ -36,7 +36,12 @@ export const dashboardStats = (mine: MyReadingsData) => {
 
 // A reading's tags, in words: a failed baseline or a "no" on permission.
 export const readingNotes = (r: SavedReading): string =>
-  [r.baselineFailed && "Baseline didn't match", r.permissionNo && "Permission tested Weak"].filter(Boolean).join(" · ")
+  [r.byHand && "Entered by hand", r.baselineFailed && "Baseline didn't match", r.permissionNo && "Permission tested Weak"]
+    .filter(Boolean).join(" · ")
+
+// A reading's range in the table: "300–350", or the number itself when
+// exact (or entered by hand).
+export const rangeCell = (r: { readonly lo: number; readonly hi: number }): string => r.lo === r.hi ? `${r.lo}` : `${r.lo}–${r.hi}`
 
 export const DashboardMessage = UiSchema.TaggedEnum({
   ClickedMarkNoticesRead: {},
@@ -321,7 +326,7 @@ const ReadingsTable = (
                 )
                 : h.tr.key(r.id).children(
                 h.th.attr("scope", "row").children(r.thing),
-                h.td(`${r.lo}–${r.hi}`),
+                h.td(rangeCell(r)),
                 options.practice && h.td(r.reference ?? "None"),
                 options.practice && h.td(r.blind ? "Blind" : "Openly"),
                 h.td(readingNotes(r)),

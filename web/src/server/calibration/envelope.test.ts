@@ -185,6 +185,7 @@ describe("version B's seal", () => {
 
 describe("the A/B test", () => {
   it("tags each session and its readings with the session's version", async () => {
+    const cookie = await api.signIn("tester@envelope.example")
     const versions = new Set<string>()
     for (let i = 0; i < 24; i++) {
       const opened = await api.send("POST", "/api/calibration-sessions", {
@@ -193,10 +194,11 @@ describe("the A/B test", () => {
         precision: 100,
         itemCount: 1,
         reveal: "each"
-      }, { "cf-connecting-ip": `192.0.2.${i}` })
+      }, { "cf-connecting-ip": `192.0.2.${i}`, cookie })
       const session = (await opened.json() as { id: string }).id
       const reading = (await (await api.send("POST", `/api/calibration-sessions/${session}/readings`, {}, {
-        "cf-connecting-ip": `192.0.2.${i}`
+        "cf-connecting-ip": `192.0.2.${i}`,
+        cookie
       })).json() as { id: string }).id
       const row = await api.db.prepare(
         `SELECT s.envelope_version AS session, r.envelope_version AS reading FROM readings r

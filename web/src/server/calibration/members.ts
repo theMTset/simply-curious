@@ -35,7 +35,7 @@
 // levels (the Worker holds the key while it runs). These protections make
 // that harder and visible, not impossible.
 import { Effect } from "effect"
-import { answer, CEILING, FIRST_THRESHOLD, nextThreshold, type Range, startRange, STEP, wordStatement } from "#domain/narrowing"
+import { answer, CEILING, nextProbe, type Range, startRange, STEP, wordStatement } from "#domain/narrowing"
 import { all, Env, first, isLocalOrigin, run } from "../Env.ts"
 import type { Candidates } from "./items.ts"
 
@@ -157,7 +157,8 @@ export const BANDS = [
   { name: "high", from: 500 }
 ] as const
 
-// The band a finished reading's range falls in, by its midpoint.
+// The band a finished reading's range falls in, by its midpoint (an exact
+// reading, lo === hi, by its number).
 export const bandOf = (lo: number, hi: number): number => {
   const mid = (lo + hi) / 2
   let band = 0
@@ -314,16 +315,21 @@ export interface ReadingState {
 
 // How many steps a member reading takes at this precision: the most any
 // reading can need, whatever the member's level, so the count tells the
-// tester nothing (at precision 25, a level below 200 is narrowed in 4
-// steps and one above in 6; every member reading takes 6).
+// tester nothing (within 10, a level below 200 can narrow in 5 steps and
+// one above takes up to 8; every member reading takes 8: 4 within 100, 12
+// exact). Follows `nextProbe`, whichever narrowing method is in use.
+const stepsByPrecision = new Map<number, number>()
 export const memberSteps = (precision: number): number => {
-  const depth = (range: Range, threshold: number): number =>
-    1 + Math.max(...[true, false].map((strong) => {
-      const after = answer(range, { threshold, above: true }, strong)
-      const next = nextThreshold(after, precision)
-      return next === null ? 0 : depth(after, next)
-    }))
-  return depth(startRange, FIRST_THRESHOLD)
+  const known = stepsByPrecision.get(precision)
+  if (known !== undefined) return known
+  const depth = (range: Range, answered: number): number => {
+    const threshold = nextProbe({ range, precision, answered })
+    if (threshold === null) return answered
+    return Math.max(...[true, false].map((strong) => depth(answer(range, { threshold, above: true }, strong), answered + 1)))
+  }
+  const steps = depth(startRange, 0)
+  stepsByPrecision.set(precision, steps)
+  return steps
 }
 
 // A filler step's threshold: anywhere on the scale's grid, at random. Its

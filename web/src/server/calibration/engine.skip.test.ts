@@ -16,7 +16,9 @@ const api = await makeTestApi({ statements: true, memberPool: false })
 afterAll(() => api.dispose())
 
 let ip = 0
-const post = (path: string, body: unknown) => api.send("POST", path, body, { "cf-connecting-ip": `192.0.2.${ip++}` })
+// Real calibration needs sign-in (Matt, 2026-12-18).
+const cookie = await api.signIn("tester@skip.example")
+const post = (path: string, body: unknown) => api.send("POST", path, body, { "cf-connecting-ip": `192.0.2.${ip++}`, cookie })
 
 describe("a real session skips the items it has finished", () => {
   it("reads each item once until it has read them all", async () => {

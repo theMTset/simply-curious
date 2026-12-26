@@ -5,6 +5,7 @@
 import { Effect } from "effect"
 import { afterAll, beforeEach, describe, expect, it } from "vitest"
 import { ENVELOPE_BYTES, sealOf } from "#domain/envelope"
+import { FIRST_CUT } from "#domain/narrowing"
 import { Env } from "../Env.ts"
 import { makeTestApi, makeTestEnv } from "../testing.ts"
 import { realCandidates } from "./engine.ts"
@@ -30,7 +31,8 @@ import {
   withReading
 } from "./members.ts"
 
-const api = await makeTestApi()
+// Keep topic-specific draws deterministic when the migrations seed Opinion articles.
+const api = await makeTestApi({ seed: "UPDATE opinion_articles SET calibrate = 0;" })
 afterAll(() => api.dispose())
 
 const LOCAL = "http://localhost:5173"
@@ -56,7 +58,7 @@ const openReal = async (cookie: string | undefined, settings: Record<string, unk
   const opened = await api.send(
     "POST",
     "/api/calibration-sessions",
-    { kind: "real", mode: "calibration", precision: 50, itemCount: 2, reveal: "each", ...settings },
+    { kind: "real", mode: "calibration", precision: 10, itemCount: 2, reveal: "each", ...settings },
     { ...fresh(), ...withCookie(cookie) }
   )
   expect(opened.status).toBe(200)
@@ -288,7 +290,7 @@ describe("reading a member", () => {
       real: { readings: Array<Record<string, unknown>> }
     }
     const listed = mine.real.readings.find((r) => r["id"] === id)!
-    expect(Object.keys(listed).sort()).toEqual(["_tag", "baselineFailed", "blind", "finishedAt", "id", "permissionNo", "precision"])
+    expect(Object.keys(listed).sort()).toEqual(["_tag", "baselineFailed", "blind", "byHand", "finishedAt", "id", "permissionNo", "precision"])
     expect(listed["_tag"]).toBe("MemberReading")
   })
 
@@ -306,13 +308,13 @@ describe("reading a member", () => {
     await answer(id, 0, true, tester.cookie)
     await answer(id, 1, false, tester.cookie)
     const running = (await readingRow(id))!
-    expect([running["lo"], running["hi"], running["threshold"]]).toEqual([0, 1000, 200])
+    expect([running["lo"], running["hi"], running["threshold"]]).toEqual([0, 1000, FIRST_CUT])
     expect(typeof running["member_state"]).toBe("string")
     expect(String(running["member_state"])).not.toMatch(/"lo"|"hi"|threshold/)
     await finish(id, tester.cookie, (step) => step >= 2, 2)
     const done = (await readingRow(id))!
     expect(done["done"]).toBe(1)
-    expect([done["lo"], done["hi"], done["threshold"], done["answered"], done["member_state"]]).toEqual([0, 1000, 200, 0, null])
+    expect([done["lo"], done["hi"], done["threshold"], done["answered"], done["member_state"]]).toEqual([0, 1000, FIRST_CUT, 0, null])
     // No row anywhere names the member: not the reading, not member_levels.
     for (const table of ["readings", "member_levels", "item_stats"]) {
       const rows = await api.db.prepare(`SELECT * FROM ${table}`).all<Record<string, unknown>>()
@@ -336,7 +338,7 @@ describe("reading a member", () => {
     const png = new Uint8Array(await (await api.call(`/api/readings/${id}/image?step=0`, { headers: { cookie: tester.cookie } })).arrayBuffer())
     expect(png.length).toBe(ENVELOPE_BYTES)
     const words = await unseal(sealOf(png)!, envelopeKey(api.env)!, id, 0)
-    expect(words).toMatch(new RegExp(`^Member ${memberLabel(member.pseudonym)} calibrates (above|below) 200\\.$`))
+    expect(words).toMatch(new RegExp(`^Member ${memberLabel(member.pseudonym)} calibrates (at or above|below) 200\\.$`))
     expect(words).not.toMatch(/Grace|grace_h|member\d+@/)
     // Version A carries nothing of the member, at the same size.
     const a = await readMember(tester.cookie, member, {}, "A")
@@ -366,17 +368,19 @@ describe("reading a member", () => {
   })
 
   it("always takes the same number of steps, whatever the member's level", async () => {
-    expect([100, 50, 25].map(memberSteps)).toEqual([4, 5, 6])
+    expect([100, 10, 1].map(memberSteps)).toEqual([4, 8, 12])
+    // Readings opened at an older precision still run to a fixed length.
+    expect([50, 25].map(memberSteps)).toEqual([5, 6])
     const tester = await newMember()
     const member = await newMember()
-    for (const precision of [100, 50, 25]) {
+    for (const precision of [100, 10, 1]) {
       // All Strong, all Weak and mixed: with the wording drawn at random,
       // these reach levels below 200 and above it.
       for (const strong of [() => true, () => false, (s: number) => s % 2 === 0, (s: number) => s % 3 === 0]) {
         for (let round = 0; round < 3; round++) {
           const { id } = await readMember(tester.cookie, member, { precision })
           let steps = 0
-          for (; steps < 12; steps++) {
+          for (; steps < 16; steps++) {
             const body = await (await answer(id, steps, strong(steps), tester.cookie)).json() as { _tag: string }
             if (body._tag !== "Next") break
           }
@@ -392,22 +396,22 @@ describe("reading a member", () => {
   it("keeps the narrowed range through filler steps", async () => {
     const tester = await newMember()
     const member = await newMember()
-    const { id } = await readMember(tester.cookie, member, { precision: 25 })
-    // Plant the wording so all Weak narrows to 0-25 in 4 steps: "above"
+    const { id } = await readMember(tester.cookie, member, { precision: 100 })
+    // Plant the wording so all Weak narrows to 0-100 in 2 steps: "above"
     // every time (Weak moves the top down).
     const readings: Array<string> = []
-    for (let step = 0; step < 6; step++) {
+    for (let step = 0; step < 4; step++) {
       await api.db.prepare("UPDATE readings SET above = 1 WHERE id = ?").bind(id).run()
       readings.push((await (await answer(id, step, false, tester.cookie)).json() as { _tag: string })._tag)
     }
-    expect(readings).toEqual(["Next", "Next", "Next", "Next", "Next", "Finished"])
+    expect(readings).toEqual(["Next", "Next", "Next", "Finished"])
     // Filler answers didn't move it: one force-band reading.
     for (let i = 0; i < 2; i++) {
-      const again = await readMember(tester.cookie, member, { precision: 25 })
-      for (let step = 0; step < 6; step++) {
+      const again = await readMember(tester.cookie, member, { precision: 100 })
+      for (let step = 0; step < 4; step++) {
         await api.db.prepare("UPDATE readings SET above = 1 WHERE id = ?").bind(again.id).run()
         // Strong on the filler steps would move the range up if counted.
-        await answer(again.id, step, step >= 4, tester.cookie)
+        await answer(again.id, step, step >= 2, tester.cookie)
       }
     }
     // Three force readings settle the band at force: a rise from it later is told.
@@ -483,8 +487,8 @@ describe("telling a member their level rose", () => {
   it("skips a member who left the pool: the last answer isn't taken", async () => {
     const tester = await newMember()
     const member = await newMember()
-    // At precision 25 every reading takes at least 4 answers.
-    const { id } = await readMember(tester.cookie, member, { precision: 25 })
+    // Within 10 every reading takes at least 5 answers.
+    const { id } = await readMember(tester.cookie, member, { precision: 10 })
     let step = 0
     for (; ; step++) {
       const body = await (await answer(id, step, true, tester.cookie)).json() as { _tag: string; step?: number }
@@ -522,8 +526,13 @@ describe("how long a member's step takes", () => {
     for (let i = 0; i < 5; i++) await newMember()
     const { id } = await readMember(tester.cookie, member)
     const memberSqls = await counting(() => api.call(`/api/readings/${id}/image?step=0`, { headers: { cookie: tester.cookie } }))
-    // A topic in a real session of the same tester.
+    // A topic in a real session of the same tester. Everyone leaves the
+    // pool for the draw, members without a profile row too (they count as
+    // in it), so the draw can only give a topic.
     await api.db.prepare("UPDATE profiles SET in_pool = 0").run()
+    await api.db.prepare(
+      "INSERT INTO profiles (user_id, in_pool, updated_at) SELECT id, 0, 'x' FROM users WHERE id NOT IN (SELECT user_id FROM profiles)"
+    ).run()
     const session = await openReal(tester.cookie)
     const started = await (await api.send("POST", `/api/calibration-sessions/${session}/readings`, {}, { ...fresh(), cookie: tester.cookie })).json() as { id: string }
     await api.db.prepare("UPDATE profiles SET in_pool = 1").run()
@@ -532,5 +541,41 @@ describe("how long a member's step takes", () => {
     expect(memberSqls).toEqual(topicSqls)
     // No scan of every member: each query looks up rows by a key.
     for (const sql of memberSqls) expect(sql).toMatch(/WHERE [\s\S]*= \?/)
+  })
+})
+
+describe("entering a member's number by hand", () => {
+  it("finishes the reading as a member, counts it toward their band, and keeps nothing of the number", async () => {
+    const tester = await newMember()
+    const member = await newMember()
+    // Only an approved calibrator types a number in.
+    await api.db.prepare("INSERT INTO approved_calibrators (user_id, approved_at) VALUES (?, ?)").bind(tester.id, "2026-12-19").run()
+    const { id } = await readMember(tester.cookie, member)
+    expect((await answer(id, 0, true, tester.cookie)).status).toBe(200)
+    const enter = (step: number, level: number) => api.send("POST", `/api/readings/${id}/enter`, { step, level }, { cookie: tester.cookie })
+    // Off the scale: refused before the reading is even looked at, the same
+    // for every item, and the reading goes on.
+    const off = await enter(1, 1001)
+    expect(off.status).toBe(400)
+    expect(await off.text()).toContain("Enter a whole number from 0 to 1000.")
+    expect((await enter(1, 2.5)).status).toBe(400)
+    expect((await enter(0, 640)).status).toBe(404)
+    const entered = await enter(1, 640)
+    expect(await entered.json()).toEqual({ _tag: "Finished", reading: { _tag: "MemberReading" } })
+    expect(await readingRow(id)).toMatchObject({
+      done: 1,
+      lo: 0,
+      hi: 1000,
+      answered: 0,
+      threshold: FIRST_CUT,
+      member_state: null,
+      entry: "hand",
+      precision: 1
+    })
+    const row = await api.db.prepare("SELECT reading_count FROM member_levels WHERE pseudonym = ?").bind(member.pseudonym)
+      .first<{ reading_count: number }>()
+    expect(row!.reading_count).toBe(1)
+    // Finished: no second entry.
+    expect((await enter(1, 640)).status).toBe(404)
   })
 })

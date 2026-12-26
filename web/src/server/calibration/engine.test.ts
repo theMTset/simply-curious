@@ -1,3 +1,4 @@
+import { FIRST_CUT, FIRST_THRESHOLD } from "#domain/narrowing"
 import { Effect } from "effect"
 import { afterAll, describe, expect, it } from "vitest"
 import { MAX_SESSION_ITEMS, SESSIONS_PER_IP_HOUR } from "#domain/Reading"
@@ -9,13 +10,19 @@ import { catalogTopics, type Item, itemKinds, lessCalibrated, lessCalibratedPool
 type Answer = { _tag: "Next"; step: number } | { _tag: "Finished"; reading: { thing: string; reference: string | null; lo: number; hi: number; answered: number } }
 
 // Topics only: signed-in testers leave the members' pool (members.test.ts).
-const api = await makeTestApi({ statements: true, memberPool: false })
+// Keep topic-specific draws deterministic when the migrations seed Opinion articles.
+const api = await makeTestApi({ statements: true, memberPool: false, seed: "UPDATE opinion_articles SET calibrate = 0;" })
 afterAll(() => api.dispose())
 
 let ip = 0
 // Each call from its own address, so the hourly limits stay out of the way.
 const fresh = () => ({ "cf-connecting-ip": `192.0.2.${ip++ % 250}-${ip}` })
-const withCookie = (cookie?: string) => (cookie === undefined ? {} : { cookie })
+// Real calibration needs sign-in (Matt, 2026-12-18), so the helpers act as
+// a signed-in tester with no special role unless given another cookie, or
+// ANON for a signed-out visitor.
+const ANON = ""
+const tester = await api.signIn("tester@calibration.example")
+const withCookie = (cookie: string = tester) => (cookie === ANON ? {} : { cookie })
 
 const open = (settings: Record<string, unknown>, cookie?: string) =>
   api.send("POST", "/api/calibration-sessions", settings, { ...fresh(), ...withCookie(cookie) })
@@ -66,7 +73,8 @@ describe("calibration mode: a real session reads catalog topics by title", () =>
     const id = JSON.parse(startedText).id as string
 
     const stored = (await row(id))!
-    expect(stored).toMatchObject({ statement_id: null, item_kind: "topic", signed_in: 0, practice: 0, user_id: null })
+    expect(stored).toMatchObject({ statement_id: null, item_kind: "topic", signed_in: 1, practice: 0 })
+    expect(stored.user_id).not.toBeNull()
     const title = titleOf(stored.item_ref)
     const { before, reading } = await finish(id)
     for (const text of [openedText, startedText, ...before]) {
@@ -76,7 +84,7 @@ describe("calibration mode: a real session reads catalog topics by title", () =>
     }
     expect(reading.thing).toBe(title)
     expect(reading.reference).toBeNull()
-    expect(reading.hi - reading.lo).toBeLessThanOrEqual(100)
+    expect(reading.hi - (reading.lo === FIRST_CUT ? FIRST_THRESHOLD : reading.lo)).toBeLessThanOrEqual(100)
   })
 
   it("words a topic's picture by its title", async () => {
@@ -114,8 +122,8 @@ describe("calibration mode: a real session reads catalog topics by title", () =>
     for (const id of again) expect((await row(id))!.item_ref).toBe(item)
     // Only the newest reading runs: the ones left behind show and take nothing.
     for (const old of [first, ...again.slice(0, -1)]) {
-      expect((await api.call(`/api/readings/${old}/image?step=0`)).status).toBe(404)
-      expect((await api.send("POST", `/api/readings/${old}/answer`, { step: 0, strong: true })).status).toBe(404)
+      expect((await api.call(`/api/readings/${old}/image?step=0`, { headers: withCookie() })).status).toBe(404)
+      expect((await api.send("POST", `/api/readings/${old}/answer`, { step: 0, strong: true }, withCookie())).status).toBe(404)
     }
     expect((await finish(again.at(-1)!)).reading.thing).toBe(titleOf(item))
   })
@@ -128,7 +136,7 @@ describe("calibration mode: a real session reads catalog topics by title", () =>
     const items = new Set(await Promise.all(ids.map(async (id) => (await row(id))!.item_ref)))
     expect(items.size).toBe(1)
     const live = []
-    for (const id of ids) if ((await api.call(`/api/readings/${id}/image?step=0`)).status === 200) live.push(id)
+    for (const id of ids) if ((await api.call(`/api/readings/${id}/image?step=0`, { headers: withCookie() })).status === 200) live.push(id)
     expect(live).toHaveLength(1)
     await finish(live[0]!)
     const done = await api.db.prepare("SELECT COUNT(*) AS n FROM readings WHERE session_id = ? AND done = 1").bind(session).first<{ n: number }>()
@@ -140,10 +148,10 @@ describe("calibration mode: a real session reads catalog topics by title", () =>
     const ada = await api.signIn("ada@calibration.example")
     const bo = await api.signIn("bo@calibration.example")
     const session = await openReal({}, ada)
-    for (const other of [bo, undefined]) expect((await startIn(session, other)).status).toBe(404)
+    for (const other of [bo, ANON]) expect((await startIn(session, other)).status).toBe(404)
     const id = await readingOf(session, ada)
     expect(await row(id)).toMatchObject({ signed_in: 1, practice: 0 })
-    for (const other of [bo, undefined]) {
+    for (const other of [bo, ANON]) {
       expect((await api.call(`/api/readings/${id}/image?step=0`, { headers: withCookie(other) })).status).toBe(404)
     }
     const { reading } = await finish(id, ada)
@@ -167,16 +175,66 @@ describe("calibration mode: a real session reads catalog topics by title", () =>
     ) {
       expect((await open(settings)).status, JSON.stringify(settings)).toBe(400)
     }
-    expect((await api.send("POST", "/api/calibration-sessions", real, { ...fresh(), origin: "https://evil.example" })).status).toBe(403)
+    expect((await api.send("POST", "/api/calibration-sessions", real, { ...fresh(), ...withCookie(), origin: "https://evil.example" })).status).toBe(403)
     const session = await openReal()
-    expect((await api.send("POST", `/api/calibration-sessions/${session}/readings`, {}, { origin: "https://evil.example" })).status).toBe(403)
+    expect((await api.send("POST", `/api/calibration-sessions/${session}/readings`, {}, { ...withCookie(), origin: "https://evil.example" })).status).toBe(403)
   })
 
   it(`opens ${SESSIONS_PER_IP_HOUR} sessions an hour from one address`, async () => {
-    const from = (address: string) => api.send("POST", "/api/calibration-sessions", real, { "cf-connecting-ip": address })
+    const from = (address: string) => api.send("POST", "/api/calibration-sessions", real, { "cf-connecting-ip": address, ...withCookie() })
     for (let i = 0; i < SESSIONS_PER_IP_HOUR; i++) expect((await from("198.18.0.1")).status).toBe(200)
     expect((await from("198.18.0.1")).status).toBe(429)
     expect((await from("198.18.0.2")).status).toBe(200)
+  })
+})
+
+describe("sign-in is required to calibrate, approval is not (Matt, 2026-12-18)", () => {
+  const sessionCount = async () =>
+    (await api.db.prepare("SELECT COUNT(*) AS n FROM calibration_sessions").first<{ n: number }>())!.n
+
+  it("refuses to open a real session for a signed-out visitor, with a typed error, and stores nothing", async () => {
+    const before = await sessionCount()
+    for (const settings of [real, { ...real, reveal: "end", itemCount: 3 }, { ...real, baseline: "passed", permission: "strong" }]) {
+      const response = await open(settings, ANON)
+      expect(response.status).toBe(401)
+      const body = await response.json() as { _tag: string; message: string }
+      expect(body._tag).toBe("SignInToCalibrate")
+      expect(body.message).toMatch(/sign in/i)
+      expect(Object.keys(body).sort()).toEqual(["_tag", "message"])
+    }
+    expect(await sessionCount()).toBe(before)
+  })
+
+  it("keeps practice open to signed-out visitors", async () => {
+    for (const blind of [true, false]) {
+      const session = (await (await open({ ...real, kind: "practice", blind }, ANON)).json() as { id: string }).id
+      const id = await readingOf(session, ANON)
+      expect(await row(id)).toMatchObject({ practice: 1, signed_in: 0, user_id: null })
+    }
+  })
+
+  it("lets any signed-in member calibrate, with no role, flag or approval, and counts their readings", async () => {
+    const newcomer = await api.signIn("newcomer@calibration.example")
+    const session = await openReal({}, newcomer)
+    const id = await readingOf(session, newcomer)
+    const stored = (await row(id))!
+    expect(stored).toMatchObject({ signed_in: 1, practice: 0, item_kind: "topic" })
+    const countOf = async () =>
+      (await api.db.prepare("SELECT reading_count FROM item_stats WHERE item_kind = 'topic' AND item_ref = ?").bind(stored.item_ref)
+        .first<{ reading_count: number }>())?.reading_count ?? 0
+    const before = await countOf()
+    await finish(id, newcomer)
+    expect(await countOf()).toBe(before + 1)
+  })
+
+  it("reads no more in a real session opened anonymously before sign-in was required", async () => {
+    await api.db.prepare(
+      `INSERT INTO calibration_sessions (id, user_id, signed_in, kind, mode, precision, item_count, blind, reveal, envelope_version, created_at)
+       VALUES ('legacy-anon', NULL, 0, 'real', 'calibration', 100, 2, 1, 'each', 'A', '2026-12-01T00:00:00Z')`
+    ).run()
+    for (const who of [ANON, tester]) expect((await startIn("legacy-anon", who)).status).toBe(404)
+    const made = await api.db.prepare("SELECT COUNT(*) AS n FROM readings WHERE session_id = 'legacy-anon'").first<{ n: number }>()
+    expect(made!.n).toBe(0)
   })
 })
 
@@ -193,22 +251,30 @@ describe("practice sessions run on the same engine", () => {
 })
 
 // Every topic gets its own count of readings, in a scrambled order, so the
-// pool is exactly the quarter with the lowest counts.
+// pool is exactly the quarter with the lowest counts. Opinion articles sent
+// for calibration join the same pool (calibration/opinions.test.ts); here
+// none is, so the pool is topics alone.
 const counts = new Map(topics.map((t, i) => [t.id, (i * 7919) % topics.length]))
 const pooled = await makeTestApi({
   statements: true,
-  seed: topics.map((t) => `INSERT INTO item_stats (item_kind, item_ref, reading_count) VALUES ('topic', '${t.id}', ${counts.get(t.id)});`)
-    .join("\n")
+  seed: [
+    "UPDATE opinion_articles SET calibrate = 0;",
+    ...topics.map((t) => `INSERT INTO item_stats (item_kind, item_ref, reading_count) VALUES ('topic', '${t.id}', ${counts.get(t.id)});`)
+  ].join("\n")
 })
 afterAll(() => pooled.dispose())
+// The pooled database's one signed-in tester (so no member is drawn).
+const pooledTester = await pooled.signIn("tester@pooled.example")
 
 describe("item selection: real sessions draw from the less-calibrated pool", () => {
   const pool = new Set(lessCalibratedPool(topics.map((t) => ({ item: t.id, count: counts.get(t.id)! }))))
   const least = topics.find((t) => counts.get(t.id) === 0)!.id
   const fromPooled = (settings: Record<string, unknown> = {}) =>
-    pooled.send("POST", "/api/calibration-sessions", { ...real, ...settings }, fresh())
+    pooled.send("POST", "/api/calibration-sessions", { ...real, ...settings }, { ...fresh(), cookie: pooledTester })
   const startPooled = async (session: string) =>
-    (await (await pooled.send("POST", `/api/calibration-sessions/${session}/readings`, {}, fresh())).json() as { id: string }).id
+    (await (await pooled.send("POST", `/api/calibration-sessions/${session}/readings`, {}, { ...fresh(), cookie: pooledTester })).json() as {
+      id: string
+    }).id
   const refOf = async (id: string) =>
     (await pooled.db.prepare("SELECT item_ref FROM readings WHERE id = ?").bind(id).first<{ item_ref: string }>())!.item_ref
   const statsOf = (ref: string) =>
@@ -235,7 +301,7 @@ describe("item selection: real sessions draw from the less-calibrated pool", () 
     const ref = await refOf(id)
     const before = (await statsOf(ref))!.reading_count
     for (let step = 0; ; step++) {
-      const result = await (await pooled.send("POST", `/api/readings/${id}/answer`, { step, strong: true })).json() as Answer
+      const result = await (await pooled.send("POST", `/api/readings/${id}/answer`, { step, strong: true }, { cookie: pooledTester })).json() as Answer
       if (result._tag === "Finished") break
     }
     const after = (await statsOf(ref))!
@@ -245,7 +311,7 @@ describe("item selection: real sessions draw from the less-calibrated pool", () 
     const practice = (await (await fromPooled({ kind: "practice" })).json() as { id: string }).id
     const practiced = await startPooled(practice)
     for (let step = 0; ; step++) {
-      const result = await (await pooled.send("POST", `/api/readings/${practiced}/answer`, { step, strong: true })).json() as Answer
+      const result = await (await pooled.send("POST", `/api/readings/${practiced}/answer`, { step, strong: true }, { cookie: pooledTester })).json() as Answer
       if (result._tag === "Finished") break
     }
     const kinds = await pooled.db.prepare("SELECT DISTINCT item_kind FROM item_stats").all<{ item_kind: string }>()
@@ -254,10 +320,11 @@ describe("item selection: real sessions draw from the less-calibrated pool", () 
 
   it("starts a fresh item's count at one", async () => {
     const fresh = await makeTestApi({ statements: true })
-    const session = (await (await fresh.send("POST", "/api/calibration-sessions", real, {})).json() as { id: string }).id
-    const id = (await (await fresh.send("POST", `/api/calibration-sessions/${session}/readings`, {})).json() as { id: string }).id
+    const cookie = await fresh.signIn("tester@fresh.example")
+    const session = (await (await fresh.send("POST", "/api/calibration-sessions", real, { cookie })).json() as { id: string }).id
+    const id = (await (await fresh.send("POST", `/api/calibration-sessions/${session}/readings`, {}, { cookie })).json() as { id: string }).id
     for (let step = 0; ; step++) {
-      const result = await (await fresh.send("POST", `/api/readings/${id}/answer`, { step, strong: true })).json() as Answer
+      const result = await (await fresh.send("POST", `/api/readings/${id}/answer`, { step, strong: true }, { cookie })).json() as Answer
       if (result._tag === "Finished") break
     }
     const rows = await fresh.db.prepare("SELECT item_ref, reading_count FROM item_stats").all<{ item_ref: string; reading_count: number }>()
@@ -289,5 +356,167 @@ describe("item selection: real sessions draw from the less-calibrated pool", () 
   it("reads catalog topics as its candidates today", async () => {
     const refs = await Effect.runPromise(catalogTopics.refs.pipe(Effect.provideService(Env, pooled.env)))
     expect(refs).toHaveLength(topics.length)
+  })
+})
+
+describe("precision within 100, within 10 or exact (Matt, 2026-12-18)", () => {
+  it("opens sessions within 100, within 10 and exact, and no longer within 50 or 25", async () => {
+    for (const precision of [100, 10, 1]) expect((await open({ ...real, precision })).status, String(precision)).toBe(200)
+    for (const precision of [50, 25, 0]) {
+      const response = await open({ ...real, precision })
+      expect(response.status, String(precision)).toBe(400)
+      expect(await response.json()).toMatchObject({ _tag: "InvalidPrecision", message: "Choose within 100, within 10 or exact." })
+    }
+  })
+
+  it("narrows within 10, and an exact reading down to one number", async () => {
+    const ten = await readingOf(await openReal({ precision: 10 }))
+    const { reading: within } = await finish(ten)
+    expect(within.hi - (within.lo === FIRST_CUT ? FIRST_THRESHOLD : within.lo)).toBeLessThanOrEqual(10)
+    expect(within.hi - (within.lo === FIRST_CUT ? FIRST_THRESHOLD : within.lo)).toBeGreaterThan(1)
+    for (let i = 0; i < 3; i++) {
+      const id = await readingOf(await openReal({ precision: 1 }))
+      const { before, reading } = await finish(id)
+      expect(reading.lo).toBe(reading.hi)
+      expect(before.length).toBeGreaterThanOrEqual(7)
+      expect(await api.db.prepare("SELECT lo, hi, precision, entry FROM readings WHERE id = ?").bind(id).first())
+        .toEqual({ lo: reading.lo, hi: reading.lo, precision: 1, entry: "guided" })
+    }
+  })
+})
+
+describe("entering a number by hand (Matt, 2026-12-18)", () => {
+  const enter = (id: string, step: number, level: number, cookie?: string, headers: Record<string, string> = {}) =>
+    api.send("POST", `/api/readings/${id}/enter`, { step, level }, { ...withCookie(cookie), ...headers })
+  const userIdOf = async (email: string) =>
+    (await api.db.prepare("SELECT id FROM users WHERE email = ?").bind(email).first<{ id: string }>())!.id
+  // Only a site admin approves calibrators (server/Admin.ts); the engine
+  // reads the list.
+  const approve = async (email: string) =>
+    api.db.prepare("INSERT OR IGNORE INTO approved_calibrators (user_id, approved_at) VALUES (?, '2026-12-18')").bind(await userIdOf(email)).run()
+  const unapprove = async (email: string) =>
+    api.db.prepare("DELETE FROM approved_calibrators WHERE user_id = ?").bind(await userIdOf(email)).run()
+  const notACalibrator = { _tag: "NotACalibrator", message: "Entering a number is for approved calibrators. Answer Strong or Weak instead." }
+
+  it("refuses anyone who isn't an approved calibrator the same way for every reading, before looking at it, and changes nothing", async () => {
+    const plain = await api.signIn("plain@calibration.example")
+    const session = await openReal({ precision: 100 }, plain)
+    const id = await readingOf(session, plain)
+    const before = await row(id)
+    const answered = await openReal({ precision: 100 }, plain).then((s) => readingOf(s, plain))
+    await api.send("POST", `/api/readings/${answered}/answer`, { step: 0, strong: true }, withCookie(plain))
+    const bodies = new Set<string>()
+    for (const [reading, step, level, cookie] of [
+      [id, 0, 437, plain],
+      [id, 5, 437, plain],
+      [id, 0, -1, plain],
+      [answered, 1, 437, plain],
+      ["no-such-reading", 0, 437, plain],
+      [id, 0, 437, ANON],
+      [id, 0, 437, tester]
+    ] as const) {
+      const response = await enter(reading, step, level, cookie)
+      expect(response.status).toBe(403)
+      bodies.add(await response.text())
+    }
+    expect([...bodies].map((b) => JSON.parse(b))).toEqual([notACalibrator])
+    expect(await row(id)).toEqual(before)
+  })
+
+  it("refuses typing in practice too, signed in or not, unless approved", async () => {
+    for (const blind of [true, false]) {
+      const session = (await (await open({ ...real, kind: "practice", blind }, ANON)).json() as { id: string }).id
+      const id = await readingOf(session, ANON)
+      const response = await enter(id, 0, 0, ANON)
+      expect([response.status, await response.json()]).toEqual([403, notACalibrator])
+    }
+  })
+
+  it("finishes an approved calibrator's sealed reading with the number, revealing the item only then, tagged by hand and exact", async () => {
+    await approve("tester@calibration.example")
+    const session = await openReal({ precision: 100 })
+    const id = await readingOf(session)
+    const stored = (await row(id))!
+    const title = titleOf(stored.item_ref)
+    const countOf = async () =>
+      (await api.db.prepare("SELECT reading_count FROM item_stats WHERE item_kind = 'topic' AND item_ref = ?").bind(stored.item_ref)
+        .first<{ reading_count: number }>())?.reading_count ?? 0
+    const before = await countOf()
+    // One guided step first, then the number: either way works.
+    const first = await (await api.send("POST", `/api/readings/${id}/answer`, { step: 0, strong: true }, withCookie())).text()
+    expect(first.toLowerCase()).not.toContain(title.toLowerCase())
+    // Off the scale, or not a whole number: refused, and the reading goes on.
+    for (const level of [-1, 1001, 2.5]) {
+      const refused = await enter(id, 1, level)
+      expect(refused.status, String(level)).toBe(400)
+      const text = await refused.text()
+      expect(JSON.parse(text)).toEqual({ _tag: "InvalidLevel", message: "Enter a whole number from 0 to 1000." })
+      expect(text.toLowerCase()).not.toContain(title.toLowerCase())
+    }
+    // A wrong step, another approved tester, or another site: refused.
+    // Someone not approved gets the same refusal as for any reading.
+    expect((await enter(id, 0, 437)).status).toBe(404)
+    const other = await api.signIn("someone-else@calibration.example")
+    expect((await enter(id, 1, 437, other)).status).toBe(403)
+    await approve("someone-else@calibration.example")
+    expect((await enter(id, 1, 437, other)).status).toBe(404)
+    expect((await enter(id, 1, 437, ANON)).status).toBe(403)
+    expect((await enter(id, 1, 437, undefined, { origin: "https://evil.example" })).status).toBe(403)
+    const entered = await enter(id, 1, 437)
+    expect(entered.status).toBe(200)
+    expect(await entered.json()).toEqual({
+      _tag: "Finished",
+      reading: { thing: title, reference: null, lo: 437, hi: 437, answered: 1, byHand: true }
+    })
+    expect(await api.db.prepare("SELECT lo, hi, precision, entry, done, answered, calibrator FROM readings WHERE id = ?").bind(id).first())
+      .toEqual({ lo: 437, hi: 437, precision: 1, entry: "hand", done: 1, answered: 1, calibrator: 1 })
+    // Official like a guided reading (Matt, 2026-12-18: "Yes, count them"):
+    // counted once toward the less-calibrated pool, and on the dashboard.
+    expect(await countOf()).toBe(before + 1)
+    expect((await enter(id, 1, 437)).status).toBe(404)
+    const mine = await (await api.call("/api/readings/mine", { headers: withCookie() })).json() as {
+      real: { readings: Array<{ id: string; byHand: boolean; precision: number; lo: number; hi: number }> }
+    }
+    expect(mine.real.readings.find((r) => r.id === id)).toMatchObject({ byHand: true, precision: 1, lo: 437, hi: 437 })
+  })
+
+  it("keeps the item sealed until the end in a session revealed at the end", async () => {
+    const session = await openReal({ reveal: "end", itemCount: 2 })
+    const id = await readingOf(session)
+    const title = titleOf((await row(id))!.item_ref)
+    const entered = await (await enter(id, 0, 150)).text()
+    expect(JSON.parse(entered)).toEqual({ _tag: "Sealed" })
+    expect(entered.toLowerCase()).not.toContain(title.toLowerCase())
+    const ended = await (await api.send("POST", `/api/calibration-sessions/${session}/end`, {}, withCookie())).json() as {
+      readings: Array<unknown>
+    }
+    expect(ended.readings).toEqual([{ thing: title, reference: null, lo: 150, hi: 150, answered: 0, byHand: true }])
+  })
+
+  it("stops once approval is removed, and the earlier readings keep what they counted for", async () => {
+    const email = "removed@calibration.example"
+    const cookie = await api.signIn(email)
+    await approve(email)
+    const first = await readingOf(await openReal({}, cookie), cookie)
+    expect((await enter(first, 0, 300, cookie)).status).toBe(200)
+    await unapprove(email)
+    const second = await readingOf(await openReal({}, cookie), cookie)
+    expect([((await enter(second, 0, 300, cookie)).status)]).toEqual([403])
+    // Guided readings go on as ever, now marked as not an approved
+    // calibrator's; the earlier typed one stays theirs.
+    await finish(second, cookie)
+    expect(await api.db.prepare("SELECT id, entry, calibrator FROM readings WHERE id IN (?, ?) ORDER BY id = ?").bind(first, second, second).all())
+      .toMatchObject({ results: [{ id: first, entry: "hand", calibrator: 1 }, { id: second, entry: "guided", calibrator: 0 }] })
+  })
+
+  it("is open in practice to an approved calibrator, blind or not", async () => {
+    await approve("tester@calibration.example")
+    for (const blind of [true, false]) {
+      const session = (await (await open({ ...real, kind: "practice", blind })).json() as { id: string }).id
+      const id = await readingOf(session)
+      const result = await (await enter(id, 0, 0)).json() as { _tag: string; reading: { lo: number; byHand: boolean } }
+      expect(result).toMatchObject({ _tag: "Finished", reading: { lo: 0, hi: 0, byHand: true } })
+      expect(await api.db.prepare("SELECT entry, practice FROM readings WHERE id = ?").bind(id).first()).toEqual({ entry: "hand", practice: 1 })
+    }
   })
 })

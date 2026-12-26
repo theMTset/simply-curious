@@ -21,6 +21,10 @@ export const AppRoute = Route.union({
       "sign-in": Schema.optional(Schema.Literal("expired"))
     }
   }),
+  // What Simply Curious is, where it's at, how to help and the vision.
+  Contribute: Route.make("/contribute"),
+  Contribution: Route.make("/contribute/:id", { params: { id: Schema.String } }),
+  About: Route.make("/about"),
   // The archive: categories, or search results when there is search text.
   Archive: Route.make("/archive", { search: listingSearch }),
   // Literal segments beat params, so "featured" and "page" never read as a
@@ -29,6 +33,18 @@ export const AppRoute = Route.union({
   ArchiveFeature: Route.make("/archive/featured/:feature", { params: { feature: Schema.String } }),
   // A topic by its catalog id, slug or an old alias, as the old site linked it.
   ArchiveTopic: Route.make("/archive/page/:id", { params: { id: Schema.String } }),
+  // The Opinion category: members' own articles, in D1 (domain/Opinion.ts).
+  // Its literal segments beat the category and subcategory params.
+  Opinion: Route.make("/archive/opinion", { search: { page: listingSearch.page } }),
+  OpinionWrite: Route.make("/archive/opinion/write"),
+  OpinionMine: Route.make("/archive/opinion/mine"),
+  OpinionArticle: Route.make("/archive/opinion/article/:id", { params: { id: Schema.String } }),
+  // The author edits it; anyone else signed in proposes an edit.
+  OpinionEdit: Route.make("/archive/opinion/article/:id/edit", { params: { id: Schema.String } }),
+  OpinionSubcategory: Route.make("/archive/opinion/:subcategory", {
+    params: { subcategory: Schema.String },
+    search: { page: listingSearch.page }
+  }),
   ArchiveCategory: Route.make("/archive/:category", {
     params: { category: Schema.String },
     search: listingSearch
@@ -42,6 +58,9 @@ export const AppRoute = Route.union({
   // Real calibration; `thread` calibrates one conversation's proposals.
   Sessions: Route.make("/sessions", { search: { thread: Schema.optional(Schema.String) } }),
   Custom: Route.make("/custom"),
+  // Talk with Matt (Matt's coaching page). The old address,
+  // /conversations, redirects here (App).
+  TalkWithMatt: Route.make("/talk-with-matt"),
   Conversations: Route.make("/conversations"),
   // Conversations: search text, a topic, an archive topic they're about, and
   // the page of results (1 when left out).
@@ -73,9 +92,21 @@ export const AppRoute = Route.union({
   CommonGroundJoin: Route.make("/common-ground/join"),
   CommonGroundJoinChoice: Route.make("/common-ground/join/:choice", { params: { choice: Schema.String } }),
   CommonGroundProject: Route.make("/common-ground/project/:id", { params: { id: Schema.String } }),
+  // Old addresses of two featured pages, now /archive/featured/i-ching and
+  // /archive/featured/mobius. App redirects them.
   IChing: Route.make("/i-ching"),
-  // The Twisted Polygon Rings (the Möbius strip and its relatives).
   Mobius: Route.make("/mobius"),
+  // The Möbius rings straight in their full-screen view, as a tap on "Tap
+  // here" opens them (a link for posts). Closing lands on the featured page.
+  MobiusAnimation: Route.make("/mobius-animation"),
+  // A coming soon page (Matt, 2026-12-24; test site only for now).
+  DiscoveryEngine: Route.make("/human-design-discovery-engine"),
+  CurrencyBypass: Route.make("/currency-bypass"),
+  MuscleTestingGames: Route.make("/muscle-testing-games"),
+  // A page only for recording a video (Matt, 2026-12-24; test site only).
+  // Unlisted: nothing links to it, and it isn't in the menu, the footer or
+  // any list of pages (pages/video/VideoPage.ts).
+  VideoIChingStar: Route.make("/video/i-ching-star"),
   // The topic editor, and one article in it (by topic id).
   Editor: Route.make("/editor"),
   EditorArticle: Route.make("/editor/:id", { params: { id: Schema.String } }),
@@ -85,5 +116,8 @@ export const AppRoute = Route.union({
   Settings: Route.make("/settings"),
   // A new account's first sign-in lands here: the calibration pool choice.
   Welcome: Route.make("/welcome"),
+  // Site admins approve calibrators here (Matt, 2026-12-18). Anyone else
+  // sees only that the page is for site admins.
+  AdminCalibrators: Route.make("/admin/calibrators"),
   NotFound: Route.make("/*")
 })

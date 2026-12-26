@@ -9,10 +9,15 @@ export interface Mail {
 
 export class Env extends Context.Service<Env, {
   readonly db: D1Database
-  // The sign-in email sender (signInEmail.ts `emailSender`). Null until
-  // iamsimplycurious.com is set up for sending and the EMAIL binding and
-  // MAIL_FROM are added; then sign-in is unavailable outside local
-  // development, and never returns a link.
+  readonly contributionDemo?: boolean
+  // The sign-in email sender, the one MAIL_PROVIDER names (signInEmail.ts
+  // `pickMailer`): Brevo (`brevoSender`, needs the BREVO_API_KEY secret and
+  // MAIL_FROM) or Cloudflare (`emailSender`, needs the EMAIL binding and
+  // MAIL_FROM). Null while the chosen provider is missing a piece; then
+  // sign-in is unavailable outside local development, and never returns a
+  // link. BREVO_API_KEY (a secret, for Matt to set; never a var or a
+  // committed value) stays inside the sender: it is never logged or
+  // returned.
   readonly mail: Mail | null
   // APP_ORIGIN: the site's public origin, e.g. "https://simplycurious.com".
   readonly origin: string | null

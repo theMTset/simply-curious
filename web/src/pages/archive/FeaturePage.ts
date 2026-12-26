@@ -5,11 +5,12 @@ import { Layer, Schema } from "effect"
 import { AsyncResult } from "effect/reactivity"
 import { Command, Component, Head, UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
-import { ArticleReader } from "#articles/components/ArticleReader"
+import { articleBodyView, ArticleSkeleton, articleSettled } from "#articles/components/ArticleReader"
 import { ExternalLink } from "#articles/components/articleViews"
-import { EmotionSources } from "#articles/components/emotionSources"
 import { BodyGraphGuide, DraftView, ProvenanceNote } from "#articles/components/examples"
 import { SacredGeometryArticle } from "#articles/components/sacredGeometry"
+import { ArticleBody, RetryArticleBody } from "#articles/queries/ArticleBody"
+import { ArticleFiles } from "#articles/services/ArticleFiles"
 import { ArticleRef, RetryArticleRef } from "#catalog/queries/ArticleRef"
 import { CatalogClient } from "#catalog/services/CatalogClient"
 import { type FeatureId, features, isFeatureId } from "#domain/featured"
@@ -18,7 +19,11 @@ import { calibrationsFallback, calibrationsKey } from "#stats/components/calibra
 import { LazyCalibrationHistogram } from "#stats/components/LazyCalibrationHistogram"
 import { constituentSystems, humanDesignInventory, ontologySource, referencePages, seedSource } from "./featureContent.ts"
 
-export const FeaturePageMessage = UiSchema.TaggedEnum({ ClickedTryAgain: {} })
+export const FeaturePageMessage = UiSchema.TaggedEnum({ ClickedTryAgain: {}, ClickedTryAgainArticle: {} })
+
+// The article file a written feature loads, once the catalog has named it.
+const fileOf = (ref: AsyncResult.AsyncResult<{ readonly asset: string; readonly hash: string }, unknown>) =>
+  AsyncResult.isSuccess(ref) ? { asset: ref.value.asset, hash: ref.value.hash } : undefined
 
 const articleIdOf = (feature: string) => isFeatureId(feature) ? features[feature].articleId : undefined
 
@@ -36,7 +41,8 @@ export const FeaturePageNoDeps = Html.component({
         const id = articleIdOf(props.feature)
         return id === undefined ? undefined : { params: { id } }
       }
-    }
+    },
+    body: { query: ArticleBody, args: ({ queries }) => fileOf(queries.article) }
   }
 }).make({
   init: () => ({}),
@@ -45,6 +51,10 @@ export const FeaturePageNoDeps = Html.component({
       ClickedTryAgain: () => {
         const id = articleIdOf($.props.feature)
         return id === undefined ? $.model : $.run(RetryArticleRef.make({ id }).pipe(Command.asNoop))
+      },
+      ClickedTryAgainArticle: () => {
+        const file = fileOf($.queries.article)
+        return file === undefined ? $.model : $.run(RetryArticleBody.make(file).pipe(Command.asNoop))
       }
     }),
   head: ({ props }) => [Head.title(titleOf(props.feature))],
@@ -61,7 +71,7 @@ export const FeaturePageNoDeps = Html.component({
       h.div(
         h.p.class("lede").children(features[id].summary),
         AsyncResult.match(h.queries.article, {
-          onInitial: () => h.p.class("article-status muted").attr("role", "status").children("Loading the article…"),
+          onInitial: () => ArticleSkeleton(h),
           onFailure: ({ waiting }) =>
             h.div.class("article-status").attr("role", "alert").children(
               h.p(waiting ? "Trying again…" : "The article couldn't be loaded. Check your connection, then try again."),
@@ -69,10 +79,8 @@ export const FeaturePageNoDeps = Html.component({
                 .on("click", FeaturePageMessage.ClickedTryAgain())
                 .children("Try again")
             ),
-          onSuccess: ({ value }) =>
-            ArticleReader(h, { key: value.asset, props: { file: { asset: value.asset, hash: value.hash } } })
-        }),
-        id === "mapping-emotions" && AsyncResult.isSuccess(h.queries.article) && EmotionSources(h)
+          onSuccess: () => articleBodyView(h, h.queries.body, FeaturePageMessage.ClickedTryAgainArticle())
+        })
       )
 
     const humanDesignInventoryView = () =>
@@ -117,7 +125,7 @@ export const FeaturePageNoDeps = Html.component({
         )
       )
 
-    const reference = (id: Exclude<FeatureId, "chakra-system" | "mapping-emotions" | "extractive-regenerative-inner-states" | "sacred-geometry">) => {
+    const reference = (id: Exclude<FeatureId, "chakra-system" | "sacred-geometry" | "i-ching" | "mobius">) => {
       const page = referencePages[id]
       const humanDesign = id === "human-design"
       return h.div(
@@ -153,7 +161,11 @@ export const FeaturePageNoDeps = Html.component({
     // shows its community calibrations.
     const topicId = features[feature].topicId
     const item = topicId === undefined ? null : { kind: "topic", ref: topicId }
-    const calibrations = feature !== "hawkins" && feature !== "muscle-testing" &&
+    // A written article's calibrations wait until the article is in (or its
+    // file or record failed), so the article never pushes them down.
+    const isWritten = feature === "chakra-system"
+    const settled = !isWritten || AsyncResult.isFailure(h.queries.article) || articleSettled(h.queries.body)
+    const calibrations = settled && feature !== "hawkins" && feature !== "muscle-testing" &&
       LazyCalibrationHistogram(h, {
         key: calibrationsKey(item, features[feature].title),
         props: { item, title: features[feature].title },
@@ -165,10 +177,13 @@ export const FeaturePageNoDeps = Html.component({
         features[feature].articleId === undefined && feature !== "sacred-geometry" ? "Featured reference" : "Featured article"
       ),
       h.h1(features[feature].title),
-      feature === "chakra-system" || feature === "mapping-emotions" || feature === "extractive-regenerative-inner-states"
+      isWritten
         ? written(feature)
         : feature === "sacred-geometry"
         ? SacredGeometryArticle(h)
+        // App draws these two with their own pages; never reached.
+        : feature === "i-ching" || feature === "mobius"
+        ? null
         : reference(feature),
       calibrations
     )
@@ -176,5 +191,10 @@ export const FeaturePageNoDeps = Html.component({
 })
 
 export const FeaturePage = FeaturePageNoDeps.pipe(
-  Component.provide(Layer.mergeAll(ArticleRef.layer, RetryArticleRef.layer).pipe(Layer.provide(CatalogClient.layer)))
+  Component.provide(
+    Layer.mergeAll(
+      Layer.mergeAll(ArticleRef.layer, RetryArticleRef.layer).pipe(Layer.provide(CatalogClient.layer)),
+      Layer.mergeAll(ArticleBody.layer, RetryArticleBody.layer).pipe(Layer.provide(ArticleFiles.layer))
+    )
+  )
 )

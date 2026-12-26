@@ -1,0 +1,32 @@
+.build {
+  max-width: calc(46rem + 2 * var(--gutter));
+  margin: auto;
+  padding: var(--space-7) var(--gutter) var(--space-9);
+  overflow-wrap: anywhere;
+}
+.build :is(h1,h2,h3) { font-family: var(--font-display); line-height: var(--leading-tight); margin: var(--space-3) 0; }
+.build h1 { font-size: var(--text-2xl); text-wrap: balance; }
+.build h2 { font-size: var(--text-xl); }
+.build p { margin-block: var(--space-3); white-space: pre-line; }
+.build .lede { font-size: var(--text-md); }
+.build-panel { margin-block: var(--space-5); padding: clamp(var(--space-4), 4vw, var(--space-6)); }
+.build-panel > :first-child { margin-top: 0; }
+.build ul { list-style: none; padding: 0; }
+.build li { border-top: 1px solid var(--border); }
+.build li a { display: block; padding-block: var(--space-3); font-size: var(--text-md); }
+.build-form, .build-prompt, .build label { display: block; margin-top: var(--space-4); }
+.build label { font-weight: 600; }
+.build textarea {
+  display: block; resize: vertical; width: 100%; padding: var(--space-3); font-size: var(--text-base);
+  margin: var(--space-2) 0 var(--space-4); color: var(--text-primary); background: var(--bg-surface);
+  border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+}
+.build-results { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap: var(--space-4); }
+.build-results > div, .build-demo { background: var(--bg-elevated); padding: var(--space-4); border-radius: var(--radius-sm); }
+.build-results p { margin: var(--space-1) 0 0; }
+.build-note { font-size: var(--text-sm); color: var(--text-secondary); }
+.build-demo { color: var(--gold-text); font-weight: 600; }
+/* Ways to test Human Design: each experiment, with its own prompt button. */
+.build-experiments li { padding-block: var(--space-4); }
+.build-experiments li h3 { font-size: var(--text-lg); margin-top: 0; }
+.build-experiments .build-prompt { margin-top: var(--space-3); }

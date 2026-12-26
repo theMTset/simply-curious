@@ -1,3 +1,4 @@
+import { Listen } from "#readings/VoiceAnswers"
 import { describe, it } from "@effect/vitest"
 import { Effect } from "effect"
 import { HtmlCommand } from "effect/ui/html"
@@ -35,7 +36,7 @@ describe("NavigatePage view", () => {
         .expect(Locator.text(NAVIGATION_STATEMENT)).toExist()
         .expect(strong).toHaveAttribute("aria-disabled", "true")
         .resolve(LoadColumn, NavigateMessage.SucceededLoadColumn({ runId: "r1", step: 0, column: "A", url: "data:image/png;base64,QQ==" }))
-        .resolve(LoadColumn, NavigateMessage.SucceededLoadColumn({ runId: "r1", step: 0, column: "B", url: "data:image/png;base64,Qg==" }))
+        .resolve(LoadColumn, NavigateMessage.SucceededLoadColumn({ runId: "r1", step: 0, column: "B", url: "data:image/png;base64,Qg==" })).expectMount(Listen())
         .expect(HtmlLocator.role("img", { name: columnAlt("A") })).toExist()
         .expect(HtmlLocator.role("img", { name: columnAlt("B") })).toExist()
         .expect(strong).toHaveAttribute("aria-disabled", "false")
@@ -63,7 +64,7 @@ describe("NavigatePage view", () => {
         .resolve(OpenRun, NavigateMessage.SucceededOpenRun({ run: 1, runId: "r1" }))
         .resolve(HtmlCommand.Focus, focused)
         .resolve(LoadColumn, NavigateMessage.SucceededLoadColumn({ runId: "r1", step: 0, column: "A", url: "data:image/png;base64,QQ==" }))
-        .resolve(LoadColumn, NavigateMessage.SucceededLoadColumn({ runId: "r1", step: 0, column: "B", url: "data:image/png;base64,Qg==" }))
+        .resolve(LoadColumn, NavigateMessage.SucceededLoadColumn({ runId: "r1", step: 0, column: "B", url: "data:image/png;base64,Qg==" })).expectMount(Listen())
         .click(HtmlLocator.role("button", { name: "Weak" }))
         .resolve(SendAnswer, NavigateMessage.FailedSendAnswer({ runId: "r1", step: 0, strong: false, reason: "Check your connection.", resend: true }))
         .resolve(HtmlCommand.Focus, focused)
@@ -75,7 +76,7 @@ describe("NavigatePage view", () => {
         .expect(HtmlLocator.role("heading", { name: "Step 2" })).toExist()
         .expect(HtmlLocator.role("alert")).toBeAbsent()
         .resolve(LoadColumn, NavigateMessage.SucceededLoadColumn({ runId: "r1", step: 1, column: "A", url: "data:image/png;base64,QQ==" }))
-        .resolve(LoadColumn, NavigateMessage.SucceededLoadColumn({ runId: "r1", step: 1, column: "B", url: "data:image/png;base64,Qg==" }))
+        .resolve(LoadColumn, NavigateMessage.SucceededLoadColumn({ runId: "r1", step: 1, column: "B", url: "data:image/png;base64,Qg==" })).expectMount(Listen())
         .expect(strong).toHaveAttribute("aria-disabled", "false")
     }))
 

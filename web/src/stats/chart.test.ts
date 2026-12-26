@@ -4,6 +4,8 @@ import {
   COLUMNS,
   columnBars,
   countAxis,
+  EXACT_WIDTH,
+  rangeLabel,
   resolutionCounting,
   resolutionSummary,
   splitBars,
@@ -40,6 +42,16 @@ describe("calibration histogram geometry", () => {
     expect(b!.height).toBeGreaterThan(a!.height)
   })
 
+  it("draws an exact reading as a narrow column centered on its number, and a 10-wide range at its width", () => {
+    const [exact] = columnBars({ precision: 1, total: 2, bins: [{ lo: 437, hi: 437, count: 2 }] })
+    expect(exact).toMatchObject({ key: "437-437", label: "437", count: 2, width: EXACT_WIDTH })
+    expect(exact!.x + exact!.width / 2).toBeCloseTo(xOf(437))
+    const [ten] = columnBars({ precision: 10, total: 1, bins: [{ lo: 220, hi: 230, count: 1 }] })
+    expect(ten).toMatchObject({ label: "220 to 230" })
+    expect(ten!.x + ten!.width).toBeCloseTo(xOf(230) - 1)
+    expect(rangeLabel(200, 200)).toBe("200")
+  })
+
   it("leaves empty ranges and empty views undrawn", () => {
     expect(columnBars({ precision: 25, total: 0, bins: [] })).toEqual([])
     expect(columnBars({ precision: 50, total: 1, bins: [{ lo: 0, hi: 50, count: 0 }, { lo: 50, hi: 100, count: 1 }] })).toHaveLength(1)
@@ -74,5 +86,6 @@ describe("calibration histogram words", () => {
       "7 readings made within 50, in 2 ranges; the most, 4, from 200 to 250."
     )
     expect(resolutionSummary({ precision: 100, total: 0, bins: [] })).toBe("No readings made within 100 yet.")
+    expect(resolutionSummary({ precision: 1, total: 0, bins: [] })).toBe("No readings made to an exact number yet.")
   })
 })

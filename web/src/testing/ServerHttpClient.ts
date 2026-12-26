@@ -58,3 +58,21 @@ export const signInAs = (email: string) =>
     const token = new URL(testLink).searchParams.get("token")!
     yield* client.execute(HttpClientRequest.post("/api/auth/verify").pipe(HttpClientRequest.bodyUrlParams({ token })))
   }).pipe(Effect.orDie)
+
+// Approves `email` as a calibrator through the admin endpoint, signed in
+// as `admin` (who must be in the client's `admins`), then signs back in as
+// `email`. The member signs in first, so their account exists.
+export const approveCalibrator = (email: string, admin: string) =>
+  Effect.gen(function*() {
+    yield* signInAs(email)
+    yield* signInAs(admin)
+    const client = yield* HttpClient.HttpClient
+    const listed = yield* client.execute(HttpClientRequest.get("/api/admin/calibrators"))
+    const { members } = (yield* listed.json) as { members: ReadonlyArray<{ id: string; email: string }> }
+    const id = members.find((m) => m.email === email)!.id
+    const approved = yield* client.execute(
+      HttpClientRequest.put(`/api/admin/calibrators/${id}`).pipe(HttpClientRequest.bodyJsonUnsafe({ approved: true }))
+    )
+    if (approved.status !== 200) return yield* Effect.die(new Error(`Approving ${email} answered ${approved.status}`))
+    yield* signInAs(email)
+  }).pipe(Effect.orDie)

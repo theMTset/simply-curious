@@ -17,10 +17,21 @@
 import { Schema } from "effect"
 import { HttpApi, HttpApiEndpoint, HttpApiGroup } from "effect/http-api"
 
-// Whose readings: everyone's, only readings made signed in, or only made
-// signed out.
-export const StatsAudience = Schema.Literals(["all", "signedIn", "signedOut"])
-export type StatsAudience = typeof StatsAudience.Type
+// Whose readings: every counted reading, or only those made by approved
+// calibrators (testers a site admin approved; Matt, 2026-12-18: "Instead of
+// the histogram toggle being about entered numbers, make it about approved
+// calibrators"). A reading is an approved calibrator's when its tester was
+// approved as it finished. It replaced the by-hand toggle, which had
+// replaced the testers filter (everyone, signed in, not signed in).
+export const StatsCalibrators = Schema.Literals(["all", "approved"])
+export type StatsCalibrators = typeof StatsCalibrators.Type
+
+// The "Approved calibrators" view shows a histogram only once at least this
+// many different approved calibrators have readings in it; until then its
+// numbers are withheld (`withheld`). While the group is small, a count could
+// otherwise point at one person's readings. It is never told who is
+// approved, and public readings aren't listed in that view.
+export const MIN_APPROVED_TESTERS = 5
 
 // Whether to include readings with a failed baseline or a "no" on
 // permission. They're never mixed into the official histogram.
@@ -33,15 +44,16 @@ export const StatsVersion = Schema.Literals(["all", "A", "B"])
 export type StatsVersion = typeof StatsVersion.Type
 
 export const StatsFilters = Schema.Struct({
-  audience: StatsAudience,
+  calibrators: StatsCalibrators,
   tagged: StatsTagged,
   version: StatsVersion
 })
 export type StatsFilters = typeof StatsFilters.Type
 
-export const defaultStatsFilters: StatsFilters = { audience: "all", tagged: "exclude", version: "all" }
+export const defaultStatsFilters: StatsFilters = { calibrators: "all", tagged: "exclude", version: "all" }
 
-// The readings that finished in one range, [lo, hi].
+// The readings that finished in one range, above lo and up to hi, or at
+// one number when lo === hi (exact, or entered by hand).
 export const StatsBin = Schema.Struct({ lo: Schema.Int, hi: Schema.Int, count: Schema.Int })
 export type StatsBin = typeof StatsBin.Type
 
@@ -86,7 +98,9 @@ export type TaggedHistogram = typeof TaggedHistogram.Type
 // A reading by a member who made their readings public, under their public
 // name (their username, else their first name). The day it finished, not
 // the time. `official` is false for a baseline-failed or permission-"no"
-// reading, listed only when those are included.
+// reading, listed only when those are included. Whether a reading was
+// typed in is never said: only approved calibrators can type a number, so
+// it would tell others the member is approved.
 export const PublicReading = Schema.Struct({
   name: Schema.String,
   lo: Schema.Int,
@@ -106,7 +120,13 @@ export const CalibrationStats = Schema.Struct({
   official: Histogram,
   // Null unless asked for (tagged: "include").
   tagged: Schema.NullOr(TaggedHistogram),
-  publicReadings: Schema.Array(PublicReading)
+  // Empty in the "Approved calibrators" view, so it can't name who is
+  // approved.
+  publicReadings: Schema.Array(PublicReading),
+  // In the "Approved calibrators" view, a histogram whose readings come
+  // from fewer than MIN_APPROVED_TESTERS approved calibrators is sent empty
+  // and marked withheld. Always false in the "All readings" view.
+  withheld: Schema.Struct({ official: Schema.Boolean, tagged: Schema.Boolean })
 })
 export type CalibrationStats = typeof CalibrationStats.Type
 
@@ -124,7 +144,7 @@ export const StatsGroup = HttpApiGroup.make("stats").add(
   HttpApiEndpoint.get("itemStats", "/calibration-stats/:kind/:ref", {
     params: { kind: Schema.String, ref: Schema.String },
     query: {
-      audience: Schema.optional(StatsAudience),
+      calibrators: Schema.optional(StatsCalibrators),
       tagged: Schema.optional(StatsTagged),
       version: Schema.optional(StatsVersion)
     },

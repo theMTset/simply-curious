@@ -11,7 +11,9 @@ import { Taxonomy } from "#catalog/queries/Taxonomy"
 import { TopicList } from "#catalog/queries/TopicList"
 import { CatalogClient } from "#catalog/services/CatalogClient"
 import type { Category, ListedTopic, Taxonomy as TaxonomyData } from "#domain/Catalog"
+import { CategoryIcon } from "#components/categoryIcon"
 import { vipassanaId } from "#domain/drafts"
+import { OPINION_SLUG } from "#domain/Opinion"
 import { AppRoute } from "#routes"
 
 export const ListingRoute = AppRoute.subset(["Archive", "ArchiveCategory", "ArchiveSubcategory"])
@@ -123,15 +125,18 @@ export const ArchivePageNoDeps = Html.component({
     const categoryGrid = (taxonomy: TaxonomyData) =>
       h.ul.class("archive-grid").attr("aria-label", "Categories").children(
         taxonomy.categories.map((category) =>
-          h.li.key(category.slug).class("archive-card").children(
+          h.li.key(category.slug).class("archive-card has-icon").children(
+            CategoryIcon(h, category.slug),
             h.h2.class("archive-card-title").children(
               h.a.attr("href", AppRoute.ArchiveCategory.href({ params: { category: category.slug } })).children(category.name)
             ),
             h.p.children(category.description),
             h.p.class("archive-card-meta").children(
-              `${plural(taxonomy.topicsByCategory[category.slug] ?? 0, "topic", "topics")} · ${
-                plural(category.subcategories.length, "subcategory", "subcategories")
-              }`
+              `${
+                category.slug === OPINION_SLUG
+                  ? "Members' articles"
+                  : plural(taxonomy.topicsByCategory[category.slug] ?? 0, "topic", "topics")
+              } · ${plural(category.subcategories.length, "subcategory", "subcategories")}`
             )
           )
         )
@@ -209,7 +214,7 @@ export const ArchivePageNoDeps = Html.component({
           ? h.p.class("lede").children(
             `${plural(taxonomy.counts.topics, "topic", "topics")} in ${
               plural(taxonomy.counts.categories, "category", "categories")
-            }. Some topics have a written article; every topic has its own record.`
+            }. Some topics have a written article; every topic has its own record. Opinion holds members' own articles.`
           )
           : place._tag === "InCategory" && h.p.class("lede").children(place.category.description),
         h.nav.attr("aria-label", "Archive").children(

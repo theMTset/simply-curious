@@ -3,7 +3,8 @@ import { Effect } from "effect"
 import { HtmlLocator, HtmlScene } from "effect/ui/html/testing"
 import { Locator, Scene } from "effect/ui/testing"
 import { LazyCalibrationHistogram } from "#stats/components/LazyCalibrationHistogram"
-import { ArticleReader } from "#articles/components/ArticleReader"
+import { RetryArticleBody } from "#articles/queries/ArticleBody"
+import { ArticleUnavailable } from "#articles/services/ArticleFiles"
 import { FeaturedIndex } from "./FeaturedIndex.ts"
 import { HttpApiClientError } from "effect/http-api"
 import { Component } from "effect/ui"
@@ -21,10 +22,13 @@ describe("FeaturedIndex", () => {
     Effect.gen(function*() {
       const s = yield* HtmlScene.make(FeaturedIndex, {})
       s.expect(heading("Featured articles")).toExist()
-        .expect(HtmlLocator.role("link", { name: "Mapping Emotions" })).toHaveAttribute(
+        .expect(HtmlLocator.role("link", { name: "Chakra System" })).toHaveAttribute(
           "href",
-          "/archive/featured/mapping-emotions"
+          "/archive/featured/chakra-system"
         )
+        // Mapping Emotions and Extractive and Regenerative Inner States
+        // moved to Opinion (Matt, 2026-12-18).
+        .expect(HtmlLocator.role("link", { name: "Mapping Emotions" })).toBeAbsent()
         .expect(Locator.tag("h2")).toHaveCount(9)
     }))
 })
@@ -75,25 +79,51 @@ describe("FeaturePage", () => {
       }
     }))
 
-  it.effect("loads a written feature's article, with the emotion resources after it", () =>
+  it.effect("loads a written feature's article, then its calibrations", () =>
     Effect.gen(function*() {
       const ref = {
-        id: "sc-feature-mapping-emotions",
-        slug: "mapping-emotions",
-        title: "Mapping Emotions",
-        summary: "Families and wheels.",
-        asset: "/article-data/sc-feature-mapping-emotions.h.json",
+        id: "3756af1b-a3a7-473f-9850-41ee1f3f3168",
+        slug: "chakra-system",
+        title: "Chakra System",
+        summary: "Models.",
+        asset: "/article-data/chakra.h.json",
         hash: "h"
       }
-      const s = yield* HtmlScene.make(FeaturePageNoDeps, { feature: "mapping-emotions" })
-      s.expect(heading("Mapping Emotions")).toExist()
+      const s = yield* HtmlScene.make(FeaturePageNoDeps, { feature: "chakra-system" })
+      s.expect(heading("Chakra System")).toExist()
         .expect(HtmlLocator.role("status")).toHaveText("Loading the article…")
         .loaded("article", ref)
-        .check(({ view }) => {
-          const [reader] = Scene.children(view(), ArticleReader)
-          assert.deepStrictEqual(reader?.props, { file: { asset: ref.asset, hash: ref.hash } })
+        .expect(HtmlLocator.role("status")).toHaveText("Loading the article…")
+        // The calibrations wait for the article, so it can't push them down.
+        .check(({ view }) => assert.isUndefined(histogramIn(view())))
+        .expect(HtmlLocator.role("heading", { name: "Explore the frameworks in their own form", level: 2 })).toBeAbsent()
+        .loaded("body", {
+          id: ref.id,
+          slug: ref.slug,
+          title: ref.title,
+          summary: ref.summary,
+          category: "inner-world",
+          subcategory: "emotions",
+          aliases: "[]",
+          kind: "ordinary",
+          blocks: [{ kind: "heading", level: 2, children: [{ kind: "text", text: "Feeling wheels" }] }]
         })
-        .expect(HtmlLocator.role("heading", { name: "Explore the frameworks in their own form", level: 2 })).toExist()
+        .expect(HtmlLocator.role("heading", { name: "Feeling wheels", level: 2 })).toExist()
+        .check(({ view }) => assert.isDefined(histogramIn(view())))
+    }))
+
+  it.effect("offers to try again when a written feature's article file can't be loaded", () =>
+    Effect.gen(function*() {
+      const ref = { id: "a", slug: "a", title: "A", summary: "S.", asset: "/article-data/a.h.json", hash: "h" }
+      const s = yield* HtmlScene.make(FeaturePageNoDeps, { feature: "chakra-system" })
+      s.loaded("article", ref)
+        .loadFailed("body", new ArticleUnavailable({ reason: "Network" }))
+        .expect(HtmlLocator.role("alert")).toHaveText(
+          "The article couldn't be loaded. Check your connection, then try again.Try again"
+        )
+        .click(HtmlLocator.role("button", { name: "Try again" }))
+        .expectExact(RetryArticleBody.make({ asset: ref.asset, hash: ref.hash }))
+        .resolve(RetryArticleBody, Component.noop)
     }))
 
   it.effect("offers to try again when a written feature's article can't be found", () =>
@@ -130,13 +160,14 @@ describe("FeaturePage", () => {
         ["kabbalah", { kind: "topic", ref: "sc-kabbalah" }, "Kabbalah"],
         ["astrology", { kind: "topic", ref: "sc-astrology-the-system" }, "Astrology"],
         ["chakra-system", { kind: "topic", ref: "3756af1b-a3a7-473f-9850-41ee1f3f3168" }, "Chakra System"],
-        ["sacred-geometry", { kind: "topic", ref: "fecc75d9-891e-41f2-81dd-fbd51eca9370" }, "Sacred Geometry"],
-        ["mapping-emotions", null, "Mapping Emotions"]
+        ["sacred-geometry", { kind: "topic", ref: "fecc75d9-891e-41f2-81dd-fbd51eca9370" }, "Sacred Geometry"]
       ] as const
       const ref = { id: "a", slug: "a", title: "A", summary: "S.", asset: "/article-data/a.h.json", hash: "h" }
       for (const [feature, item, title] of cases) {
         const s = yield* HtmlScene.make(FeaturePageNoDeps, { feature })
-        if (feature === "chakra-system" || feature === "mapping-emotions") s.loaded("article", ref)
+        if (feature === "chakra-system") {
+          s.loaded("article", ref).loaded("body", { ...ref, category: "c", subcategory: "s", aliases: "[]", kind: "ordinary", blocks: [] })
+        }
         s.check(({ view }) => {
           const histogram = histogramIn(view())
           assert.deepStrictEqual(histogram?.props, { item, title }, feature)

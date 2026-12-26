@@ -1,3 +1,4 @@
+import { VoiceSetting } from "#readings/VoiceAnswers"
 import { describe, it } from "@effect/vitest"
 import { Effect } from "effect"
 import { HtmlLocator, HtmlScene } from "effect/ui/html/testing"
@@ -6,7 +7,7 @@ import { POOL_HINT } from "#account/components/PoolChoice"
 import { SaveNavigationRunsChoice, SavePool, SaveProfileVisibility, SaveReadingsVisibility } from "#account/queries/Profile"
 import { Session, SessionState } from "#session/components/Session"
 import { HtmlCommand } from "effect/ui/html"
-import { FORGET_RUNS_WARNING, KEEP_RUNS_HINT, KEEP_RUNS_LABEL, SettingsMessage, SettingsPageNoDeps, VISIBILITY_HINT } from "./SettingsPage.ts"
+import { APPROVED_CALIBRATOR_NOTE, FORGET_RUNS_WARNING, KEEP_RUNS_HINT, KEEP_RUNS_LABEL, SettingsMessage, SettingsPageNoDeps, VISIBILITY_HINT } from "./SettingsPage.ts"
 
 const toggle = HtmlLocator.role("checkbox", { name: "Show my readings publicly" })
 const profile = { firstName: "", username: "", location: "", bio: "" }
@@ -17,10 +18,11 @@ describe("SettingsPage view", () => {
   it.effect("keeps the public-readings checkbox enabled while it saves, so keyboard focus stays on it", () =>
     Effect.gen(function*() {
       const s = yield* HtmlScene.make(SettingsPageNoDeps, {})
-      s.shared(Session, SessionState.SignedIn({ email: "di@example.com", readings: 0 }))
+      s.expectMount(VoiceSetting()).shared(Session, SessionState.SignedIn({ email: "di@example.com", readings: 0 })).expectMount(VoiceSetting())
         .loaded("profile", profile)
         .loaded("readingsVisibility", { public: false })
         .loaded("pool", { inPool: true })
+        .loaded("setup", { defaults: null, approvedCalibrator: false, admin: false })
         .loaded("visibility", visibility)
         .loaded("keepRuns", { keep: false })
         .expect(toggle).toBeChecked(false)
@@ -34,10 +36,11 @@ describe("SettingsPage view", () => {
   it.effect("says what making readings public shows, past readings included", () =>
     Effect.gen(function*() {
       const s = yield* HtmlScene.make(SettingsPageNoDeps, {})
-      s.shared(Session, SessionState.SignedIn({ email: "di@example.com", readings: 0 }))
+      s.expectMount(VoiceSetting()).shared(Session, SessionState.SignedIn({ email: "di@example.com", readings: 0 })).expectMount(VoiceSetting())
         .loaded("profile", profile)
         .loaded("readingsVisibility", { public: false })
         .loaded("pool", { inPool: true })
+        .loaded("setup", { defaults: null, approvedCalibrator: false, admin: false })
         .loaded("visibility", visibility)
         .loaded("keepRuns", { keep: false })
         .expect(toggle).toHaveAttribute("aria-describedby", "readings-public-hint")
@@ -50,10 +53,11 @@ describe("SettingsPage view", () => {
     Effect.gen(function*() {
       const pool = HtmlLocator.role("checkbox", { name: "Include me in calibration sessions" })
       const s = yield* HtmlScene.make(SettingsPageNoDeps, {})
-      s.shared(Session, SessionState.SignedIn({ email: "di@example.com", readings: 0 }))
+      s.expectMount(VoiceSetting()).shared(Session, SessionState.SignedIn({ email: "di@example.com", readings: 0 })).expectMount(VoiceSetting())
         .loaded("profile", profile)
         .loaded("readingsVisibility", { public: false })
         .loaded("pool", { inPool: true })
+        .loaded("setup", { defaults: null, approvedCalibrator: false, admin: false })
         .loaded("visibility", visibility)
         .loaded("keepRuns", { keep: false })
         .expect(HtmlLocator.role("region", { name: "Calibration pool" })).toExist()
@@ -72,10 +76,11 @@ describe("SettingsPage view", () => {
       const s = yield* HtmlScene.make(SettingsPageNoDeps, {})
       const showUsername = HtmlLocator.role("checkbox", { name: "Show my username" })
       const showLocation = HtmlLocator.role("checkbox", { name: "Show my location" })
-      s.shared(Session, signedIn)
+      s.expectMount(VoiceSetting()).shared(Session, signedIn).expectMount(VoiceSetting())
         .loaded("profile", { ...profile, username: "di_d", location: "Leeds" })
         .loaded("readingsVisibility", { public: false })
         .loaded("pool", { inPool: true })
+        .loaded("setup", { defaults: null, approvedCalibrator: false, admin: false })
         .loaded("visibility", visibility)
         .loaded("keepRuns", { keep: false })
         .expect(HtmlLocator.role("group", { name: "What others can see" })).toExist()
@@ -103,10 +108,11 @@ describe("SettingsPage view", () => {
     Effect.gen(function*() {
       const s = yield* HtmlScene.make(SettingsPageNoDeps, {})
       const keep = HtmlLocator.role("checkbox", { name: KEEP_RUNS_LABEL })
-      s.shared(Session, signedIn)
+      s.expectMount(VoiceSetting()).shared(Session, signedIn).expectMount(VoiceSetting())
         .loaded("profile", profile)
         .loaded("readingsVisibility", { public: false })
         .loaded("pool", { inPool: true })
+        .loaded("setup", { defaults: null, approvedCalibrator: false, admin: false })
         .loaded("visibility", visibility)
         .loaded("keepRuns", { keep: true })
         .expect(HtmlLocator.role("region", { name: "Your navigations" })).toExist()
@@ -134,5 +140,28 @@ describe("SettingsPage view", () => {
         .resolve(SaveNavigationRunsChoice, { keep: true })
         .expect(keep).toBeChecked()
         .expect(Locator.text("Your past navigations are kept on your dashboard.")).toExist()
+    }))
+
+  it.effect("tells a member their own session default and approval, and links a site admin to approving calibrators", () =>
+    Effect.gen(function*() {
+      const s = yield* HtmlScene.make(SettingsPageNoDeps, {})
+      s.expectMount(VoiceSetting()).shared(Session, SessionState.SignedIn({ email: "ada@example.com", readings: 0 })).expectMount(VoiceSetting())
+        .loaded("profile", { firstName: "", username: "", location: "", bio: "" })
+        .loaded("readingsVisibility", { public: false })
+        .loaded("pool", { inPool: true })
+        .loaded("setup", { defaults: null, approvedCalibrator: false, admin: false })
+        .loaded("visibility", { firstName: true, username: true, location: false, bio: false })
+        .loaded("keepRuns", { keep: true })
+        .expect(Locator.text("New sessions start with the site's settings: exact, 3 readings, revealed at the end, with a baseline check.")).toExist()
+        .expect(Locator.text(APPROVED_CALIBRATOR_NOTE)).toBeAbsent()
+        .expect(HtmlLocator.role("link", { name: "approve calibrators" })).toBeAbsent()
+        .loaded("setup", {
+          defaults: { precision: 10, length: 1, reveal: "each", blind: true, animate: true, withBaseline: false },
+          approvedCalibrator: true,
+          admin: true
+        })
+        .expect(Locator.text("Your own default for new sessions: within 10, 1 reading, revealed after each reading, without a baseline check.")).toExist()
+        .expect(Locator.text(APPROVED_CALIBRATOR_NOTE)).toExist()
+        .expect(HtmlLocator.role("link", { name: "approve calibrators" })).toHaveAttribute("href", "/admin/calibrators")
     }))
 })

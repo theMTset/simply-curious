@@ -16,7 +16,7 @@ import {
   TooManyReadings
 } from "#domain/Reading"
 import { fromOwnOrigin, optionalUser } from "./Auth.ts"
-import { answerStep, endSession, openSession, openStatement, picture, REVEALED_NOW, revealItem, startReading } from "./calibration/engine.ts"
+import { answerStep, endSession, enterLevel, openSession, openStatement, picture, REVEALED_NOW, revealItem, startReading } from "./calibration/engine.ts"
 import { all, Env, first, run } from "./Env.ts"
 import { sha256 } from "./tokens.ts"
 
@@ -57,22 +57,24 @@ const myReadings = (userId: string, practice: boolean) =>
       blind: number | null
       baseline_failed: number | null
       permission_no: number | null
+      entry: string
     }>(
       `SELECT r.id, r.item_kind, r.item_ref, r.lo, r.hi, r.answered, r.precision, r.finished_at AS finishedAt,
-         r.blind, r.baseline_failed, r.permission_no
+         r.blind, r.baseline_failed, r.permission_no, r.entry
        FROM readings r LEFT JOIN calibration_sessions cs ON cs.id = r.session_id
        WHERE r.user_id = ? AND r.done = 1 AND r.practice = ? AND ${REVEALED_NOW} ORDER BY r.finished_at DESC LIMIT ?`,
       userId,
       practice ? 1 : 0,
       MY_READINGS_LIMIT
     )
-    const readings = yield* Effect.forEach(rows, ({ answered, blind, baseline_failed, hi, item_kind, item_ref, lo, permission_no, ...row }) => {
+    const readings = yield* Effect.forEach(rows, ({ answered, blind, baseline_failed, entry, hi, item_kind, item_ref, lo, permission_no, ...row }) => {
       const tags = {
         ...row,
         // Readings from before step 4 were all blind.
         blind: blind !== 0,
         baselineFailed: baseline_failed === 1,
-        permissionNo: permission_no === 1
+        permissionNo: permission_no === 1,
+        byHand: entry === "hand"
       }
       // A member is listed only as a member (step 9): nothing of who, or of
       // their level.
@@ -130,6 +132,11 @@ export const ReadingsHandlers = HttpApiBuilder.group(
         Effect.gen(function*() {
           if (!(yield* fromOwnOrigin)) return yield* new Forbidden({ message: "Answers must come from the Simply Curious site." })
           return yield* answerStep(params.id, payload.step, payload.strong, yield* optionalUser)
+        }).pipe(provide))
+      .handle("enter", ({ params, payload }) =>
+        Effect.gen(function*() {
+          if (!(yield* fromOwnOrigin)) return yield* new Forbidden({ message: "Answers must come from the Simply Curious site." })
+          return yield* enterLevel(params.id, payload.step, payload.level, yield* optionalUser)
         }).pipe(provide))
       .handle("endSession", ({ params }) =>
         Effect.gen(function*() {

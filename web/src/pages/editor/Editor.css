@@ -1,24 +1,19 @@
-.editor-page { max-width: 52rem; }
-.editor-back { margin: 0 0 1rem; }
-.editor-actions { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; padding: .75rem 0; background: var(--bg); border-bottom: 1px solid var(--line); }
-.editor-status { margin: 0; color: var(--muted); flex: 1 1 16rem; }
-.editor-leaving { margin: 1rem 0; padding: 1rem; border: 2px solid var(--accent); border-radius: .75rem; background: var(--card); }
-.editor-leaving p { margin: 0 0 .75rem; font-weight: 600; }
-.editor-fields h2 { font: 500 1.3rem Cinzel, Georgia, serif; margin: 1.5rem 0 .5rem; }
-.editor-field { display: grid; gap: .3rem; margin: .9rem 0; }
+/* The article editor. Built on the tokens in styles.css. */
+.editor-back { margin: 0 0 var(--space-4); }
+.editor-actions { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-4); padding: var(--space-3) 0; background: var(--bg); border-bottom: 1px solid var(--border); }
+.editor-status { margin: 0; color: var(--text-secondary); flex: 1 1 16rem; }
+.editor-leaving { margin: var(--space-4) 0; padding: var(--space-4); border: 2px solid var(--gold); border-radius: var(--radius-md); background: var(--bg-surface); }
+.editor-leaving p { margin: 0 0 var(--space-3); font-weight: 600; }
+.editor-fields h2 { font-size: var(--text-lg); font-weight: 600; margin: var(--space-5) 0 var(--space-2); }
+.editor-field { display: grid; gap: var(--space-1); margin: var(--space-4) 0; }
 .editor-field label { font-weight: 600; }
-.editor-field textarea, .editor-field select, .editor-panel textarea {
-  width: 100%; background: var(--card); color: var(--fg); border: 1px solid var(--line); border-radius: .5rem; padding: .55rem .75rem; font: inherit;
-}
-.editor-field [aria-invalid="true"] { border-color: #b3261e; }
-.editor-error { margin: 0; color: #b3261e; }
-:root[data-theme="dark"] .editor-error { color: #f2b8b5; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .editor-error { color: #f2b8b5; } }
-.editor-block { margin: 1rem 0; padding: .5rem 1rem; border: 1px solid var(--line); border-radius: .75rem; }
-.editor-block legend { font-weight: 600; padding: 0 .4rem; }
-.editor-unusable { display: grid; gap: .3rem; margin: 1rem 0; }
+.editor-field textarea, .editor-field select, .editor-panel textarea { width: 100%; }
+.editor-error { margin: 0; }
+.editor-block { margin: var(--space-4) 0; padding: var(--space-2) var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-md); }
+.editor-block legend { font-weight: 600; padding: 0 var(--space-2); }
+.editor-unusable { display: grid; gap: var(--space-1); margin: var(--space-4) 0; }
 .editor-unusable label { font-weight: 600; }
-.editor-unusable textarea { width: 100%; font: .85rem/1.4 ui-monospace, monospace; background: var(--card); color: var(--fg); border: 1px solid var(--line); border-radius: .5rem; padding: .55rem .75rem; }
-.editor-panel { margin: .75rem 0; padding: .5rem 1rem; border: 1px solid var(--line); border-radius: .75rem; background: var(--card); }
-.editor-panel summary { cursor: pointer; font-weight: 600; padding: .25rem 0; }
-.editor-panel textarea { font: .85rem/1.4 ui-monospace, monospace; }
+.editor-unusable textarea { width: 100%; font: var(--text-sm)/1.4 var(--font-mono); }
+.editor-panel { margin: var(--space-3) 0; padding: var(--space-2) var(--space-4); box-shadow: none; }
+.editor-panel summary { cursor: pointer; font-weight: 600; padding: var(--space-1) 0; }
+.editor-panel textarea { font: var(--text-sm)/1.4 var(--font-mono); }

@@ -33,7 +33,12 @@ export const Rings = Schema.Struct({
 })
 export type Rings = typeof Rings.Type
 
-export const initialRings: Rings = { sides: 3, steps: 1, circle: false, degrees: 120, irrational: null, cut: false }
+// The ring as it first shows, on Home and on its own page: four sides and
+// three quarter-turns, which, seen from above with its lit faces toward the
+// viewer, comes closest to the Simply Curious ring mark
+// (public/logo/sc-logo-mark-thick.svg; Matt, 2026-12-18). The view itself is
+// `LOGO_VIEW` in #mobius-rings/ringsScene.
+export const initialRings: Rings = { sides: 4, steps: 3, circle: false, degrees: 120, irrational: null, cut: false }
 
 export const irrationalDegrees = (irrational: Irrational): number =>
   irrational === "Golden" ? GOLDEN_DEGREES : irrational === "Tiny" ? TINY_DEGREES : 0
@@ -43,6 +48,27 @@ export const circleDegrees = (rings: Rings): number =>
   rings.irrational === null ? rings.degrees : irrationalDegrees(rings.irrational)
 
 export const faces = (rings: Rings): number => gcd(rings.sides, rings.steps) || rings.sides
+
+// The one count shown while the ring is open full screen (Matt,
+// 2026-12-18: how many faces, and none of the other numbers). A cut ring
+// counts its separate pieces. The circle is one smooth surface, so it has one
+// face whatever its twist.
+export interface FaceCount {
+  readonly count: number
+  // "face", "faces", "piece" or "pieces".
+  readonly word: string
+}
+
+export const faceCount = (rings: Rings): FaceCount => {
+  const count = rings.circle ? 1 : faces(rings)
+  const noun = !rings.circle && rings.cut ? "piece" : "face"
+  return { count, word: count === 1 ? noun : `${noun}s` }
+}
+
+export const faceCountText = (rings: Rings): string => {
+  const { count, word } = faceCount(rings)
+  return `${count} ${word}`
+}
 
 // As the old page printed numbers: at most two decimals, no trailing zeros.
 const short = (x: number) => String(+x.toFixed(2))
@@ -119,7 +145,7 @@ export const readout = (rings: Rings): Readout => {
 export const describeRings = (rings: Rings): string => {
   if (rings.circle) {
     const r = readout(rings)
-    return `A round ring, twisted ${r.twistLabel} before its ends join. A pink line runs around its surface: ${
+    return `A round ring, twisted ${r.twistLabel} before its ends join. A gold line runs around its surface: ${
       rings.irrational === null ? `it closes after ${r.headline.replace("Closes in ", "")}.` : "it never closes, and slowly covers the whole ring."
     }`
   }
@@ -129,7 +155,7 @@ export const describeRings = (rings: Rings): string => {
   const twist = rings.steps === 0 ? "joined without a twist" : `twisted ${d}° before its ends join`
   return rings.cut
     ? `${shape}, ${twist}, cut from its center to each face: it comes apart into ${plural(g, "piece")}.`
-    : `${shape}, ${twist}: its faces merge into ${plural(g, "face")}. A pink line runs along one face.`
+    : `${shape}, ${twist}: its faces merge into ${plural(g, "face")}. A gold line runs along one face.`
 }
 
 // The choices for the sides: 2 to 12, then the circle.
@@ -143,15 +169,16 @@ export const chooseSides = (rings: Rings, side: number | "∞"): Rings =>
     ? rings.circle ? rings : { ...rings, circle: true, irrational: "Tiny" }
     : { ...rings, circle: false, sides: side, steps: Math.min(rings.steps, side) }
 
-// The circle's preset twists.
+// The circle's preset twists. `label` is the button's word (no numbers on
+// screen; Matt, 2026-12-18); `name` says the angle for screen readers.
 export type Preset = "Tiny" | "Golden" | 0 | 90 | 120 | 180
-export const presets: ReadonlyArray<{ readonly preset: Preset; readonly label: string }> = [
-  { preset: "Tiny", label: "Limit ≈ 2.2°" },
-  { preset: 0, label: "0°" },
-  { preset: 90, label: "90°" },
-  { preset: 120, label: "120°" },
-  { preset: 180, label: "180°" },
-  { preset: "Golden", label: "Golden ≈ 222.5°" }
+export const presets: ReadonlyArray<{ readonly preset: Preset; readonly label: string; readonly name: string }> = [
+  { preset: "Tiny", label: "Limit", name: "The limit: a tiny irrational twist, about 2.2°" },
+  { preset: 0, label: "None", name: "No twist" },
+  { preset: 90, label: "Quarter", name: "A quarter turn, 90°" },
+  { preset: 120, label: "Third", name: "A third of a turn, 120°" },
+  { preset: 180, label: "Half", name: "Half a turn, 180°" },
+  { preset: "Golden", label: "Golden", name: "The golden angle, about 222.5°" }
 ]
 
 export const isPresetChosen = (rings: Rings, preset: Preset) =>
@@ -176,7 +203,9 @@ export const stepChoices = (sides: number) =>
     return { steps: k, label: `${plural(k, "step")} · ${short(k * 360 / sides)}° · ${g === 1 ? "one face ✓" : `${g} faces`}` }
   })
 
-// The story: a tour from the Möbius strip to the circle.
+// The story: a tour from the Möbius strip to the circle. Not shown since the
+// rings became display-and-full-screen (2026-12-18): its captions are the
+// technical readouts Matt asked to drop. Kept for his decision.
 export interface StoryStep {
   readonly apply: (rings: Rings) => Rings
   readonly caption: string

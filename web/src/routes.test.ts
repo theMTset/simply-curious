@@ -67,18 +67,31 @@ describe("old archive links", () => {
 describe("geometry links", () => {
   const openedBy = (hash: string) => Option.getOrUndefined(AppRoute.parse(legacyHashToPath(hash) ?? ""))
 
-  it("keep the old site's I Ching and Sacred Geometry hashes working", () => {
-    expect(openedBy("#/i-ching")?._tag).toBe("IChing")
-    expect(openedBy("#/iching")?._tag).toBe("IChing")
+  it("open the I Ching featured page from the old site's hashes, and keep Sacred Geometry's", () => {
+    for (const hash of ["#/i-ching", "#/iching"]) {
+      expect(openedBy(hash)).toMatchObject({ _tag: "ArchiveFeature", params: { feature: "i-ching" } })
+    }
     expect(openedBy("#/archive/featured/sacred-geometry")).toMatchObject({
       _tag: "ArchiveFeature",
       params: { feature: "sacred-geometry" }
     })
   })
 
-  it("open the Möbius page at /mobius, also from a hash link", () => {
+  it("keep /i-ching, /mobius and /conversations as routes App redirects, and hash links go straight there", () => {
+    expect(tagOf("/i-ching")).toBe("IChing")
+    expect(tagOf("/human-design-discovery-engine")).toBe("DiscoveryEngine")
+    expect(tagOf("/currency-bypass")).toBe("CurrencyBypass")
+    expect(tagOf("/muscle-testing-games")).toBe("MuscleTestingGames")
     expect(tagOf("/mobius")).toBe("Mobius")
-    expect(openedBy("#/mobius")?._tag).toBe("Mobius")
+    expect(tagOf("/conversations")).toBe("Conversations")
+    expect(openedBy("#/mobius")).toMatchObject({ _tag: "ArchiveFeature", params: { feature: "mobius" } })
+    expect(openedBy("#/conversations")?._tag).toBe("TalkWithMatt")
+  })
+
+  it("read /mobius-animation as its own route, the rings straight in full screen", () => {
+    expect(tagOf("/mobius-animation")).toBe("MobiusAnimation")
+    expect(AppRoute.MobiusAnimation.href()).toBe("/mobius-animation")
+    expect(tagOf("/mobius")).toBe("Mobius")
   })
 })
 

@@ -2,7 +2,7 @@
 // edits people propose to it in the topic editor.
 //
 // A topic's current description is its original article until an edit is
-// approved. Proposing an edit needs sign-in (calibrating never does): each
+// approved. Proposing an edit needs sign-in (calibrating, like any real calibration, needs only sign-in): each
 // proposal has an author, who sees its status in the editor, and a person
 // can hold only a few open proposals at once, so no one can fill every
 // session with their own edits.
