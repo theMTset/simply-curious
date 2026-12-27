@@ -54,7 +54,7 @@ export const AboutPage = Html.component({
         about.vision.paragraphs.map((text, i) => h.p.key(String(i)).children(text)),
         h.p.class("about-closing").children(about.vision.closing),
         h.p.class("about-ctas").children(
-          h.a.class("button").attr("href", `${AppRoute.Home.href()}#demo`).children("Practice muscle testing"),
+          h.a.class("button").attr("href", AppRoute.PracticeStart.href()).children("Practice muscle testing"),
           h.a.class("button secondary").attr("href", AppRoute.Archive.href()).children("Explore the archive")
         )
       ),

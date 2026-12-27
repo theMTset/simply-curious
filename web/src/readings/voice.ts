@@ -2,6 +2,7 @@
 export interface Recognizer {
   lang: string
   processLocally?: boolean
+  maxAlternatives?: number
   onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null
   onend: (() => void) | null
   onerror: (() => void) | null
@@ -13,12 +14,22 @@ export interface Engine {
   available?(options: { langs: string[]; processLocally: true }): Promise<string>
 }
 
+// The whole utterance must be one answer. Phones often hear "weak" as
+// "week" and the like, so common mishearings count too.
+const STRONG = new Set(["yes", "yeah", "yep", "yup", "strong", "strung", "strongs"])
+const WEAK = new Set(["no", "nope", "know", "weak", "week", "weeks", "weaks", "wheat", "weed", "we", "wee", "wiik"])
 export const answerOf = (text: string) => {
-  switch (text.toLowerCase().trim().replace(/[.!?]+$/, "")) {
-    case "yes": case "strong": return true
-    case "no": case "weak": return false
-    default: return null
+  const said = text.toLowerCase().trim().replace(/[.!?,]+$/, "")
+  return STRONG.has(said) ? true : WEAK.has(said) ? false : null
+}
+
+// The recognizer offers its best guesses in order; the first that is an answer counts.
+export const answerOfAny = (guesses: ReadonlyArray<string>) => {
+  for (const guess of guesses) {
+    const strong = answerOf(guess)
+    if (strong !== null) return strong
   }
+  return null
 }
 
 export type Action = "Listen" | "Stop" | "Undo"
@@ -26,7 +37,7 @@ export type Action = "Listen" | "Stop" | "Undo"
 export const controller = (
   Engine: Engine,
   show: (message: string, action: Action) => void,
-  submit: (strong: boolean) => void
+  submit: (strong: boolean, heardAt: number) => void
 ) => {
   let active: Recognizer | null = null
   let timer: ReturnType<typeof setTimeout> | undefined
@@ -52,6 +63,7 @@ export const controller = (
       const mic = new Engine()
       active = mic
       mic.lang = "en-US"
+      mic.maxAlternatives = 5
       if ("processLocally" in mic && Engine.available) {
         const status = await Engine.available({ langs: [mic.lang], processLocally: true }).catch(() => "unknown")
         if (active !== mic) return
@@ -61,12 +73,18 @@ export const controller = (
       mic.onend = () => pause("No answer heard.")
       mic.onresult = ({ results }) => {
         if (active !== mic) return
-        const strong = answerOf(results[0]?.[0]?.transcript ?? "")
-        if (strong === null) return pause("Please say yes, no, strong or weak.")
+        // When the answer was spoken, before the three seconds to undo.
+        const heardAt = Date.now()
+        const guesses = Array.from(results[0] ?? [], (guess) => guess.transcript)
+        const strong = answerOfAny(guesses)
+        if (strong === null) {
+          const heard = guesses[0]?.trim()
+          return pause(heard ? `Heard “${heard}”. Please say yes, no, strong or weak.` : "Please say yes, no, strong or weak.")
+        }
         stop()
         show(strong ? "Heard: Yes (Strong)" : "Heard: No (Weak)", "Undo")
         timer = setTimeout(() => {
-          if (!disposed) submit(strong)
+          if (!disposed) submit(strong, heardAt)
         }, 3000)
       }
       show("Listening for yes, no, strong or weak.", "Stop")

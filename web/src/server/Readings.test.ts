@@ -153,6 +153,39 @@ describe("blind readings", () => {
     expect((await s.call("/api/readings/mine")).status).toBe(401)
   })
 
+  it("records the method in use and how long each walkthrough answer took (0025)", async () => {
+    // Named by the walkthrough, signed out.
+    const named = await s.post("/api/calibration-sessions", { ...practice, method: "body-sway" }, { "cf-connecting-ip": "198.51.100.7" })
+    const session = (await named.json() as { id: string }).id
+    const id = (await (await s.post(`/api/calibration-sessions/${session}/readings`, {})).json() as { id: string }).id
+    expect((await image(id, 0)).status).toBe(200)
+    expect((await s.post(`/api/readings/${id}/answer`, { step: 0, strong: true, ms: 1234, slow: false })).status).toBe(200)
+    // A refused answer (the same step again) records no time.
+    expect((await s.post(`/api/readings/${id}/answer`, { step: 0, strong: false, ms: 9000, slow: true })).status).toBe(404)
+    expect((await s.post(`/api/readings/${id}/answer`, { step: 1, strong: false, ms: 999_999_999, slow: true })).status).toBe(200)
+    expect(await s.db.prepare("SELECT method FROM readings WHERE id = ?").bind(id).first()).toEqual({ method: "body-sway" })
+    expect((await s.db.prepare("SELECT step, ms, slow FROM reading_answers WHERE reading_id = ? ORDER BY step").bind(id).all()).results)
+      .toEqual([{ step: 0, ms: 1234, slow: 0 }, { step: 1, ms: 600_000, slow: 1 }])
+    // An unknown method is refused.
+    expect((await s.post("/api/calibration-sessions", { ...practice, method: "guessing" })).status).toBe(400)
+
+    // A signed-in member's profile choice is used when the session names none.
+    const cy = await s.signIn("cy@example.com")
+    const saved = await s.call("/api/account/testing-method", {
+      method: "PUT",
+      headers: { "content-type": "application/json", origin: s.env.origin!, cookie: cy },
+      body: JSON.stringify({ method: "finger-ring" })
+    })
+    expect(await saved.json()).toEqual({ method: "finger-ring" })
+    expect(await (await s.call("/api/account/testing-method", { headers: { cookie: cy } })).json()).toEqual({ method: "finger-ring" })
+    const theirs = await start(cy)
+    expect(await s.db.prepare("SELECT method FROM readings WHERE id = ?").bind(theirs).first()).toEqual({ method: "finger-ring" })
+    // Answers without a time record none.
+    expect((await image(theirs, 0, cy)).status).toBe(200)
+    expect((await send(theirs, 0, true, cy)).status).toBe(200)
+    expect((await s.db.prepare("SELECT COUNT(*) AS n FROM reading_answers WHERE reading_id = ?").bind(theirs).first())).toEqual({ n: 0 })
+  })
+
   it("refuses an odd precision and a post from another site", async () => {
     expect((await s.post("/api/calibration-sessions", { ...practice, precision: 7 })).status).toBe(400)
     expect((await s.post("/api/calibration-sessions", practice, { origin: "https://evil.example" })).status).toBe(403)
@@ -274,13 +307,15 @@ describe("choosing what to calibrate", () => {
       }
     })
     // `thread` names a thread whose proposals to calibrate (step 10), never
-    // a proposal: the server picks each at random.
+    // a proposal: the server picks each at random. `method` is how the
+    // tester muscle tests, and `ms` and `slow` how long an answer took
+    // (the walkthrough, 0025): none names an item.
     expect(inputs).toEqual({
-      openSession: ["baseline", "blind", "itemCount", "kind", "mode", "permission", "precision", "reveal", "thread"],
+      openSession: ["baseline", "blind", "itemCount", "kind", "method", "mode", "permission", "precision", "reveal", "thread"],
       startReading: ["id"],
       image: ["id", "step"],
       statement: ["id", "step"],
-      answer: ["id", "step", "strong"],
+      answer: ["id", "ms", "slow", "step", "strong"],
       enter: ["id", "level", "step"],
       endSession: ["id"],
       mine: []

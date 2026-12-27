@@ -244,7 +244,21 @@ export const ArchivePageNoDeps = Html.component({
         listArgs(route) === undefined
           ? categoryGrid(taxonomy)
           : AsyncResult.isSuccess(h.queries.topics) &&
-            results(h.queries.topics.value.total, h.queries.topics.value.topics, h.queries.topics.waiting)
+            results(h.queries.topics.value.total, h.queries.topics.value.topics, h.queries.topics.waiting),
+        // The end of the chooser's archive path (Matt's funnel, 2026-12-26):
+        // navigating the archive by muscle testing, then a soft pointer to
+        // practice.
+        listArgs(route) === undefined && place._tag === "Everything" &&
+          h.div.class("archive-next").children(
+            h.p.class("path-next").children(
+              "Let muscle testing pick for you: ",
+              h.a.attr("href", AppRoute.Navigate.href()).children("navigate the archive blind →")
+            ),
+            h.p.children(
+              "New to muscle testing? ",
+              h.a.attr("href", AppRoute.PracticeStart.href()).children("Learn to muscle test, step by step →")
+            )
+          )
       )
     }
 

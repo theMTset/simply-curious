@@ -6,6 +6,9 @@ import { ArchivePage } from "./pages/archive/ArchivePage.ts"
 import { FeaturedIndex } from "./pages/archive/FeaturedIndex.ts"
 import { Home } from "./pages/Home.ts"
 import { CurrencyBypassPage } from "./pages/CurrencyBypassPage.ts"
+import { FutureIdeasPage } from "./pages/FutureIdeasPage.ts"
+import { WalkthroughPage } from "./pages/practice/WalkthroughPage.ts"
+import { DonatePage } from "./pages/DonatePage.ts"
 import { DiscoveryEnginePage } from "./pages/DiscoveryEnginePage.ts"
 import { IChingPage } from "./pages/IChingPage.ts"
 import { MuscleTestingGamesPage } from "./pages/MuscleTestingGamesPage.ts"
@@ -213,8 +216,8 @@ const AppBare = Html.component({
         ),
         AppRoute.match(route, {
           Home: () => Home(h, { key: "home" }),
-          Contribute: () => Contributions(h, { key: "board", props: { id: null }, fallback: r => lazyFallback("Contributions", r._tag === "Failure") }),
-          Contribution: r => Contributions(h, { key: "item-" + r.params.id, props: { id: r.params.id }, fallback: result => lazyFallback("Contribution", result._tag === "Failure") }),
+          Contribute: (route) => Contributions(h, { key: "board", props: { id: null, idea: route.search.idea ?? null }, fallback: r => lazyFallback("Contributions", r._tag === "Failure") }),
+          Contribution: r => Contributions(h, { key: "item-" + r.params.id, props: { id: r.params.id, idea: null }, fallback: result => lazyFallback("Contribution", result._tag === "Failure") }),
           About: () => AboutPage(h, { key: "about", fallback: (result) => lazyFallback("About Simply Curious", result._tag === "Failure") }),
           // Search changes keep the page (keyed by path), so its results stay
           // on screen while the next ones load.
@@ -278,6 +281,8 @@ const AppBare = Html.component({
           // navigation mode on /navigate. The old custom link opens
           // calibration sessions.
           Practice: practice,
+          PracticeStart: () =>
+            WalkthroughPage(h, { key: "practice-start" }),
           Sessions: (r) => sessions(r.search.thread ?? null),
           Navigate: () =>
             NavigatePage(h, { key: "navigate", fallback: (result) => lazyFallback("Navigate", result._tag === "Failure") }),
@@ -327,6 +332,8 @@ const AppBare = Html.component({
           DiscoveryEngine: () => DiscoveryEnginePage(h, { key: "discovery-engine" }),
           CurrencyBypass: () => CurrencyBypassPage(h, { key: "currency-bypass" }),
           MuscleTestingGames: () => MuscleTestingGamesPage(h, { key: "muscle-testing-games" }),
+          FutureIdeas: () => FutureIdeasPage(h, { key: "future-ideas" }),
+          Donate: () => DonatePage(h, { key: "donate" }),
           VideoIChingStar: () =>
             VideoPage(h, { key: "video-i-ching-star", fallback: (result) => lazyFallback("Video", result._tag === "Failure") }),
           Editor: (r) =>

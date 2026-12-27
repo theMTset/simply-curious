@@ -11,6 +11,7 @@ import { DEFAULT_PRECISION, PRECISIONS, precisionLabel, rangeWords } from "#doma
 import { AnswerResult, isMemberReading, LevelReading } from "#domain/Reading"
 import { Readings } from "../services/Readings.ts"
 import { ENVELOPE_ALT, EnvelopeReveal } from "./EnvelopeReveal.ts"
+import { AppRoute } from "#routes"
 
 export const BlindTestPhase = UiSchema.TaggedEnum({
   Setup: {},
@@ -294,7 +295,14 @@ const RevealedView = (h: H, r: LevelReading, animate: boolean) =>
     h.div.class("answer-row").children(
       h.button.class("button").on("click", BlindTestMessage.ClickedTestAnother()).children("Test another"),
       h.button.class("link-button").on("click", BlindTestMessage.ClickedChangePrecision()).children("Change precision")
-    )
+    ),
+    // The end of the chooser's practice path (Matt's funnel, 2026-12-26):
+    // practice never enters shared data; real sessions need sign-in.
+    h.p.class("path-next").children(
+      "Ready to calibrate for real? ",
+      h.a.attr("href", AppRoute.Sessions.href()).children("Start a calibration session →")
+    ),
+    h.p.children("Or ", h.a.attr("href", AppRoute.Contribute.href()).children("help build the site →"))
   )
 
 const LogView = (h: H, log: ReadonlyArray<LevelReading>) =>

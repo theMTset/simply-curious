@@ -138,12 +138,12 @@ layer(HomeTest, { buildPerTest: true })("Home", (it) => {
       yield* play.expect(HtmlLocator.role("link", { name: "See bugs and features to build →" }).pipe(Locator.inside(help))).toHaveAttribute("href", "/contribute")
     }))
 
-  it.effect("offers practice in the demo, then the archive", () =>
+  it.effect("asks what excites you most, with practice in the demo first, sign-in on or not", () =>
     Effect.gen(function*() {
       const play = yield* HtmlPlay.make(Home, {})
       const message = HtmlLocator.role("region", { name: "Don't believe. Don't dismiss. Be Simply Curious." })
-      yield* play.expect(HtmlLocator.role("link", { name: "Practice blind muscle testing" }).pipe(Locator.inside(message))).toHaveAttribute("href", "#demo")
-      // The second way in is always the archive, sign-in on or not.
+      yield* play.expect(HtmlLocator.role("link", { name: "Practice muscle testing" }).pipe(Locator.inside(message))).toHaveAttribute("href", "/practice/start")
       yield* play.expect(HtmlLocator.role("link", { name: "Explore the archive" }).pipe(Locator.inside(message))).toHaveAttribute("href", "/archive")
+      yield* play.expect(HtmlLocator.role("link", { name: "Future ideas" }).pipe(Locator.inside(message))).toHaveAttribute("href", "/future-ideas")
     }))
 })

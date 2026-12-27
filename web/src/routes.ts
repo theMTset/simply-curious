@@ -22,7 +22,9 @@ export const AppRoute = Route.union({
     }
   }),
   // What Simply Curious is, where it's at, how to help and the vision.
-  Contribute: Route.make("/contribute"),
+  // `idea` names a future idea someone wants to help make real
+  // (pages/FutureIdeasPage.ts); the page says so at the top.
+  Contribute: Route.make("/contribute", { search: { idea: Schema.optional(Schema.String) } }),
   Contribution: Route.make("/contribute/:id", { params: { id: Schema.String } }),
   About: Route.make("/about"),
   // The archive: categories, or search results when there is search text.
@@ -54,6 +56,8 @@ export const AppRoute = Route.union({
     search: listingSearch
   }),
   Practice: Route.make("/practice"),
+  // The practice walkthrough (Matt, 2026-12-26): full screen, step by step.
+  PracticeStart: Route.make("/practice/start"),
   Navigate: Route.make("/navigate"),
   // Real calibration; `thread` calibrates one conversation's proposals.
   Sessions: Route.make("/sessions", { search: { thread: Schema.optional(Schema.String) } }),
@@ -103,6 +107,10 @@ export const AppRoute = Route.union({
   DiscoveryEngine: Route.make("/human-design-discovery-engine"),
   CurrencyBypass: Route.make("/currency-bypass"),
   MuscleTestingGames: Route.make("/muscle-testing-games"),
+  // The chooser's fourth path (Matt's funnel plan, 2026-12-26).
+  FutureIdeas: Route.make("/future-ideas"),
+  // Donations through Ko-fi (Matt, 2026-12-26).
+  Donate: Route.make("/donate"),
   // A page only for recording a video (Matt, 2026-12-24; test site only).
   // Unlisted: nothing links to it, and it isn't in the menu, the footer or
   // any list of pages (pages/video/VideoPage.ts).

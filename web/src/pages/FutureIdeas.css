@@ -1,0 +1,6 @@
+/* The future ideas page: one card per idea, on the site's tokens. */
+.future-list { display: grid; gap: var(--space-4); margin: var(--space-6) 0 0; padding: 0; list-style: none; }
+.future-idea { padding: var(--space-4) var(--space-5); }
+.future-idea h2 { margin: 0; font-size: var(--text-lg); }
+.future-idea p { margin: var(--space-2) 0 0; }
+.future-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); margin-top: var(--space-3) !important; }

@@ -44,6 +44,9 @@ describe("BlindTest view", () => {
         // It comes out of its envelope, unless the tester turned that off.
         .expect(Locator.className("is-animated")).toExist()
         .expect(Locator.text("Your readings this visit (1)")).toExist()
+        // Practice points on to a real session, or to building the site.
+        .expect(HtmlLocator.role("link", { name: "Start a calibration session →" })).toHaveAttribute("href", "/sessions")
+        .expect(HtmlLocator.role("link", { name: "help build the site →" })).toHaveAttribute("href", "/contribute")
         .click("Change precision")
         .resolve(HtmlCommand.Focus, focused)
         .expect(heading("Set up a reading")).toExist()

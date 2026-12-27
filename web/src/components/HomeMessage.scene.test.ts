@@ -1,4 +1,4 @@
-import { describe, it } from "@effect/vitest"
+import { assert, describe, it } from "@effect/vitest"
 import { Effect } from "effect"
 import { HtmlLocator, HtmlScene } from "effect/ui/html/testing"
 import { HomeMessage } from "./HomeMessage.ts"
@@ -6,13 +6,19 @@ import { HomeMessage } from "./HomeMessage.ts"
 const link = (name: string) => HtmlLocator.role("link", { name })
 
 describe("HomeMessage", () => {
-  it.effect("says what Simply Curious is, then practice on the page and the archive (Matt's funnel)", () =>
+  it.effect("says what Simply Curious is, then asks what excites you most, with Matt's four paths in order", () =>
     Effect.gen(function*() {
       const s = yield* HtmlScene.make(HomeMessage, {})
       s.expect(HtmlLocator.role("heading", { name: "Don't believe. Don't dismiss. Be Simply Curious.", level: 2 })).toExist()
-        .expect(link("Practice blind muscle testing")).toHaveAttribute("href", "#demo")
+        .expect(HtmlLocator.role("heading", { name: "What excites you most?", level: 3 })).toExist()
+        .expect(HtmlLocator.role("group", { name: "What excites you most?" })).toExist()
+        .expect(link("Practice muscle testing")).toHaveAttribute("href", "/practice/start")
         .expect(link("Explore the archive")).toHaveAttribute("href", "/archive")
-        .expect(link("Calibrate for real")).toBeAbsent()
+        .expect(link("Help build the site")).toHaveAttribute("href", "/contribute")
+        .expect(link("Future ideas")).toHaveAttribute("href", "/future-ideas")
+        .expect(link("Practice blind muscle testing")).toBeAbsent()
         .expect(link("Try a blind reading")).toBeAbsent()
+      const names = HtmlLocator.queryAllByRole(s.root, "link").map((n) => HtmlLocator.nameOf(s.root, n))
+      assert.deepStrictEqual(names, ["Practice muscle testing", "Explore the archive", "Help build the site", "Future ideas"])
     }))
 })

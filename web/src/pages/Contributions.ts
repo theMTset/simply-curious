@@ -6,6 +6,7 @@ import { Html } from "effect/ui/html"
 import { Board, Create, Detail, Link, services } from "#contributions/client"
 import { type Attempt, github, Kind, pull } from "#domain/Contributions"
 import { type Experiment, promptFor } from "#domain/contributionPrompt"
+import { FUTURE_IDEAS_EMAIL, futureIdea } from "#domain/futureIdeas"
 import { AppRoute } from "#routes"
 import { Session } from "#session/components/Session"
 
@@ -52,7 +53,8 @@ const failed = (error: { readonly _tag: string; readonly message?: string }) =>
 
 const Page = Html.component({
   name: "Contributions",
-  props: Schema.Struct({ id: Schema.NullOr(Schema.String) }),
+  // `idea`: the future idea someone came to help with (/contribute?idea=…).
+  props: Schema.Struct({ id: Schema.NullOr(Schema.String), idea: Schema.NullOr(Schema.String) }),
   model: Schema.Struct({
     kind: Schema.NullOr(Kind), title: Schema.String, description: Schema.String, checks: Schema.String,
     url: Schema.String, submission: Schema.String, origin: Schema.String, busy: Schema.Boolean,
@@ -146,10 +148,25 @@ const Page = Html.component({
           )
         )
       }
+      // From "Help make this real" on the future ideas page.
+      const idea = futureIdea(h.props.idea)
       return page.children(
         h.p.class("eyebrow").children("Simply Curious   /   How you can help"),
         h.h1("Let’s build the site together"),
         h.p.class("lede").children("Start with something you noticed. Share it, try a fix with your AI assistant, or take someone else’s experiment in a new direction."),
+        h.p.class("build-donate").children(
+          "Can’t build right now? You can also ",
+          h.a.attr("href", AppRoute.Donate.href()).children("donate to support the site →")
+        ),
+        idea !== null && h.section.class("card build-panel build-idea").attr("aria-label", "The idea you chose").children(
+          h.h2(`Help make ${idea.title} real`),
+          h.p(idea.line),
+          h.p(
+            "Post it under Ideas & features below, or use “Imagine something” to design it with your AI. Don’t code? Email ",
+            h.a.attr("href", `mailto:${FUTURE_IDEAS_EMAIL}`).children(FUTURE_IDEAS_EMAIL),
+            ` and say you want to help with ${idea.title}.`
+          )
+        ),
         board.value.demo && demo,
         section("bug"), section("idea"),
         // Fixed text, not board posts (Matt, 2026-12-24).
@@ -164,6 +181,10 @@ const Page = Html.component({
           h.p.class("eyebrow").children("04  /  A new direction"), h.h2("Imagine something"),
           h.p("Still figuring out the idea? Let your AI ask one question at a time and help you design a small experiment."),
           prompt("new"), access
+        ),
+        h.p.class("path-next").children(
+          "Looking for something bigger? ",
+          h.a.attr("href", AppRoute.FutureIdeas.href()).children("See the future ideas →")
         )
       )
     }

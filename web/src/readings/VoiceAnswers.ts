@@ -37,7 +37,7 @@ export const VoiceSetting = Mount.makeStream("readings/VoiceSetting", {}, (node:
   )))
 
 export const Listen = Mount.makeStream("readings/Listen", {}, (node: HTMLElement) =>
-  typeof window === "undefined" ? Stream.never : Stream.callback<boolean>((queue) => Effect.acquireRelease(
+  typeof window === "undefined" ? Stream.never : Stream.callback<{ strong: boolean; heardAt: number }>((queue) => Effect.acquireRelease(
     Effect.sync(() => {
       const Engine = engine()
       if (!Engine || !enabled()) return () => {}
@@ -54,8 +54,8 @@ export const Listen = Mount.makeStream("readings/Listen", {}, (node: HTMLElement
         action = next
         status.textContent = text
         button.textContent = next
-      }, (strong) => {
-        if (node.isConnected && !document.hidden && enabled()) Queue.offerUnsafe(queue, strong)
+      }, (strong, heardAt) => {
+        if (node.isConnected && !document.hidden && enabled()) Queue.offerUnsafe(queue, { strong, heardAt })
       })
       button.onclick = () => {
         if (action === "Listen" && !document.hidden && enabled()) void mic.start()
@@ -77,4 +77,21 @@ export const Listen = Mount.makeStream("readings/Listen", {}, (node: HTMLElement
   )))
 
 export const VoiceAnswers = <M>(h: Html.H<M>, step: number, yes: M, no: M) =>
-  h.div.key("voice-" + step).class("tester-note").onMount(Listen().pipe(Mount.map((strong) => strong ? yes : no)))
+  h.div.key("voice-" + step).class("tester-note").onMount(Listen().pipe(Mount.map(({ strong }) => strong ? yes : no)))
+
+// The same, keeping when the answer was spoken (the walkthrough times answers).
+export const VoiceAnswersTimed = <M>(h: Html.H<M>, step: number, heard: (strong: boolean, heardAt: number) => M) =>
+  h.div.key("voice-" + step).class("tester-note").onMount(Listen().pipe(Mount.map(({ heardAt, strong }) => heard(strong, heardAt))))
+
+// The per-device switch, used on Settings and in the walkthrough. Off by default.
+export const VoiceSettingCard = <M>(h: Html.H<M>, className: string, heading: string, level: "h2" | "h3" = "h2") =>
+  h.section.class(className).onMount(VoiceSetting()).children(
+    level === "h2" ? h.h2(heading) : h.h3(heading),
+    h.p("During a reading your microphone listens for yes, no, strong or weak. You have three seconds to undo an answer."),
+    h.p("We use on-device recognition when available. Otherwise your browser may send audio to Google in Chrome, Apple in Safari or Microsoft in Edge. Simply Curious never records or uploads your audio."),
+    h.label.class("account-check").children(
+      h.input.attr("type", "checkbox").attr("disabled", ""),
+      "Use voice answers on this device"
+    ),
+    h.p.attr("role", "status")
+  )

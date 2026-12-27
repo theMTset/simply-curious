@@ -1,0 +1,95 @@
+/* The practice walkthrough (WalkthroughPage.ts): full screen over the site,
+   one step at a time, on the site's tokens. */
+html:has(.walkthrough) { overflow: hidden; }
+.walkthrough {
+  position: fixed; inset: 0; z-index: 100; overflow-y: auto; overscroll-behavior: contain;
+  display: flex; flex-direction: column; background: var(--bg); color: var(--text-primary);
+}
+.walk-top {
+  position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: var(--space-3);
+  padding: var(--space-3) var(--gutter); background: var(--bg); border-bottom: 1px solid var(--border);
+}
+.walk-progress { margin: 0; color: var(--text-secondary); font-size: var(--text-sm); white-space: nowrap; }
+.walk-dots { display: flex; gap: 6px; flex: 1; margin: 0; padding: 0; list-style: none; }
+.walk-dots li { width: 8px; height: 8px; border-radius: 50%; background: var(--border-strong); opacity: .5; }
+.walk-dots li.is-done { background: var(--gold); opacity: .6; }
+.walk-dots li.is-on { background: var(--gold); opacity: 1; width: 20px; border-radius: 4px; }
+.walk-close {
+  display: inline-grid; place-items: center; width: 2.75rem; height: 2.75rem; flex: none; border-radius: 50%;
+  color: var(--text-primary); text-decoration: none; font-size: 1.25rem;
+}
+.walk-close:hover { background: var(--bg-elevated); text-decoration: none; }
+.walk-stage { flex: 1; width: min(36rem, 100%); margin: 0 auto; padding: var(--space-6) var(--gutter) var(--space-8); }
+.walk-title { margin: 0 0 var(--space-3); font-size: var(--text-xl); text-wrap: balance; }
+.walk-title:focus { outline: none; }
+.walk-lede { font-size: var(--text-md); }
+.walk-step p { line-height: 1.6; }
+.walk-note { color: var(--text-secondary); font-size: var(--text-sm); }
+.walk-nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); margin-top: var(--space-6); }
+.walk-next { min-width: 10rem; }
+
+/* "Tell me more": closed by default, for anyone who wants depth. */
+.walk-more { margin-top: var(--space-5); border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-surface); }
+.walk-more summary { min-height: 2.75rem; display: flex; align-items: center; padding: 0 var(--space-4); cursor: pointer; color: var(--gold); font-weight: 600; }
+.walk-more-body { padding: 0 var(--space-4) var(--space-3); }
+.walk-more-body p { margin: 0 0 var(--space-3); color: var(--text-secondary); font-size: var(--text-sm); }
+
+/* Your method: one large button per method. */
+.walk-methods { display: grid; gap: var(--space-3); margin: var(--space-4) 0 0; padding: 0; list-style: none; }
+.walk-method {
+  display: flex; flex-direction: column; gap: 2px; width: 100%; min-height: 3.25rem; padding: var(--space-3) var(--space-4); text-align: left;
+  border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--bg-surface); color: var(--text-primary); cursor: pointer; font: inherit;
+}
+.walk-method:hover { border-color: var(--gold); }
+.walk-method.is-on { border: 2px solid var(--gold); background: color-mix(in srgb, var(--gold) 10%, var(--bg-surface)); }
+.walk-method-label { font-weight: 600; }
+.walk-method-text { color: var(--text-secondary); font-size: var(--text-sm); }
+
+/* Trust the first one: a soft ring fills around the envelope over five
+   seconds (TRUST_WINDOW_MS); after it, a gentle note shows. */
+.walk-envelope { text-align: center; }
+.walk-envelope .walk-nav { justify-content: center; }
+.walk-ring-wrap { position: relative; display: grid; place-items: center; width: min(20rem, 80vw); aspect-ratio: 1; margin: var(--space-4) auto 0; }
+.walk-ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.walk-ring circle { fill: none; stroke-width: 3; }
+.walk-ring-track { stroke: var(--border); }
+.walk-ring-fill { stroke: var(--gold); stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; animation: walk-ring-fill 5s linear forwards; }
+@keyframes walk-ring-fill { to { stroke-dashoffset: 0; } }
+.walk-envelope-img { width: 72%; height: 72%; object-fit: contain; user-select: none; }
+.walk-wait { margin: auto; }
+.walk-late { min-height: 1.5em; margin: var(--space-2) 0 0; color: var(--text-secondary); font-size: var(--text-sm); opacity: 0; animation: walk-late 0.4s ease 5s forwards; }
+@keyframes walk-late { to { opacity: 1; } }
+.walk-answers .answer { min-height: 3.5rem; font-size: var(--text-lg); }
+
+/* Where you landed: the 0 to 1,000 scale. */
+.walk-scale { margin: var(--space-5) 0 var(--space-3); }
+.walk-scale-bar { position: relative; height: 1.25rem; border-radius: 999px; background: var(--bg-elevated); border: 1px solid var(--border); }
+.walk-scale-you { position: absolute; top: -1px; bottom: -1px; border-radius: 999px; background: var(--gold); }
+.walk-scale-ref { position: absolute; top: -6px; bottom: -6px; width: 3px; margin-left: -1px; border-radius: 2px; background: var(--text-primary); }
+.walk-scale-ticks { position: relative; height: 1.25rem; margin-top: var(--space-1); color: var(--text-secondary); font-size: var(--text-xs); }
+.walk-scale-ticks span { position: absolute; top: 0; translate: -50% 0; }
+.walk-scale-ticks span:first-child { translate: 0 0; }
+.walk-scale-ticks span:last-child { translate: -100% 0; }
+.walk-legend { display: grid; gap: var(--space-1); margin: 0 0 var(--space-4); padding: 0; list-style: none; font-size: var(--text-sm); }
+.walk-legend li::before { content: ""; display: inline-block; width: .9rem; height: .5rem; margin-right: var(--space-2); border-radius: 2px; vertical-align: middle; }
+.walk-legend .is-you::before { background: var(--gold); }
+.walk-legend .is-ref::before { width: 3px; height: .9rem; background: var(--text-primary); }
+.walk-finish { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-5); }
+
+@media (prefers-reduced-motion: reduce) {
+  /* No moving ring: it shows full and faint, and the timing note stays
+     hidden (the answer is still timed). */
+  .walk-ring-fill { animation: none; stroke-dashoffset: 0; opacity: .35; }
+  .walk-late { animation: none; visibility: hidden; }
+}
+
+/* The per-device voice switch on the method step. */
+.walk-voice {
+  margin-top: var(--space-5, 1.5rem);
+  padding: var(--space-4, 1rem);
+  border: 1px solid var(--border, rgba(255,255,255,.12));
+  border-radius: 12px;
+}
+.walk-voice h3 { margin: 0 0 .5rem; font-size: var(--text-base, 1rem); }
+.walk-voice p { color: var(--text-secondary); font-size: var(--text-sm); }
+.walk-answers + .tester-note { margin-top: .75rem; text-align: center; }

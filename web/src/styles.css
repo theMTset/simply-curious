@@ -217,3 +217,7 @@ fieldset { min-width: 0; }
 .build-card { padding: var(--space-5); margin-block: var(--space-5); border-inline-start: 4px solid var(--gold); }
 .build-card h3 { margin-top: 0 !important; }
 .build-card a { display: inline-block; margin-top: var(--space-3); font-weight: 600; }
+
+/* "Each path ends with a soft pointer to one other path" (Matt's funnel,
+   2026-12-26): the closing line of the home chooser's paths. */
+.path-next { margin-top: var(--space-5); font-weight: 600; }

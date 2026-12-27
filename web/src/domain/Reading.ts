@@ -1,6 +1,7 @@
 import { Effect, Schema } from "effect"
 import { HttpApi, HttpApiEndpoint, HttpApiGroup, HttpApiSchema } from "effect/http-api"
 import { Forbidden, SessionAuth } from "./Auth.ts"
+import { TestingMethod } from "./testingMethod.ts"
 
 // A finished reading. Only now does the statement's text reach the browser.
 export const LevelReading = Schema.Struct({
@@ -204,7 +205,11 @@ export const SessionSettings = Schema.Struct({
   // 10), for a signed-in member of that thread; null for every other
   // session. It names the thread, never a proposal: the server picks each
   // at random among the thread's proposals, never the tester's own.
-  thread: Schema.optionalKey(Schema.NullOr(Schema.String))
+  thread: Schema.optionalKey(Schema.NullOr(Schema.String)),
+  // How the tester muscle tests (domain/testingMethod.ts), when they say:
+  // the walkthrough's method step. Left out, a signed-in member's profile
+  // choice is used. Each reading of the session records it.
+  method: Schema.optionalKey(Schema.NullOr(TestingMethod))
 })
 export type SessionSettings = typeof SessionSettings.Type
 
@@ -254,7 +259,15 @@ export const ReadingsGroup = HttpApiGroup.make("readings").add(
   }),
   HttpApiEndpoint.post("answer", "/readings/:id/answer", {
     params: { id: Schema.String },
-    payload: Schema.Struct({ step: Schema.Int, strong: Schema.Boolean }),
+    // `ms`: how long the answer took, from the envelope showing to the tap;
+    // `slow`: it came after the "trust the first one" window ran out. Only
+    // the walkthrough sends them (db/migrations/0025).
+    payload: Schema.Struct({
+      step: Schema.Int,
+      strong: Schema.Boolean,
+      ms: Schema.optionalKey(Schema.Int),
+      slow: Schema.optionalKey(Schema.Boolean)
+    }),
     success: AnswerResult,
     error: [ReadingUnavailable, Forbidden]
   }),

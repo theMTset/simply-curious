@@ -105,6 +105,8 @@ interface SessionRow {
   readonly reading_id: string | null
   // A session calibrating one thread's proposals (step 10).
   readonly thread_id: string | null
+  // How the tester muscle tests, when known (db/migrations/0025).
+  readonly method?: string | null
 }
 
 interface ReadingRow {
@@ -209,10 +211,16 @@ export const openSession = (settings: SessionSettings, tester: Tester) =>
     // The envelope's A/B test: half the blind sessions in each version, at
     // random. A not-blind session has no envelope.
     const version = blind ? chooseVersion(yield* Env) : null
+    // The method the tester named, else a signed-in member's profile choice.
+    const method = settings.method !== undefined
+      ? settings.method
+      : tester === null
+      ? null
+      : (yield* first<{ method: string | null }>("SELECT method FROM profiles WHERE user_id = ?", tester.id))?.method ?? null
     yield* run(
       `INSERT INTO calibration_sessions (id, user_id, signed_in, kind, mode, precision, item_count, deck, blind,
-         baseline_failed, permission_no, reveal, envelope_version, created_at, thread_id)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+         baseline_failed, permission_no, reveal, envelope_version, created_at, thread_id, method)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       id,
       tester?.id ?? null,
       tester === null ? 0 : 1,
@@ -227,7 +235,8 @@ export const openSession = (settings: SessionSettings, tester: Tester) =>
       settings.reveal,
       version,
       now(),
-      thread
+      thread,
+      method
     )
     return id
   })
@@ -282,8 +291,8 @@ export const startReading = (sessionId: string, tester: Tester) =>
       yield* run(
         `INSERT INTO readings (id, statement_id, user_id, precision, lo, hi, threshold, above, answered, done, created_at,
            session_id, item_kind, item_ref, signed_in, practice, envelope_version, blind, baseline_failed, permission_no,
-           member_state)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+           member_state, method)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         id,
         item.statementId,
         session.user_id,
@@ -303,7 +312,8 @@ export const startReading = (sessionId: string, tester: Tester) =>
         session.blind === 0 ? 0 : 1,
         session.baseline_failed,
         session.permission_no,
-        memberState
+        memberState,
+        session.method ?? null
       )
       const claimed = yield* run(
         "UPDATE calibration_sessions SET reading_id = ? WHERE id = ? AND ended_at IS NULL AND reading_id IS ?",
@@ -458,6 +468,20 @@ export const answerStep = (readingId: string, step: number, strong: boolean, tes
     }
     return yield* finish(reading, settle(range), answered, "guided")
   })
+
+// How long an answer took and whether it came after the walkthrough's
+// "trust the first one" window (db/migrations/0025). Recorded only after the
+// answer itself was accepted, once per step; a reading whose page doesn't
+// measure it sends nothing. The time is clamped to 0 to 10 minutes.
+export const recordTiming = (readingId: string, step: number, ms: number, slow: boolean) =>
+  run(
+    "INSERT OR IGNORE INTO reading_answers (reading_id, step, ms, slow, created_at) VALUES (?, ?, ?, ?, ?)",
+    readingId,
+    step,
+    Math.max(0, Math.min(600_000, Math.round(ms))),
+    slow ? 1 : 0,
+    now()
+  ).pipe(Effect.asVoid)
 
 // "Enter a number" (Matt, 2026-12-18): the tester found the level on their
 // own and types it in. It finishes the reading at this step exactly as the

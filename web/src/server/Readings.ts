@@ -16,7 +16,7 @@ import {
   TooManyReadings
 } from "#domain/Reading"
 import { fromOwnOrigin, optionalUser } from "./Auth.ts"
-import { answerStep, endSession, enterLevel, openSession, openStatement, picture, REVEALED_NOW, revealItem, startReading } from "./calibration/engine.ts"
+import { answerStep, endSession, enterLevel, openSession, openStatement, picture, recordTiming, REVEALED_NOW, revealItem, startReading } from "./calibration/engine.ts"
 import { all, Env, first, run } from "./Env.ts"
 import { sha256 } from "./tokens.ts"
 
@@ -131,7 +131,9 @@ export const ReadingsHandlers = HttpApiBuilder.group(
       .handle("answer", ({ params, payload }) =>
         Effect.gen(function*() {
           if (!(yield* fromOwnOrigin)) return yield* new Forbidden({ message: "Answers must come from the Simply Curious site." })
-          return yield* answerStep(params.id, payload.step, payload.strong, yield* optionalUser)
+          const result = yield* answerStep(params.id, payload.step, payload.strong, yield* optionalUser)
+          if (payload.ms !== undefined) yield* recordTiming(params.id, payload.step, payload.ms, payload.slow === true)
+          return result
         }).pipe(provide))
       .handle("enter", ({ params, payload }) =>
         Effect.gen(function*() {

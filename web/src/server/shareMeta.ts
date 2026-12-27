@@ -44,6 +44,9 @@ const fixed: Readonly<Record<string, ShareMeta>> = {
   "/common-ground": page("Common Ground", "Dream bigger. Build a life, together."),
   "/human-design-discovery-engine": page("Human Design Discovery Engine", "An idea in the works: using people’s charts to help them meet the right person at the right time."),
   "/muscle-testing-games": page("Muscle Testing Games", "An idea in the works: muscle test every move in a game before it starts, then watch it play out."),
+  "/practice/start": page("Learn to muscle test", "A few short steps and your first blind practice reading. No sign-up needed."),
+  "/donate": page("Support Simply Curious", "Donations help keep Simply Curious running and growing."),
+  "/future-ideas": page("Future ideas", "Ideas we could build next, and how to help make them real."),
   "/currency-bypass": page("Currency Bypass", "Coming soon: what if we went straight to what we really want?"),
   "/mobius-animation": page(mobiusPage.title, features.mobius.summary)
 }

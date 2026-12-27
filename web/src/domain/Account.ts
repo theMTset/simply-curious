@@ -2,6 +2,7 @@ import { Schema } from "effect"
 import { HttpApi, HttpApiEndpoint, HttpApiGroup } from "effect/http-api"
 import { Forbidden, SessionAuth } from "./Auth.ts"
 import { SessionDefaults } from "./sessionDefaults.ts"
+import { TestingMethodChoice } from "./testingMethod.ts"
 
 // What a member tells the community about themselves. Every field may be
 // empty; a username, once set, is unique.
@@ -161,6 +162,13 @@ export const AccountGroup = HttpApiGroup.make("account").add(
     error: Forbidden
   }),
   HttpApiEndpoint.get("navigationRunsChoice", "/account/navigation-runs-choice", { success: NavigationRunsChoice }),
+  // How the member muscle tests (domain/testingMethod.ts); null until chosen.
+  HttpApiEndpoint.get("testingMethod", "/account/testing-method", { success: TestingMethodChoice }),
+  HttpApiEndpoint.put("saveTestingMethod", "/account/testing-method", {
+    payload: TestingMethodChoice,
+    success: TestingMethodChoice,
+    error: Forbidden
+  }),
   // Turning it off also deletes the issues of the member's finished runs.
   HttpApiEndpoint.put("saveNavigationRunsChoice", "/account/navigation-runs-choice", {
     payload: NavigationRunsChoice,

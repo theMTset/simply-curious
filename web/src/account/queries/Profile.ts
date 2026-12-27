@@ -173,3 +173,23 @@ export class SaveSessionDefaults extends UiHttpApi.CommandService<SaveSessionDef
   endpoint: "saveSessionDefaults",
   invalidates: () => [CalibrationSetupTag]
 }) {}
+
+export const TestingMethodTag = Query.Tag("testingMethod")
+
+// How the member muscle tests (domain/testingMethod.ts).
+export class TestingMethodQuery extends UiHttpApi.QueryService<TestingMethodQuery>()("account/TestingMethod", {
+  api: AccountApi,
+  client: AccountClient,
+  group: "account",
+  endpoint: "testingMethod",
+  staleTime: "5 minutes",
+  tags: [TestingMethodTag, SessionTag]
+}) {}
+
+export class SaveTestingMethod extends UiHttpApi.CommandService<SaveTestingMethod>()("account/SaveTestingMethod", {
+  api: AccountApi,
+  client: AccountClient,
+  group: "account",
+  endpoint: "saveTestingMethod",
+  invalidates: () => [TestingMethodTag]
+}) {}

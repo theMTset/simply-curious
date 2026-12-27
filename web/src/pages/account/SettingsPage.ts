@@ -1,10 +1,11 @@
 // Settings: the signed-in member's profile and sessions. Loaded on demand.
 import "./Account.css"
-import { VoiceSetting } from "#readings/VoiceAnswers"
+import { VoiceSettingCard } from "#readings/VoiceAnswers"
 import { Layer, Schema } from "effect"
 import { AsyncResult } from "effect/reactivity"
 import { Command, Component, Head, UiSchema } from "effect/ui"
 import { Html, HtmlCommand } from "effect/ui/html"
+import { MethodSetting } from "#account/components/MethodSetting"
 import { PoolChoice, type PoolSaving } from "#account/components/PoolChoice"
 import {
   CalibrationSetup,
@@ -295,16 +296,7 @@ export const SettingsPageNoDeps = Html.component({
   view: (h, model) => {
     const session = h.reads.session
     const title = h.h1.ref(Title).attr("tabindex", "-1").children("Settings")
-    const voice = h.section.class("account-card").onMount(VoiceSetting()).children(
-      h.h2("Voice answers"),
-      h.p("During a reading your microphone listens for yes, no, strong or weak. You have three seconds to undo an answer."),
-      h.p("We use on-device recognition when available. Otherwise your browser may send audio to Google in Chrome, Apple in Safari or Microsoft in Edge. Simply Curious never records or uploads your audio."),
-      h.label.class("account-check").children(
-        h.input.attr("type", "checkbox").attr("disabled", ""),
-        "Use voice answers on this device"
-      ),
-      h.p.attr("role", "status")
-    )
+    const voice = VoiceSettingCard(h, "account-card", "Voice answers")
     if (session._tag !== "SignedIn") {
       return h.section.class("page account-page").children(
         title,
@@ -391,6 +383,7 @@ export const SettingsPageNoDeps = Html.component({
           }
         })
       ),
+      MethodSetting(h, { key: "method" }),
       voice,
       h.section.class("account-card").attr("aria-labelledby", "readings-title").children(
         h.h2.id("readings-title").children("Your readings"),

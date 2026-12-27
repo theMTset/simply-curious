@@ -19,6 +19,7 @@ import { markNoticesRead, memberNotices } from "./calibration/members.ts"
 import { forgetFinishedRuns, forgetRun, pastRuns } from "./calibration/navigation.ts"
 import { isApprovedCalibrator } from "./calibrators.ts"
 import { Env, first, isAdmin, run } from "./Env.ts"
+import { TESTING_METHODS } from "#domain/testingMethod"
 
 interface ProfileRow {
   readonly first_name: string
@@ -71,6 +72,14 @@ const readRunsChoice = (userId: string) =>
   Effect.map(
     first<{ keep_navigation_runs: number }>("SELECT keep_navigation_runs FROM profiles WHERE user_id = ?", userId),
     (row) => ({ keep: row === null || row.keep_navigation_runs === 1 })
+  )
+
+// How the member muscle tests (profiles.method; null with no row or none
+// chosen). Anything the list no longer has reads as not chosen.
+const readTestingMethod = (userId: string) =>
+  Effect.map(
+    first<{ method: string | null }>("SELECT method FROM profiles WHERE user_id = ?", userId),
+    (row) => ({ method: TESTING_METHODS.find((m) => m.id === row?.method)?.id ?? null })
   )
 
 const readPastRuns = (userId: string) => Effect.map(pastRuns(userId, PAST_RUNS_LIMIT), (runs) => ({ runs }))
@@ -206,6 +215,20 @@ export const AccountHandlers = HttpApiBuilder.group(
           return yield* readVisibility(user.id)
         }).pipe(provide))
       .handle("navigationRunsChoice", () => Effect.flatMap(CurrentUser, (user) => readRunsChoice(user.id)).pipe(provide))
+      .handle("testingMethod", () => Effect.flatMap(CurrentUser, (user) => readTestingMethod(user.id)).pipe(provide))
+      .handle("saveTestingMethod", ({ payload }) =>
+        Effect.gen(function*() {
+          if (!(yield* fromOwnOrigin)) return yield* new Forbidden({ message: "Changes must come from the Simply Curious site." })
+          const user = yield* CurrentUser
+          yield* run(
+            `INSERT INTO profiles (user_id, method, keep_navigation_runs, updated_at) VALUES (?, ?, 1, ?)
+             ON CONFLICT(user_id) DO UPDATE SET method = excluded.method, updated_at = excluded.updated_at`,
+            user.id,
+            payload.method,
+            new Date().toISOString()
+          )
+          return yield* readTestingMethod(user.id)
+        }).pipe(provide))
       .handle("saveNavigationRunsChoice", ({ payload }) =>
         Effect.gen(function*() {
           if (!(yield* fromOwnOrigin)) return yield* new Forbidden({ message: "Changes must come from the Simply Curious site." })

@@ -29,7 +29,8 @@ describe("schema migrations", () => {
       "0021-opinion-pictures.sql",
       "0022-writings.sql",
       "0023-oneness-picture-alt.sql",
-      "0024-oneness-new-picture-alt.sql"
+      "0024-oneness-new-picture-alt.sql",
+      "0025-practice-walkthrough.sql"
     ])
     const db = new DatabaseSync(":memory:")
     db.exec(schema!.sql)

@@ -24,7 +24,7 @@ const h2Names = (container: Parameters<typeof HtmlLocator.queryAllByRole>[0]) =>
 layer(BoardTest, { buildPerTest: true })("the contribute board", (it) => {
   it.effect("lists the ways to test Human Design between Build something and Imagine something, each with a prompt", () =>
     Effect.gen(function*() {
-      const play = yield* HtmlPlay.make(Board, { id: null })
+      const play = yield* HtmlPlay.make(Board, { id: null, idea: null })
       yield* play.expect(HtmlLocator.role("heading", { name: "Ways to test Human Design", level: 2 })).toExist()
       assert.deepStrictEqual(h2Names(play.root.container), ["Fix something", "Build something", "Ways to test Human Design", "Imagine something"])
       yield* play.expect(Locator.text(HD_INTRO)).toExist()
@@ -39,7 +39,7 @@ layer(BoardTest, { buildPerTest: true })("the contribute board", (it) => {
 
   it.effect("names each experiment's prompt button after it, and shows the copied prompt under that one", () =>
     Effect.gen(function*() {
-      const play = yield* HtmlPlay.make(Board, { id: null })
+      const play = yield* HtmlPlay.make(Board, { id: null, idea: null })
       for (const [i, e] of HD_EXPERIMENTS.entries()) {
         yield* play.expect(HtmlLocator.role("heading", { name: e.title, level: 3 }).pipe(Locator.and(Locator.attr("id", "hd-" + i + "-title")))).toExist()
         yield* play.expect(HtmlLocator.role("button", { name: "Copy prompt for my AI" }).pipe(Locator.and(Locator.attr("aria-describedby", "hd-" + i + "-title")))).toExist()
@@ -52,5 +52,20 @@ layer(BoardTest, { buildPerTest: true })("the contribute board", (it) => {
       const text = HtmlLocator.value(prompts[0]) ?? ""
       assert.include(text, HD_EXPERIMENTS[1]!.title)
       assert.notInclude(text, HD_EXPERIMENTS[0]!.title)
+    }))
+
+  it.effect("names the future idea someone came to help with, and points on to the future ideas", () =>
+    Effect.gen(function*() {
+      const play = yield* HtmlPlay.make(Board, { id: null, idea: "currency-bypass" })
+      yield* play.expect(HtmlLocator.role("heading", { name: "Help make Currency Bypass real", level: 2 })).toExist()
+      yield* play.expect(HtmlLocator.role("link", { name: "See the future ideas →" })).toHaveAttribute("href", "/future-ideas")
+      yield* play.expect(HtmlLocator.role("link", { name: "donate to support the site →" })).toHaveAttribute("href", "/donate")
+    }))
+
+  it.effect("shows no idea for an unknown one", () =>
+    Effect.gen(function*() {
+      const play = yield* HtmlPlay.make(Board, { id: null, idea: "nonsense" })
+      yield* play.expect(HtmlLocator.role("heading", { name: "Ways to test Human Design", level: 2 })).toExist()
+      yield* play.expect(HtmlLocator.role("region", { name: "The idea you chose" })).toBeAbsent()
     }))
 })

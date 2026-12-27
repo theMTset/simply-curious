@@ -42,7 +42,9 @@ export class Readings extends Context.Service<Readings, {
   image(args: { readonly id: string; readonly step: number }): Effect.Effect<string, ReadingError>
   // Not-blind practice only: the step's statement, shown openly.
   statement(args: { readonly id: string; readonly step: number }): Effect.Effect<string, ReadingError>
-  answer(args: { readonly id: string; readonly step: number; readonly strong: boolean }): Effect.Effect<AnswerResult, ReadingError>
+  // `ms` and `slow`: how long the answer took and whether it came after the
+  // walkthrough's window (the server keeps them; the demo ignores them).
+  answer(args: { readonly id: string; readonly step: number; readonly strong: boolean; readonly ms?: number; readonly slow?: boolean }): Effect.Effect<AnswerResult, ReadingError>
   enter(args: { readonly id: string; readonly step: number; readonly level: number }): Effect.Effect<AnswerResult, ReadingError>
   endSession(args: { readonly session: string }): Effect.Effect<ReadonlyArray<Reading>, ReadingError>
 }>()("readings/Readings") {
@@ -62,8 +64,11 @@ export class Readings extends Context.Service<Readings, {
           ),
         statement: ({ id, step }) =>
           client.readings.statement({ params: { id }, query: { step } }).pipe(Effect.map(({ words }) => words), toReadingError),
-        answer: ({ id, step, strong }) =>
-          client.readings.answer({ params: { id }, payload: { step, strong } }).pipe(toReadingError),
+        answer: ({ id, ms, slow, step, strong }) =>
+          client.readings.answer({
+            params: { id },
+            payload: { step, strong, ...(ms === undefined ? {} : { ms: Math.round(ms) }), ...(slow === undefined ? {} : { slow }) }
+          }).pipe(toReadingError),
         enter: ({ id, level, step }) => client.readings.enter({ params: { id }, payload: { step, level } }).pipe(toReadingError),
         endSession: ({ session }) =>
           client.readings.endSession({ params: { id: session } }).pipe(Effect.map(({ readings }) => readings), toReadingError)

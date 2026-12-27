@@ -12,8 +12,8 @@ export const hero = {
 
 // Home's first section below the opening screen: what Simply Curious is, in
 // words already on the site (the old hero's motto, the summary and "Let the
-// practice build the site"), with the two ways in: practice on the page, then
-// the archive (Matt's funnel, 2026-12-26; components/HomeMessage.ts).
+// practice build the site"), then the chooser: four ways in (Matt's funnel,
+// 2026-12-26; components/HomeMessage.ts).
 export const homeMessage = {
   eyebrow: "What this is",
   title: "Don't believe. Don't dismiss. Be Simply Curious.",
@@ -21,8 +21,20 @@ export const homeMessage = {
     "We test with muscle testing, blind: each statement stays sealed in an envelope until the reading is done, so the mind can't steer the answer.",
     "The site itself is built the same way: what to build next, how to build it, and who should help are tested blind, together, and the readings steer the work."
   ],
-  tryIt: "Practice blind muscle testing",
-  explore: "Explore the archive"
+  // The chooser in place of the two buttons (Matt's funnel plan, his words
+  // tidied into a heading and one line, 2026-12-26). Four one-tap paths, in
+  // his order; none needs sign-in.
+  chooser: {
+    title: "What excites you most?",
+    line: "Are you ready to help build a new way of living? Choose your own path, and help create new ways we can work together that support our authenticity.",
+    paths: [
+      // `text` says why to tap: what you'll do or get there (Matt, 2026-12-26).
+      { icon: "practice", label: "Practice muscle testing", text: "See how it works for yourself. Do a blind reading right now, no sign-up needed.", href: "/practice/start" },
+      { icon: "archive", label: "Explore the archive", text: "Look up topics you care about and see how they calibrate, from fear to love and peace.", href: "/archive" },
+      { icon: "build", label: "Help build the site", text: "Shape what comes next: fix a bug, build a feature with your AI, or share an idea.", href: "/contribute" },
+      { icon: "ideas", label: "Future ideas", text: "See the bigger projects we’re dreaming up, and help make one real.", href: "/future-ideas" }
+    ]
+  }
 } as const
 
 // Home's summary, right after the hero.
