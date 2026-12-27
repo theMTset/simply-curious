@@ -46,7 +46,7 @@ npx wrangler d1 execute simply-curious-web --local --file db/seed/statements.sql
 
 For sign-in without email, put `APP_ORIGIN=http://localhost:5173` and
 `AUTH_TEST_LINKS=1` in `web/.dev.vars` (gitignored). Keep `--local` on these
-commands: the remote database is Matt's, and its steps are in HANDOFF.md.
+commands: the remote databases change only through the deploy jobs.
 
 ## Test and build
 
@@ -61,12 +61,20 @@ only through the seed SQL that `npm run seed:local` writes.
 
 ## Deploy
 
-Deploys, remote database changes, DNS and secrets are Matt's. The steps, in
-order (schema and migrations, secrets, then `npx wrangler deploy` from `web/`
-after `npm run build`), are in HANDOFF.md under "Remote steps for Matt".
-The site runs in the Simplycuriouspod Cloudflare account: the Worker
-`simply-curious-web` with the D1 database `simply-curious-web` serves
-iamsimplycurious.com, and review builds go to `simply-curious-test`
-(`wrangler.test.jsonc`) first.
+GitHub Actions deploys this repo (`.github/workflows/`):
+
+- **Checks** run on every pull request: typecheck, tests and the build.
+- **Deploy to test** puts a branch on the test site (`simply-curious-test`,
+  `wrangler.test.jsonc`) when Matt or a maintainer runs it by hand, after
+  reading the change.
+- **Deploy live** runs when a pull request is merged into main. It applies any
+  new database updates, then deploys `simply-curious-web`, which serves
+  iamsimplycurious.com.
+
+Both deploy jobs use one Cloudflare API token saved as the repository secret
+`CLOUDFLARE_API_TOKEN`. The site's own secrets live in Cloudflare and aren't
+part of the repo. Database updates in `web/db/migrations` only add things, so
+the running site keeps working while one is applied.
+
 Sending real sign-in email stays off until iamsimplycurious.com is set up:
 follow the checklist in web/AGENTS.md, "Sign-in email".

@@ -1,0 +1,63 @@
+# Puts main on the live site (simply-curious-web, iamsimplycurious.com) each
+# time a pull request is merged into main. Merging is the approval. It runs
+# the checks again, notes the database's restore point, applies any new
+# database updates, then deploys. If a step fails, it stops there.
+# Until the Cloudflare key is saved, it skips the deploy.
+name: Deploy live
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-live
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: live
+    defaults:
+      run:
+        working-directory: web
+    env:
+      HAS_KEY: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+    steps:
+      - name: Skip if the Cloudflare key isn't saved yet
+        if: env.HAS_KEY != 'true'
+        run: echo "::notice::No CLOUDFLARE_API_TOKEN yet, so nothing was deployed."
+      - uses: actions/checkout@v4
+        if: env.HAS_KEY == 'true'
+      - uses: actions/setup-node@v4
+        if: env.HAS_KEY == 'true'
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - if: env.HAS_KEY == 'true'
+        run: npm ci
+      - if: env.HAS_KEY == 'true'
+        run: npm run typecheck
+      - if: env.HAS_KEY == 'true'
+        run: npm test
+      - if: env.HAS_KEY == 'true'
+        run: npm run build
+      - name: Note the live database's restore point
+        if: env.HAS_KEY == 'true'
+        run: npx --yes wrangler@4 d1 time-travel info simply-curious-web
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      - name: Apply new database updates to the live database
+        if: env.HAS_KEY == 'true'
+        run: npx --yes wrangler@4 d1 migrations apply simply-curious-web --remote
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      - name: Deploy simply-curious-web
+        if: env.HAS_KEY == 'true'
+        run: npx --yes wrangler@4 deploy --message "main ${GITHUB_SHA}"
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
