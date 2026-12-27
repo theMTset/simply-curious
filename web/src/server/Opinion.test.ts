@@ -69,10 +69,13 @@ describe("the Opinion category", () => {
     )
     const ids = list.articles.map((a) => a.id).sort()
     expect(ids).toEqual([
+      "connection-within",
       "extractive-regenerative-inner-states",
       "i-feel-therefore-the-oneness-is",
       "mapping-emotions",
-      "nothing-really-matters"
+      "needs-not-ego",
+      "nothing-really-matters",
+      "two-whole-flames"
     ])
     for (const a of list.articles) {
       expect(a.author).toBe("Matt Titchenal")
