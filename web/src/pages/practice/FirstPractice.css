@@ -1,0 +1,22 @@
+body:has(.first) :is(.site-header,.shell>footer){display:none}
+.first{min-height:100svh;background:radial-gradient(ellipse at top,color-mix(in srgb,var(--strong) 10%,transparent),transparent 70%);padding:1.25rem var(--gutter) 4rem}
+.first-top,.first-links,.first-answers{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.first-top{max-width:var(--width-wide);margin:auto}
+.first-top a:first-child{font:500 var(--text-lg) var(--font-display);text-decoration:none}
+.first-inner{max-width:34rem;margin:clamp(1rem,8svh,6rem) auto}
+.first-track{height:4px;background:var(--border);margin-bottom:2rem}
+.first-track span{display:block;height:100%;background:var(--strong)}
+.first h1{margin-bottom:1rem}
+.first-goal{padding:1rem 1.25rem;border-left:3px solid var(--gold);background:var(--bg-surface)}
+.first-goal p{margin:.35rem 0}
+.first-inner input{width:100%;margin-top:.4rem}
+.first summary{color:var(--mark-color);cursor:pointer;padding:.8rem 0}
+.first-links{margin-top:1rem;justify-content:flex-start}
+.first-test{text-align:center}
+.first-envelope{position:relative;margin:2rem auto;width:12rem;height:7.5rem;display:grid;place-items:center;background:linear-gradient(160deg,#fffbef,#d4b986);border-radius:8px;box-shadow:var(--shadow-md)}
+.first-envelope:before{content:"";position:absolute;inset:0;clip-path:polygon(0 0,100% 0,50% 63%);background:#ffefd1}
+.first-envelope span{z-index:1;color:#fff3cc;background:#943d39;border:4px double #d48669;width:3rem;height:3rem;border-radius:50%;font-size:1.45rem;box-shadow:0 3px 8px #0003}
+.first-envelope.ready{outline:2px solid var(--gold);outline-offset:7px}
+@media(prefers-reduced-motion:no-preference){.first-envelope.ready{animation:breathe-envelope 2s ease-in-out infinite alternate}@keyframes breathe-envelope{to{outline-offset:12px}}}
+.first-answers .button{flex:1;min-height:3.5rem;color:white;border:none;font-size:var(--text-md);touch-action:manipulation}
+.first-answers .yes{background:#206849}.first-answers .no{background:#99435a}

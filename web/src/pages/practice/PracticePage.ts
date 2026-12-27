@@ -375,6 +375,7 @@ export const PracticePageNoDeps = Html.component({
     const mayEnter = signedIn && AsyncResult.isSuccess(setup) && setup.value.approvedCalibrator
     return h.section.class("page practice").children(
       h.h1(pageTitle(model.kind, model.thread)),
+      model.kind === "practice" && model.phase._tag === "Setup" && h.a.class("button secondary").attr("href", AppRoute.PracticeStart.href()).children("Walk me through my first reading"),
       model.kind === "practice"
         ? h.p.class("lede").children(
           "Practice at your own pace with the practice deck, blind or with each statement in view. It's open to everyone, no sign-in needed, and never added to the community data. Ready to contribute? Sign in free and try a ",

@@ -437,7 +437,7 @@ const landedView = (h: H, model: WalkthroughModel) => {
     h.p("One reading can’t tell a real signal from chance. Over many readings, a pattern shows up, or it doesn’t. That’s the experiment."),
     More(h,
       "If you guessed at random, about half your readings would land below 200, because the first statement always asks about 200.",
-      "A real signal shows as readings piling up near the published level, more often than guessing would put them there. Your practice history will show that once you have enough readings."
+      "We look across the whole scale for a cluster that stands out from guessing and repeats in a later batch. Only then do we compare it with the published level."
     ),
     Nav(h, { next: "Next", back: false })
   )

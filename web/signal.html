@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Simply Curious · Finding the Signal in the Noise</title><link rel="stylesheet" href="/src/signal/style.css">
+<header><a href="/">✧　Simply Curious</a><small>PROTOTYPE</small></header>
+<main><article><small>THE EXPERIMENT</small>
+<h1>Finding the Signal<br><em>in the Noise</em></h1>
+<p>How often would a pattern like this appear if everybody guessed? Particle physicists use simulations to study what their detectors might see without the particle they’re looking for. Here we can simulate a whole group of people flipping coins.</p>
+<h2 id="experiment">Try getting it all wrong.</h2>
+<p>Imagine a sealed envelope on your screen. You can answer Strong or Weak, but you can’t see what you’re testing. Let’s have the computer flip a coin for every answer. What do you think the histogram will look like?</p>
+<div id="app"></div>
+<p>Start with 50 readings under <em>Chance alone</em>. Run it a few times. Now change it to 10,000. See how the left side stays high?</p>
+<p>Our first question asks whether the level falls below 200 or at least as high as 200. A coin flip sends half the readings down each path, on average. One half gets squeezed into about a fifth of the scale. We created that shape ourselves.</p>
+<p>Now try <em>Hidden pattern</em>. We’ve deliberately added a cluster near 612. Even if the tallest bar is still on the left, look at how far the bars around 612 rise above the blue marks. That’s the comparison I’m interested in.</p>
+<details><summary>How the simulation works</summary><p>Each run uses a repeatable sequence of simulated coin flips for the wording and the answer. The site’s exact-reading calculation narrows the range after each step. Larger samples extend the same run. Run again starts a new sequence.</p><p>Gold bars count readings in groups of 25, from 1–25 through 976–1,000. The vertical scale adjusts to the counts. Blue marks show the average expected under random answers, calculated by following every possible path and giving each branch half the probability. The blue shading covers the 5th to 95th percentiles for each bar at this sample size. A bar can escape that range just by chance.</p><p>In the second model each result has a 12% chance of being replaced by a number near 612. I picked those numbers for the demonstration. Neither comes from a participant or Hawkins. The 576–650 count tracks the same region in both models.</p></details>
+<h2>Would it happen twice?</h2>
+<p>The blue range describes one bar. When we scan the entire scale, there are many places a bump could appear by chance. Our planned test accounts for all the places we looked. After correction, 3 sigma is a hint. A 5 sigma peak has to reach that threshold in the same place in a separate, later batch to count as confirmed.</p>
+<p>Even then we’d have evidence of a pattern. We’d still need to find out what caused it.</p>
+<a class="try" href="/practice/guide">Try a blind reading</a><br><a href="/">Simply Curious</a></article></main><script type="module" src="/src/signal/main.js"></script></html>

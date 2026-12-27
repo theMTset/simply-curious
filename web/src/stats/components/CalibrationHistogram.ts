@@ -1,3 +1,4 @@
+import { ChanceView } from "#components/ChanceView"
 // The community's calibrations of one item, as a histogram with toggles:
 // resolution, whose readings (all, or only approved calibrators', withheld
 // while fewer than MIN_APPROVED_TESTERS of them have read the item),
@@ -416,6 +417,7 @@ export const CalibrationHistogramNoDeps = Html.component({
       const resolution = resolutionOf(histogram)
       return h.div.class("stats-chart-block").children(
         resolution === null ? splitChart(series, histogram, name) : columnsChart(series, histogram, resolution, name),
+        ChanceView(h, histogram.split, resolution),
         h.p.class("stats-counting").children(
           resolution === null ? splitCounting(histogram) : resolutionCounting(histogram, resolution)
         ),

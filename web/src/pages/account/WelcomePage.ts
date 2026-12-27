@@ -89,6 +89,7 @@ export const WelcomePageNoDeps = Html.component({
             PoolChoice(h, { inPool: model.inPool ?? value.inPool, saving, toggled: WelcomeMessage.ToggledInPool() })
         })
       ),
+      h.p.children(h.a.class("button secondary").attr("href", AppRoute.Sessions.href()).children("Start a calibration session")),
       h.p.children(h.a.class("button").attr("href", AppRoute.Dashboard.href()).children("Continue to your dashboard"))
     )
   }

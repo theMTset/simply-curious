@@ -5,7 +5,7 @@ import { defineConfig } from "vite"
 // and is proxied under /api.
 export default defineConfig({
   server: { proxy: { "/api": "http://localhost:8787" } },
-  build: { outDir: "dist" },
+  build: { outDir: "dist", rolldownOptions: { input: ["index.html", "signal.html"] } },
   test: {
     // Vitest's own defaults, plus the grading tools' scratch copies of the
     // repo (Stryker's sandboxes), so their tests never run twice.

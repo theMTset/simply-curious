@@ -84,6 +84,7 @@ describe("geometry links", () => {
     expect(tagOf("/future-ideas")).toBe("FutureIdeas")
     expect(tagOf("/donate")).toBe("Donate")
     expect(tagOf("/practice/start")).toBe("PracticeStart")
+    expect(tagOf("/practice/guide")).toBe("PracticeGuide")
     expect(tagOf("/muscle-testing-games")).toBe("MuscleTestingGames")
     expect(tagOf("/mobius")).toBe("Mobius")
     expect(tagOf("/conversations")).toBe("Conversations")

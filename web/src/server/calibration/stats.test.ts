@@ -460,3 +460,20 @@ describe("sealed readings", () => {
     expect(await total()).toBe(start + 1)
   })
 })
+
+it("separates accounts from distinct released testers and keeps practice and hidden items out", async () => {
+  const totals = async () => (await (await api.call("/api/calibration-participation")).json()) as {
+    signups: number; testers: number
+  }
+  const before = await totals()
+  const user = await addUser("guide-count@stats.example")
+  const base = {user, ref:topic().id,lo:350,hi:360}
+  await plant({...base,practice:1})
+  await plant({...base,reveal:"end",ended:false})
+  await plant({...base,baselineFailed:1})
+  await plant({...base,kind:"member"})
+  expect(await totals()).toEqual({...before,signups:before.signups+1})
+  await plant(base)
+  await plant(base)
+  expect(await totals()).toEqual({signups:before.signups+1,testers:before.testers+1})
+})

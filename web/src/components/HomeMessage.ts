@@ -33,6 +33,9 @@ export const HomeMessage = Html.component({
       h.p.class("eyebrow").children(homeMessage.eyebrow),
       h.h2.id("message-title").children(homeMessage.title),
       homeMessage.paragraphs.map((text, i) => h.p.key(String(i)).children(text)),
+      h.p("If we all test the same thing without knowing what it is, do our answers cluster? In particle physics, you first ask what chance alone would look like. We can ask that here, too."),
+      h.a.class("button secondary").attr("href", "/practice/guide").children("Try a blind reading"),
+      h.p.children(h.a.attr("href", "/signal.html").children("Finding the signal in the noise")),
       h.div.class("chooser").attr("role", "group").attr("aria-labelledby", "chooser-title").children(
         h.h3.id("chooser-title").class("chooser-title").children(chooser.title),
         h.p.class("chooser-line").children(chooser.line),

@@ -35,6 +35,7 @@ const fixed: Readonly<Record<string, ShareMeta>> = {
   "/archive": page("Archive", "Browse topics by category, read what’s written about them and see their community calibrations."),
   "/archive/featured": page("Featured", "Muscle testing, the Map of Consciousness, Human Design, sacred geometry, the Möbius rings and more."),
   "/archive/opinion": page(opinionCategory.name, opinionCategory.description),
+  "/practice/guide": page("Try a blind reading", "Would we get similar readings if none of us knew what we were testing? Try one sealed envelope. No account needed."),
   "/practice": page("Practice", "Practice blind muscle testing at your own pace. Open to everyone, no sign-in needed."),
   "/navigate": page("Navigate", "Find the article that is highest and best for resolving an issue in your life, one blind test at a time."),
   "/sessions": page("Calibration sessions", "Calibrate catalog topics blind, so your mind can’t steer the answer."),

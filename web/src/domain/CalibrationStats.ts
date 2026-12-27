@@ -141,6 +141,9 @@ export class StatsUnavailable extends Schema.TaggedError<StatsUnavailable>()(
 // Public: anyone can see an item's shared data. `kind` is "topic" today
 // (a catalog topic, by its id or slug). Members never have stats.
 export const StatsGroup = HttpApiGroup.make("stats").add(
+  HttpApiEndpoint.get("participation", "/calibration-participation", {
+    success: Schema.Struct({ signups: Schema.Int, testers: Schema.Int })
+  }),
   HttpApiEndpoint.get("itemStats", "/calibration-stats/:kind/:ref", {
     params: { kind: Schema.String, ref: Schema.String },
     query: {

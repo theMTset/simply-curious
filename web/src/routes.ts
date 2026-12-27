@@ -55,6 +55,7 @@ export const AppRoute = Route.union({
     params: { category: Schema.String, subcategory: Schema.String },
     search: listingSearch
   }),
+  PracticeGuide: Route.make("/practice/guide"),
   Practice: Route.make("/practice"),
   // The practice walkthrough (Matt, 2026-12-26): full screen, step by step.
   PracticeStart: Route.make("/practice/start"),

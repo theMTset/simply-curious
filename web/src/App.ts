@@ -44,6 +44,7 @@ const ConversationsPage = Component.lazy("ConversationsPage", () =>
   import("./pages/conversations/ConversationsPage.ts").then((m) => m.ConversationsPage))
 const Contributions = Component.lazy("Contributions", () => import("./pages/Contributions.ts").then(m => m.Contributions))
 const AboutPage = Component.lazy("AboutPage", () => import("./pages/about/AboutPage.ts").then((m) => m.AboutPage))
+const FirstPractice = Component.lazy("FirstPractice", () => import("./pages/practice/FirstPractice.ts").then(m => m.FirstPractice))
 const PracticePage = Component.lazy("PracticePage", () => import("./pages/practice/PracticePage.ts").then((m) => m.PracticePage))
 // The Opinion category's pages (members' own articles).
 const OpinionListPage = Component.lazy("OpinionListPage", () =>
@@ -211,6 +212,7 @@ const AppBare = Html.component({
                 ? "You're signed in."
                 : "That sign-in link has expired or was already used. Choose Sign in to get a new one."
             ),
+            notice === "SignedIn" && h.a.attr("href", AppRoute.Sessions.href()).children("Go to calibration"),
             h.button.class("link-button").attr("aria-label", "Dismiss notice").on("click", AppMessage.ClickedDismissNotice()).children("Dismiss")
           )
         ),
@@ -283,6 +285,7 @@ const AppBare = Html.component({
           Practice: practice,
           PracticeStart: () =>
             WalkthroughPage(h, { key: "practice-start" }),
+          PracticeGuide: () => FirstPractice(h, {key:"first-practice",fallback:r=>lazyFallback("Try a blind reading",r._tag==="Failure")}),
           Sessions: (r) => sessions(r.search.thread ?? null),
           Navigate: () =>
             NavigatePage(h, { key: "navigate", fallback: (result) => lazyFallback("Navigate", result._tag === "Failure") }),

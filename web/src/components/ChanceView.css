@@ -1,0 +1,7 @@
+.guess{margin-block:1rem;text-align:left;padding:1rem;background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-md)}
+.guess-plot,.guess-axis{display:flex;justify-content:space-between;font-size:var(--text-xs)}
+.guess-plot{height:7rem;margin-top:1rem;border-bottom:1px solid var(--border-strong)}
+.guess-plot>span{position:relative;flex:1}
+.guess-zone,.guess-count{position:absolute;bottom:0;left:0;width:100%;background:color-mix(in srgb,var(--strong) 30%,transparent);min-height:2px;border-block:1px solid var(--strong)}
+.guess-count{left:26%;width:48%;min-height:0;background:var(--gold);border:none}
+.guess summary{cursor:pointer;color:var(--mark-color)}
