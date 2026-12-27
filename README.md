@@ -16,6 +16,17 @@ database and magic-link sign-in. The earlier Foldkit site, its WorkOS
 sign-in and the old handoff and provenance files were removed in phase 6 of
 the port; git history keeps them.
 
+## Development and releases
+
+Start work from `theMTset/simply-curious` on `effect-ui-port`. This public
+branch is the source of truth for development. Fetch it before branching and
+check for newer changes before integrating work. Keep drafts and private notes
+out of public commits.
+
+Review changes on TEST first. Record the tested commit and deployment ID so
+the next contributor can verify the build. Reserve `main` for releases Matt
+has approved. Updating a branch never grants permission to deploy to live.
+
 ## Read first
 
 - [`web/AGENTS.md`](web/AGENTS.md): conventions, the blindness rule and every
