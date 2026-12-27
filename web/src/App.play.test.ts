@@ -30,8 +30,9 @@ describe("App sign-in notice", () => {
       // readers announce it.
       yield* play.expect(status).toHaveText("")
       yield* TestClock.adjust(NOTICE_DELAY_MS)
-      yield* play.expect(status).toHaveText("You're signed in.Dismiss")
+      yield* play.expect(status).toHaveText("You're signed in.Go to calibrationDismiss")
       yield* play.expect(Locator.text("You're signed in.")).toExist()
+      yield* play.expect(HtmlLocator.role("link", { name: "Go to calibration" })).toHaveAttribute("href", AppRoute.Sessions.href())
       assert.deepStrictEqual(history.entries(), ["/"])
       yield* play.click(notice)
       yield* play.expect(notice).toBeAbsent()
