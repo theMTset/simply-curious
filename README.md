@@ -67,9 +67,10 @@ GitHub Actions deploys this repo (`.github/workflows/`):
 - **Deploy to test** puts a branch on the test site (`simply-curious-test`,
   `wrangler.test.jsonc`) when Matt or a maintainer runs it by hand, after
   reading the change.
-- **Deploy live** runs when a pull request is merged into main. It applies any
-  new database updates, then deploys `simply-curious-web`, which serves
-  iamsimplycurious.com.
+- **Deploy live** puts main on `simply-curious-web`, which serves
+  iamsimplycurious.com. It applies any new database updates first, and stops
+  if the live database has an update that main lacks. For now it runs by
+  hand; once the old deploy path is retired it will run on every merge.
 
 Both deploy jobs use one Cloudflare API token saved as the repository secret
 `CLOUDFLARE_API_TOKEN`. The site's own secrets live in Cloudflare and aren't

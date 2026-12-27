@@ -1,13 +1,16 @@
-# Puts main on the live site (simply-curious-web, iamsimplycurious.com) each
-# time a pull request is merged into main. Merging is the approval. It runs
-# the checks again, notes the database's restore point, applies any new
-# database updates, then deploys. If a step fails, it stops there.
-# Until the Cloudflare key is saved, it skips the deploy.
+# Puts main on the live site (simply-curious-web, iamsimplycurious.com).
+# It runs the checks again, makes sure the live database has no update that
+# main lacks (which would mean live is ahead of this repo), notes the
+# database's restore point, applies any new database updates, then deploys.
+# If a step fails, it stops there. Until the Cloudflare key is saved, it
+# skips the deploy.
+#
+# For now it runs only by hand (Actions > Deploy live > Run workflow), while
+# the Mac mini still deploys from the old private repo. Once that stops, add
+# `push: branches: [main]` under `on:` so that merging puts main live.
 name: Deploy live
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -46,6 +49,24 @@ jobs:
         run: npm test
       - if: env.HAS_KEY == 'true'
         run: npm run build
+      - name: Stop if the live database has updates this repo doesn't have
+        if: env.HAS_KEY == 'true'
+        run: |
+          npx --yes wrangler@4 d1 execute simply-curious-web --remote --json \
+            --command "SELECT name FROM d1_migrations" > applied.json
+          node -e '
+            const fs = require("fs")
+            const applied = JSON.parse(fs.readFileSync("applied.json", "utf8"))[0].results.map(r => r.name)
+            const here = new Set(fs.readdirSync("db/migrations"))
+            const missing = applied.filter(name => !here.has(name))
+            if (missing.length) {
+              console.log("::error::Live has database updates that main lacks: " + missing.join(", ") + ". Bring main up to date with live first.")
+              process.exit(1)
+            }
+            console.log("Live has no database updates that main lacks.")
+          '
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       - name: Note the live database's restore point
         if: env.HAS_KEY == 'true'
         run: npx --yes wrangler@4 d1 time-travel info simply-curious-web
