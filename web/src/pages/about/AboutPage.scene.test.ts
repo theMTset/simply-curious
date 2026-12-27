@@ -26,7 +26,7 @@ describe("AboutPage", () => {
   it.effect("ends with the ways in and the independence note", () =>
     Effect.gen(function*() {
       const s = yield* HtmlScene.make(AboutPage, {})
-      s.expect(HtmlLocator.role("link", { name: "Try a blind reading" })).toHaveAttribute("href", "/#demo")
+      s.expect(HtmlLocator.role("link", { name: "Practice muscle testing" })).toHaveAttribute("href", "/#demo")
         .expect(HtmlLocator.role("link", { name: "Explore the archive" })).toHaveAttribute("href", "/archive")
         .expect(Locator.text(about.footer)).toExist()
         .expect(Locator.text("Ways to get in touch")).toExist()

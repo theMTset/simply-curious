@@ -125,7 +125,10 @@ a.nav-discord:hover { background: var(--bg-elevated); }
 .menu-button[aria-expanded="true"] .menu-line:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
 
 /* ---- The menu sheet: full width, over the page, under the header ---- */
-.site-header[data-menu-open] { background: var(--bg-surface); border-bottom-color: var(--border); }
+/* No blur while open: a backdrop-filter makes the header the box that the
+   fixed sheet is placed in, so once the page was scrolled the sheet shrank
+   to nothing inside the header and only the scroll lock showed. */
+.site-header[data-menu-open] { background: var(--bg-surface); border-bottom-color: var(--border); backdrop-filter: none; }
 /* The page under the sheet doesn't scroll. */
 html:has(.site-header[data-menu-open]) { overflow: hidden; }
 .menu-sheet {
